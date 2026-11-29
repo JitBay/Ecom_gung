@@ -6,6 +6,11 @@
  */
 
 import { trackInitiateCheckout } from './analytics.js';
+import {
+  getStoredCustomerProfile,
+  saveCustomerProfile,
+  updatePixelAdvancedMatching,
+} from './metaTracking.js';
 
 const configuredDomain =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SHOPIFY_STORE_DOMAIN) || 'checkout.zvar-shop.com';
@@ -339,21 +344,22 @@ function getCleanShopifyDomain() {
 }
 
 /**
- * Resolves active storefront locale ('fr' | 'en') for Shopify Checkout.
+ * Resolves active storefront locale ('en' | 'fr') for Shopify Checkout.
+ * Defaults to 'en' (US market). Uses 'fr' only if explicitly selected.
  */
 function getCheckoutLocale(options = {}) {
   const candidate = String(
     options.locale ||
-      (typeof document !== 'undefined' ? document.documentElement?.lang : '') ||
       (typeof localStorage !== 'undefined'
         ? localStorage.getItem('zvar_lang') || localStorage.getItem('velalabs_lang')
         : '') ||
-      'fr'
+      (typeof document !== 'undefined' ? document.documentElement?.lang : '') ||
+      'en'
   )
     .toLowerCase()
     .trim();
 
-  return candidate.startsWith('en') ? 'en' : 'fr';
+  return candidate.startsWith('fr') ? 'fr' : 'en';
 }
 
 /**
@@ -502,6 +508,11 @@ export function buildShopifyCartPermalink(lines, options = {}) {
   const searchParams = new URLSearchParams();
   searchParams.set('locale', locale);
 
+  const customerEmail = options.email || options.customerData?.email || getStoredCustomerProfile()?.email;
+  if (customerEmail) {
+    searchParams.set('checkout[email]', customerEmail);
+  }
+
   if (options.discount) {
     searchParams.set('discount', options.discount);
   }
@@ -530,6 +541,8 @@ export async function syncShopifyCart(lines, options = {}) {
   const countryCode = getCheckoutCountryCode(options, locale);
   const { variantMap, orderNote } = resolveCartVariantEntries(lines);
 
+  const customerEmail = options.email || options.customerData?.email || getStoredCustomerProfile()?.email;
+
   const cartLines = Array.from(variantMap.entries()).map(([variantId, entry]) => {
     return {
       merchandiseId: `gid://shopify/ProductVariant/${variantId}`,
@@ -537,9 +550,14 @@ export async function syncShopifyCart(lines, options = {}) {
     };
   });
 
+  const buyerIdentity = { countryCode };
+  if (customerEmail) {
+    buyerIdentity.email = customerEmail;
+  }
+
   const input = {
     lines: cartLines,
-    buyerIdentity: { countryCode },
+    buyerIdentity,
   };
 
   if (orderNote) {
@@ -605,6 +623,9 @@ export async function syncShopifyCart(lines, options = {}) {
             parsedUrl.hostname = cleanDomain;
           }
           parsedUrl.searchParams.set('locale', locale);
+          if (customerEmail && !parsedUrl.searchParams.has('checkout[email]')) {
+            parsedUrl.searchParams.set('checkout[email]', customerEmail);
+          }
           parsedUrl.searchParams.delete('note');
           parsedUrl.searchParams.delete('cart_link_id');
           parsedUrl.searchParams.delete('_s');
@@ -697,13 +718,14 @@ export function redirectToShopifyCheckout(lines, options = {}) {
   }, 4000);
 
   const total = lines.reduce((sum, l) => sum + (Number(l.price) || 0) * (Number(l.qty) || 1), 0);
+  const customerProfile = getStoredCustomerProfile();
   try {
-    trackInitiateCheckout({ items: lines, total });
+    trackInitiateCheckout({ items: lines, total, customerData: customerProfile });
   } catch (err) {
     console.warn('[Shopify] trackInitiateCheckout warning:', err);
   }
 
-  const checkoutUrl = getInstantCheckoutUrl(lines, options);
+  const checkoutUrl = getInstantCheckoutUrl(lines, { ...options, customerData: customerProfile });
   if (!checkoutUrl) {
     console.error('[Shopify] Could not compute checkout URL');
     return false;
@@ -801,11 +823,15 @@ export async function subscribeToShopifyNewsletter(rawEmail) {
     const userErrors = payload?.customerUserErrors || [];
 
     if (payload?.customer?.id) {
+      saveCustomerProfile({ email });
+      updatePixelAdvancedMatching({ email });
       return { ok: true, alreadySubscribed: false };
     }
 
     const taken = userErrors.some((e) => e.code === 'TAKEN');
     if (taken) {
+      saveCustomerProfile({ email });
+      updatePixelAdvancedMatching({ email });
       return { ok: true, alreadySubscribed: true };
     }
 

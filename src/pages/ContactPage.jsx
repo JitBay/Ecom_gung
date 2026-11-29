@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../components/ui/Icon.jsx';
 import { brand } from '../data/site.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { saveCustomerProfile, updatePixelAdvancedMatching } from '../lib/metaTracking.js';
 import './LegalPage.css';
 
 const CONTACT_ENDPOINT =
@@ -34,6 +35,9 @@ export default function ContactPage() {
     setError('');
     setSending(true);
     try {
+      saveCustomerProfile({ email: form.email, fn: form.name });
+      updatePixelAdvancedMatching({ email: form.email, fn: form.name });
+
       const res = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
         headers: {

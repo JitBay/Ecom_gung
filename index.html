@@ -28,7 +28,7 @@
   <!-- Shopify Customer Privacy API -->
   <script src="https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js" async></script>
 
-  <!-- Meta Pixel Base Code -->
+  <!-- Meta Pixel Base Code with Advanced Matching & Click ID Support -->
   <script>
     !(function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
@@ -36,9 +36,40 @@
       t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t, s);
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1141534605538068');
-    fbq('track', 'PageView');
-    window.__fbq_initial_pageview_fired = true;
+
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var fbclid = params.get('fbclid');
+        if (fbclid) {
+          var fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+          var domain = window.location.hostname.replace(/^www\./, '');
+          document.cookie = '_fbc=' + encodeURIComponent(fbc) + '; path=/; domain=.' + domain + '; max-age=7776000; SameSite=Lax';
+        }
+        var rawProfile = localStorage.getItem('zvar_customer_profile');
+        var profile = rawProfile ? JSON.parse(rawProfile) : {};
+        var advMatching = {};
+        if (profile.email) advMatching.em = profile.email.toLowerCase().trim();
+        if (profile.phone) advMatching.ph = profile.phone.replace(/\D/g, '');
+        if (profile.fn) advMatching.fn = profile.fn.toLowerCase().trim();
+        if (profile.ln) advMatching.ln = profile.ln.toLowerCase().trim();
+        if (profile.ct) advMatching.ct = profile.ct.toLowerCase().trim();
+        if (profile.st) advMatching.st = profile.st.toLowerCase().trim();
+        if (profile.zp) advMatching.zp = profile.zp.toLowerCase().trim();
+        if (profile.country) advMatching.country = profile.country.toLowerCase().trim();
+        if (profile.external_id) advMatching.external_id = profile.external_id.trim();
+
+        if (Object.keys(advMatching).length > 0) {
+          fbq('init', '1141534605538068', advMatching);
+        } else {
+          fbq('init', '1141534605538068');
+        }
+      } catch (e) {
+        fbq('init', '1141534605538068');
+      }
+      fbq('track', 'PageView');
+      window.__fbq_initial_pageview_fired = true;
+    })();
   </script>
 
   <!-- Facebook & In-App WebView safe error handler -->
