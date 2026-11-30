@@ -11,7 +11,11 @@ const crypto = require('crypto');
 
 const PIXEL_ID = process.env.META_PIXEL_ID || '1141534605538068';
 const ACCESS_TOKEN = process.argv[2] || process.env.META_CONVERSIONS_API_TOKEN || process.env.META_CAPI_TOKEN || '';
-const TEST_CODE = process.argv[3] || 'TEST64482';
+const TEST_CODE = process.argv[3] || process.env.META_TEST_EVENT_CODE || '';
+if (!TEST_CODE) {
+  console.error('Refusing to run without a test code (arg 2 or META_TEST_EVENT_CODE) to avoid polluting live data.');
+  process.exit(1);
+}
 
 function sha256(val) {
   return crypto.createHash('sha256').update(String(val).trim().toLowerCase()).digest('hex');

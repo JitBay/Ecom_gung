@@ -398,25 +398,19 @@ export async function sendMetaServerEvent({
   eventSourceUrl,
   customData = {},
   userData = {},
-  testEventCode,
 }) {
   if (typeof window === 'undefined') return;
 
   try {
+    // Clean up any test code stored by the previous build.
+    try {
+      sessionStorage.removeItem('zvar_test_event_code');
+    } catch {}
+
     const hashedUser = await buildHashedUserData(userData);
     const sourceUrl = eventSourceUrl || window.location.href;
 
-    let activeTestCode = testEventCode;
-    try {
-      const searchCode = new URLSearchParams(window.location.search).get('test_event_code');
-      if (searchCode) {
-        sessionStorage.setItem('zvar_test_event_code', searchCode);
-        activeTestCode = searchCode;
-      } else if (!activeTestCode) {
-        activeTestCode = sessionStorage.getItem('zvar_test_event_code') || undefined;
-      }
-    } catch {}
-
+    // test_event_code is added server-side ONLY when META_TEST_EVENT_CODE is set in Vercel.
     const payload = {
       event_name: eventName,
       event_id: eventId,
@@ -425,25 +419,24 @@ export async function sendMetaServerEvent({
       action_source: 'website',
       user_data: hashedUser,
       custom_data: customData,
-      ...(activeTestCode ? { test_event_code: activeTestCode } : {}),
     };
 
     const body = JSON.stringify(payload);
 
-    const res = await fetch('/api/meta-conversions', {
+    // sendBeacon survives page navigation (e.g. InitiateCheckout redirect to Shopify).
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      try {
+        const ok = navigator.sendBeacon('/api/meta-conversions', new Blob([body], { type: 'application/json' }));
+        if (ok) return;
+      } catch {}
+    }
+
+    await fetch('/api/meta-conversions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,
       keepalive: true,
-    });
-    const json = await res.json().catch(() => null);
-    if (json) {
-      if (json.ok) {
-        console.info(`[Meta CAPI] Server event "${eventName}" sent successfully:`, json);
-      } else {
-        console.warn(`[Meta CAPI] Server event "${eventName}" returned warning/error:`, json);
-      }
-    }
+    }).catch(() => {});
   } catch (err) {
     console.debug('[Meta CAPI] Server event dispatch notice:', err?.message || err);
   }
