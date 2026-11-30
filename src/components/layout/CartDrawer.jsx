@@ -88,18 +88,18 @@ export default function CartDrawer() {
   if (totalTanks <= 0) {
     progress = 0;
     progressText = lang === 'fr'
-      ? 'Ajoutez 3 articles → 1 OFFERT 🎁'
-      : 'Add 3 items → get 1 FREE 🎁';
+      ? 'Achetez 2 articles → 1 OFFERT 🎁'
+      : 'Buy 2 items → get 1 FREE 🎁';
   } else if (totalTanks === 1) {
-    progress = 33;
+    progress = 50;
     progressText = lang === 'fr'
-      ? 'Ajoutez encore 2 articles → 1 OFFERT 🎁'
-      : 'Add 2 more → get 1 FREE 🎁';
+      ? 'Ajoutez encore 1 article → 1 OFFERT 🎁'
+      : 'Add 1 more → get 1 FREE 🎁';
   } else if (totalTanks === 2) {
-    progress = 66;
+    progress = 75;
     progressText = lang === 'fr'
-      ? 'Ajoutez encore 1 article → c’est OFFERT 🎁'
-      : 'Add 1 more → it’s FREE 🎁';
+      ? 'Ajoutez votre 3ème article → c’est OFFERT 🎁'
+      : 'Add your 3rd item → it’s FREE 🎁';
   } else {
     progress = 100;
     const primaryHandle = lines.find((l) => l.handle && l.handle !== 'pack-decouverte')?.handle ||
