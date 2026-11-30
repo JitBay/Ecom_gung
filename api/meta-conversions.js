@@ -36,8 +36,100 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
+  const accessToken =
+    process.env.META_CONVERSIONS_API_TOKEN ||
+    process.env.META_CAPI_TOKEN ||
+    process.env.META_ACCESS_TOKEN ||
+    process.env.FB_ACCESS_TOKEN;
+
+  // Dedicated GET handler for direct test execution & diagnostics
+  if (req.method === 'GET') {
+    if (!accessToken) {
+      return res.status(200).json({
+        ok: false,
+        token_configured: false,
+        error:
+          'META_CONVERSIONS_API_TOKEN is not defined in Vercel environment variables. In Vercel -> Settings -> Environment Variables, add META_CONVERSIONS_API_TOKEN, then trigger a Redeploy of the latest deployment.',
+      });
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const testEvents = [
+      {
+        event_name: 'PageView',
+        event_time: now,
+        event_id: `pv_test_${Date.now()}`,
+        event_source_url: 'https://www.zvar-shop.com/products/vela-sculpt-sans-manches',
+        action_source: 'website',
+        user_data: {
+          em: ['22849ef9cd58a5bba1cf065b75fcfa15f5a8de1a6fcf4a5d852a4ca73041c305'], // sha256('support@zvar-shop.com')
+          ph: ['9b61d365b6f3c4db549bebfcfb712803b9ad4d673628e93aa2d86dc2629b0a70'], // sha256('15551234567')
+          client_ip_address: '198.51.100.42',
+          client_user_agent: req.headers['user-agent'] || 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+          fbp: `fb.1.${Date.now()}.1234567890`,
+          fbc: `fb.1.${Date.now()}.IwAR0TestClickIdForMetaVerification12345`,
+        },
+      },
+      {
+        event_name: 'AddToCart',
+        event_time: now,
+        event_id: `atc_test_${Date.now()}`,
+        event_source_url: 'https://www.zvar-shop.com/products/vela-sculpt-sans-manches',
+        action_source: 'website',
+        user_data: {
+          em: ['22849ef9cd58a5bba1cf065b75fcfa15f5a8de1a6fcf4a5d852a4ca73041c305'],
+          ph: ['9b61d365b6f3c4db549bebfcfb712803b9ad4d673628e93aa2d86dc2629b0a70'],
+          client_ip_address: '198.51.100.42',
+          client_user_agent: req.headers['user-agent'] || 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+          fbp: `fb.1.${Date.now()}.1234567890`,
+          fbc: `fb.1.${Date.now()}.IwAR0TestClickIdForMetaVerification12345`,
+        },
+        custom_data: {
+          content_name: 'Vela Sculpt™ — Buy 2, Get 1 FREE',
+          content_ids: ['61545454993742'],
+          content_type: 'product',
+          value: 39.98,
+          currency: 'USD',
+        },
+      },
+    ];
+
+    const graphUrl = `https://graph.facebook.com/v21.0/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(
+      accessToken
+    )}`;
+
+    try {
+      const metaRes = await fetch(graphUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          data: testEvents,
+          test_event_code: 'TEST64482',
+        }),
+      });
+
+      const metaJson = await metaRes.json();
+      return res.status(metaRes.ok ? 200 : metaRes.status).json({
+        ok: metaRes.ok,
+        status: metaRes.status,
+        token_configured: true,
+        env_var_used: process.env.META_CONVERSIONS_API_TOKEN ? 'META_CONVERSIONS_API_TOKEN' : 'FALLBACK',
+        events_received: metaJson.events_received,
+        fbtrace_id: metaJson.fbtrace_id,
+        raw_meta_response: metaJson,
+        test_event_code: 'TEST64482',
+        test_events: testEvents.map((e) => ({ event_name: e.event_name, event_id: e.event_id })),
+      });
+    } catch (e) {
+      return res.status(500).json({
+        ok: false,
+        error: e.message || 'Fetch error connecting to graph.facebook.com',
+      });
+    }
+  }
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
+    return res.status(405).json({ error: 'Method Not Allowed. Use POST or GET for testing.' });
   }
 
   try {
@@ -99,8 +191,8 @@ export default async function handler(req, res) {
       }
     });
 
-    const testEventCode =
-      payload.test_event_code || req.query?.test_event_code || process.env.META_TEST_EVENT_CODE || undefined;
+    // TEMPORARY: Ensure test_event_code is ALWAYS set to TEST64482
+    const testEventCode = 'TEST64482';
 
     const metaEvent = {
       event_name: eventName,
@@ -114,23 +206,18 @@ export default async function handler(req, res) {
 
     const metaRequestBody = {
       data: [metaEvent],
-      ...(testEventCode ? { test_event_code: testEventCode } : {}),
+      test_event_code: testEventCode,
     };
-
-    const accessToken =
-      process.env.META_CONVERSIONS_API_TOKEN ||
-      process.env.META_CAPI_TOKEN ||
-      process.env.META_ACCESS_TOKEN ||
-      process.env.FB_ACCESS_TOKEN;
 
     if (!accessToken) {
       console.warn(
         '[Meta CAPI] Server event processed locally. META_CONVERSIONS_API_TOKEN environment variable is not configured in Vercel.'
       );
       return res.status(200).json({
-        ok: true,
+        ok: false,
         simulated: true,
-        message: 'Server event received. Configure META_CONVERSIONS_API_TOKEN in Vercel to forward to Meta Graph API.',
+        token_configured: false,
+        message: 'Server event received but META_CONVERSIONS_API_TOKEN is not configured in Vercel. Please add it and redeploy.',
         event: {
           event_name: eventName,
           event_id: eventId,
@@ -158,6 +245,7 @@ export default async function handler(req, res) {
       return res.status(metaResponse.status).json({
         ok: false,
         error: responseJson?.error || 'Graph API Error',
+        raw_meta_response: responseJson,
         event_id: eventId,
       });
     }
@@ -166,6 +254,7 @@ export default async function handler(req, res) {
       ok: true,
       events_received: responseJson.events_received,
       fbtrace_id: responseJson.fbtrace_id,
+      raw_meta_response: responseJson,
       event_id: eventId,
     });
   } catch (error) {

@@ -430,21 +430,21 @@ export async function sendMetaServerEvent({
 
     const body = JSON.stringify(payload);
 
-    // Prefer keepalive fetch or sendBeacon so browser navigation (e.g. InitiateCheckout redirect) doesn't drop the request
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function' && !testEventCode) {
-      const blob = new Blob([body], { type: 'application/json' });
-      const ok = navigator.sendBeacon('/api/meta-conversions', blob);
-      if (ok) return;
-    }
-
-    await fetch('/api/meta-conversions', {
+    const res = await fetch('/api/meta-conversions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,
       keepalive: true,
-    }).catch(() => {});
+    });
+    const json = await res.json().catch(() => null);
+    if (json) {
+      if (json.ok) {
+        console.info(`[Meta CAPI] Server event "${eventName}" sent successfully:`, json);
+      } else {
+        console.warn(`[Meta CAPI] Server event "${eventName}" returned warning/error:`, json);
+      }
+    }
   } catch (err) {
-    // Non-blocking fail
     console.debug('[Meta CAPI] Server event dispatch notice:', err?.message || err);
   }
 }
