@@ -406,6 +406,17 @@ export async function sendMetaServerEvent({
     const hashedUser = await buildHashedUserData(userData);
     const sourceUrl = eventSourceUrl || window.location.href;
 
+    let activeTestCode = testEventCode;
+    try {
+      const searchCode = new URLSearchParams(window.location.search).get('test_event_code');
+      if (searchCode) {
+        sessionStorage.setItem('zvar_test_event_code', searchCode);
+        activeTestCode = searchCode;
+      } else if (!activeTestCode) {
+        activeTestCode = sessionStorage.getItem('zvar_test_event_code') || undefined;
+      }
+    } catch {}
+
     const payload = {
       event_name: eventName,
       event_id: eventId,
@@ -414,7 +425,7 @@ export async function sendMetaServerEvent({
       action_source: 'website',
       user_data: hashedUser,
       custom_data: customData,
-      ...(testEventCode ? { test_event_code: testEventCode } : {}),
+      ...(activeTestCode ? { test_event_code: activeTestCode } : {}),
     };
 
     const body = JSON.stringify(payload);
