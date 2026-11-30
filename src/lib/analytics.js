@@ -216,7 +216,12 @@ export function trackPageView(path) {
 
   if (typeof window.fbq === 'function') {
     if (isInitialPageView && window.__fbq_initial_pageview_fired) {
-      // Initial PageView was already triggered by the base Meta Pixel tag in index.html
+      // Synchronize with the initial PageView fired by index.html for CAPI deduplication
+      const initialPvId = window.__fbq_initial_pv_id || eventId;
+      sendMetaServerEvent({
+        eventName: 'PageView',
+        eventId: initialPvId,
+      });
     } else {
       window.fbq('track', 'PageView', {}, { eventID: eventId });
       sendMetaServerEvent({
@@ -224,6 +229,11 @@ export function trackPageView(path) {
         eventId,
       });
     }
+  } else {
+    sendMetaServerEvent({
+      eventName: 'PageView',
+      eventId,
+    });
   }
   isInitialPageView = false;
 
@@ -242,6 +252,7 @@ export function trackViewContent({ id, title, price, currency = 'USD' }) {
   if (typeof window === 'undefined' || !id) return;
   const value = Number(price) || 0;
   const eventId = generateEventId('vc');
+  const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
 
   if (typeof window.fbq === 'function') {
     window.fbq(
@@ -252,7 +263,7 @@ export function trackViewContent({ id, title, price, currency = 'USD' }) {
         content_name: title,
         content_type: 'product',
         value,
-        currency,
+        currency: cleanCurrency,
       },
       { eventID: eventId }
     );
@@ -266,7 +277,7 @@ export function trackViewContent({ id, title, price, currency = 'USD' }) {
       content_name: title,
       content_type: 'product',
       value,
-      currency,
+      currency: cleanCurrency,
     },
   });
 
@@ -276,12 +287,12 @@ export function trackViewContent({ id, title, price, currency = 'USD' }) {
       content_name: title,
       content_type: 'product',
       value,
-      currency,
+      currency: cleanCurrency,
     });
   }
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'view_item', {
-      currency,
+      currency: cleanCurrency,
       value,
       items: [{ item_id: id, item_name: title, price: value }],
     });
@@ -296,6 +307,7 @@ export function trackAddToCart({ id, title, price, qty = 1, currency = 'USD', ev
   if (typeof window === 'undefined' || !id) return;
   const value = (Number(price) || 0) * (Number(qty) || 1);
   const event_id = eventId || generateEventId('atc');
+  const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
 
   if (typeof window.fbq === 'function') {
     window.fbq(
@@ -306,7 +318,7 @@ export function trackAddToCart({ id, title, price, qty = 1, currency = 'USD', ev
         content_name: title,
         content_type: 'product',
         value,
-        currency,
+        currency: cleanCurrency,
       },
       { eventID: event_id }
     );
@@ -321,7 +333,7 @@ export function trackAddToCart({ id, title, price, qty = 1, currency = 'USD', ev
       content_name: title,
       content_type: 'product',
       value,
-      currency,
+      currency: cleanCurrency,
     },
   });
 
@@ -352,6 +364,7 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
   if (typeof window === 'undefined') return;
   const value = Number(total) || 0;
   const event_id = eventId || generateEventId('ic');
+  const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
 
   if (customerData && Object.keys(customerData).length > 0) {
     saveCustomerProfile(customerData);
@@ -364,7 +377,7 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
       JSON.stringify({
         items,
         total: value,
-        currency,
+        currency: cleanCurrency,
         eventId: event_id,
         startedAt: Date.now(),
       })
@@ -385,7 +398,7 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
         content_type: 'product',
         num_items: numItems,
         value,
-        currency,
+        currency: cleanCurrency,
       },
       { eventID: event_id }
     );
@@ -401,7 +414,7 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
       content_type: 'product',
       num_items: numItems,
       value,
-      currency,
+      currency: cleanCurrency,
     },
   });
 
@@ -414,12 +427,12 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
         price: Number(l.price) || 0,
       })),
       value,
-      currency,
+      currency: cleanCurrency,
     });
   }
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'begin_checkout', {
-      currency,
+      currency: cleanCurrency,
       value,
       items: items.map((l) => ({
         item_id: l.handle || l.id,
@@ -441,6 +454,7 @@ export function trackPurchase({ orderId, items = [], total = 0, currency = 'USD'
   const value = Number(total) || 0;
   const ids = items.map((l) => l.handle || l.id).filter(Boolean);
   const numItems = items.reduce((sum, l) => sum + (Number(l.qty) || 1), 0);
+  const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
 
   // Standard deduplication event_id: orderId when available, or unique hash
   const event_id = eventId || (orderId ? String(orderId) : generateEventId('pur'));
@@ -459,7 +473,7 @@ export function trackPurchase({ orderId, items = [], total = 0, currency = 'USD'
         content_type: 'product',
         num_items: numItems,
         value,
-        currency,
+        currency: cleanCurrency,
         order_id: orderId || undefined,
       },
       { eventID: event_id }
@@ -476,7 +490,7 @@ export function trackPurchase({ orderId, items = [], total = 0, currency = 'USD'
       content_type: 'product',
       num_items: numItems,
       value,
-      currency,
+      currency: cleanCurrency,
       order_id: orderId || undefined,
     },
   });

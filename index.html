@@ -25,8 +25,8 @@
   <meta name="twitter:description"
     content="Compression discrète & maintien postural ergonomique pour hommes. Garantie satisfait ou remboursé 30 jours." />
   <meta name="twitter:image" content="https://www.zvar-shop.com/images/products/sans-manches/1.jpeg" />
-  <!-- Shopify Customer Privacy API -->
-  <script src="https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js" async crossorigin="anonymous"></script>
+  <!-- Meta tags for currency and schema validation -->
+  <meta property="product:price:currency" content="USD" />
 
   <!-- Meta Pixel Base Code with Advanced Matching & Click ID Support -->
   <script>
@@ -59,6 +59,8 @@
         if (profile.country) advMatching.country = profile.country.toLowerCase().trim();
         if (profile.external_id) advMatching.external_id = profile.external_id.trim();
 
+        fbq('set', 'autoConfig', false, '1141534605538068');
+
         if (Object.keys(advMatching).length > 0) {
           fbq('init', '1141534605538068', advMatching);
         } else {
@@ -67,8 +69,11 @@
       } catch (e) {
         fbq('init', '1141534605538068');
       }
-      fbq('track', 'PageView');
+
+      var pvEventId = 'pv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+      fbq('track', 'PageView', {}, { eventID: pvEventId });
       window.__fbq_initial_pageview_fired = true;
+      window.__fbq_initial_pv_id = pvEventId;
     })();
   </script>
 
@@ -144,13 +149,6 @@
           t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
           y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
         })(window, document, "clarity", "script", "zgp7k9bahj");
-
-        // Shopify Chat
-        var sc1 = document.createElement('script');
-        sc1.src = 'https://cdn.shopify.com/shopifycloud/shopify_chat/storefront/shopify_chat.js?api_env=production&button_color=%23141414&button_style=icon_text&icon=chat_bubble&shop_id=msxkej-wu.myshopify.com';
-        sc1.async = true;
-        sc1.crossOrigin = 'anonymous';
-        document.head.appendChild(sc1);
       };
 
       if ('requestIdleCallback' in window) {
