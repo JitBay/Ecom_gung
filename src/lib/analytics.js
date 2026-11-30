@@ -56,6 +56,7 @@ function injectMetaPixel(id) {
       n.queue = [];
       t = b.createElement(e);
       t.async = !0;
+      t.crossOrigin = 'anonymous';
       t.src = v;
       s = b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t, s);
@@ -126,6 +127,7 @@ function injectGA4(id) {
   if (!id || typeof window.gtag === 'function') return;
   const s = document.createElement('script');
   s.async = true;
+  s.crossOrigin = 'anonymous';
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
   document.head.appendChild(s);
 

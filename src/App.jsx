@@ -1,30 +1,33 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import Header from './components/layout/Header.jsx';
 import Footer from './components/layout/Footer.jsx';
 import CartDrawer from './components/layout/CartDrawer.jsx';
-import WelcomeEmailModal from './components/ui/WelcomeEmailModal.jsx';
-import HomePage from './pages/HomePage.jsx';
-import ProductPage from './pages/ProductPage.jsx';
-import LandingPage from './pages/LandingPage.jsx';
-import CollectionPage from './pages/CollectionPage.jsx';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
-import GuaranteePage from './pages/GuaranteePage.jsx';
-import OffersPage from './pages/OffersPage.jsx';
-import TechnologyPage from './pages/TechnologyPage.jsx';
-import RefundPolicyPage from './pages/RefundPolicyPage.jsx';
-import TermsPage from './pages/TermsPage.jsx';
-import LegalNoticePage from './pages/LegalNoticePage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
-import SizeGuidePage from './pages/SizeGuidePage.jsx';
-import TrackOrderPage from './pages/TrackOrderPage.jsx';
-import NotFound from './pages/NotFound.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import { HERO_PRODUCT } from './data/catalog.js';
 import { initAnalytics, trackPageView } from './lib/analytics.js';
 import { AnalyticsPageType, trackShopifyPageView, useZvarShopifyCookies } from './lib/shopifyAnalytics.js';
+import { lazyRetry } from './lib/lazyRetry.js';
+
+// Code-split routes with automatic chunk load failure recovery
+const HomePage = lazyRetry(() => import('./pages/HomePage.jsx'), 'home');
+const ProductPage = lazyRetry(() => import('./pages/ProductPage.jsx'), 'product');
+const LandingPage = lazyRetry(() => import('./pages/LandingPage.jsx'), 'landing');
+const CollectionPage = lazyRetry(() => import('./pages/CollectionPage.jsx'), 'collection');
+const PrivacyPolicyPage = lazyRetry(() => import('./pages/PrivacyPolicyPage.jsx'), 'privacy');
+const GuaranteePage = lazyRetry(() => import('./pages/GuaranteePage.jsx'), 'guarantee');
+const OffersPage = lazyRetry(() => import('./pages/OffersPage.jsx'), 'offers');
+const TechnologyPage = lazyRetry(() => import('./pages/TechnologyPage.jsx'), 'technology');
+const RefundPolicyPage = lazyRetry(() => import('./pages/RefundPolicyPage.jsx'), 'refund');
+const TermsPage = lazyRetry(() => import('./pages/TermsPage.jsx'), 'terms');
+const LegalNoticePage = lazyRetry(() => import('./pages/LegalNoticePage.jsx'), 'legal');
+const ContactPage = lazyRetry(() => import('./pages/ContactPage.jsx'), 'contact');
+const SizeGuidePage = lazyRetry(() => import('./pages/SizeGuidePage.jsx'), 'sizeguide');
+const TrackOrderPage = lazyRetry(() => import('./pages/TrackOrderPage.jsx'), 'trackorder');
+const NotFound = lazyRetry(() => import('./pages/NotFound.jsx'), 'notfound');
+const WelcomeEmailModal = lazyRetry(() => import('./components/ui/WelcomeEmailModal.jsx'), 'welcome_modal');
 
 function getShopifyPageType(pathname = '') {
   if (pathname === '/' || pathname === '/landing') return AnalyticsPageType.home;
@@ -140,47 +143,51 @@ export default function App() {
             <ScrollToTop />
             <Header />
             <main>
-              <Routes>
-                {/* Home & Direct Sales Landing */}
-                <Route path="/" element={<HomePage />} />
-                <Route path="/landing" element={<LandingPage />} />
-                <Route path="/landing/pack-decouverte" element={<ProductPage handle="pack-decouverte" />} />
-                <Route path="/pages/pack-decouverte" element={<ProductPage handle="pack-decouverte" />} />
+              <Suspense fallback={<div className="page-loading-skeleton" style={{ minHeight: '80vh' }} />}>
+                <Routes>
+                  {/* Home & Direct Sales Landing */}
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/landing" element={<LandingPage />} />
+                  <Route path="/landing/pack-decouverte" element={<ProductPage handle="pack-decouverte" />} />
+                  <Route path="/pages/pack-decouverte" element={<ProductPage handle="pack-decouverte" />} />
 
-                {/* Catalog & Products */}
-                <Route path="/collections/:handle" element={<CollectionPage />} />
-                <Route path="/products/:handle" element={<ProductRoute />} />
+                  {/* Catalog & Products */}
+                  <Route path="/collections/:handle" element={<CollectionPage />} />
+                  <Route path="/products/:handle" element={<ProductRoute />} />
 
-                {/* Content & Offer Pages */}
-                <Route path="/pages/offres" element={<OffersPage />} />
-                <Route path="/pages/notre-technologie" element={<TechnologyPage />} />
-                <Route path="/pages/why-vela-labs" element={<Navigate to="/pages/notre-technologie" replace />} />
-                <Route path="/why-vela-labs" element={<Navigate to="/pages/notre-technologie" replace />} />
-                <Route path="/pages/garantie" element={<GuaranteePage />} />
-                <Route path="/pages/guide-tailles" element={<SizeGuidePage />} />
-                <Route path="/pages/suivi-commande" element={<TrackOrderPage />} />
-                <Route path="/pages/contact" element={<ContactPage />} />
+                  {/* Content & Offer Pages */}
+                  <Route path="/pages/offres" element={<OffersPage />} />
+                  <Route path="/pages/notre-technologie" element={<TechnologyPage />} />
+                  <Route path="/pages/why-vela-labs" element={<Navigate to="/pages/notre-technologie" replace />} />
+                  <Route path="/why-vela-labs" element={<Navigate to="/pages/notre-technologie" replace />} />
+                  <Route path="/pages/garantie" element={<GuaranteePage />} />
+                  <Route path="/pages/guide-tailles" element={<SizeGuidePage />} />
+                  <Route path="/pages/suivi-commande" element={<TrackOrderPage />} />
+                  <Route path="/pages/contact" element={<ContactPage />} />
 
-                {/* Legal Pages */}
-                <Route path="/policies/privacy-policy" element={<PrivacyPolicyPage />} />
-                <Route path="/policies/terms-of-service" element={<TermsPage />} />
-                <Route path="/policies/refund-policy" element={<RefundPolicyPage />} />
-                <Route path="/policies/legal-notice" element={<LegalNoticePage />} />
+                  {/* Legal Pages */}
+                  <Route path="/policies/privacy-policy" element={<PrivacyPolicyPage />} />
+                  <Route path="/policies/terms-of-service" element={<TermsPage />} />
+                  <Route path="/policies/refund-policy" element={<RefundPolicyPage />} />
+                  <Route path="/policies/legal-notice" element={<LegalNoticePage />} />
 
-                {/* Legacy Collection 301-style Redirects */}
-                <Route path="/collections/frontpage" element={<Navigate to="/collections/all" replace />} />
-                <Route path="/collections/sculpt-collection" element={<Navigate to="/collections/all" replace />} />
-                <Route path="/collections/sculpt-swim" element={<Navigate to="/collections/all" replace />} />
-                <Route path="/collections/posture-support" element={<Navigate to="/collections/all" replace />} />
-                <Route path="/collections/wellness-supplements" element={<Navigate to="/collections/all" replace />} />
+                  {/* Legacy Collection 301-style Redirects */}
+                  <Route path="/collections/frontpage" element={<Navigate to="/collections/all" replace />} />
+                  <Route path="/collections/sculpt-collection" element={<Navigate to="/collections/all" replace />} />
+                  <Route path="/collections/sculpt-swim" element={<Navigate to="/collections/all" replace />} />
+                  <Route path="/collections/posture-support" element={<Navigate to="/collections/all" replace />} />
+                  <Route path="/collections/wellness-supplements" element={<Navigate to="/collections/all" replace />} />
 
-                {/* Fallback 404 */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+                  {/* Fallback 404 */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
             </main>
             <Footer />
             <CartDrawer />
-            <WelcomeEmailModal />
+            <Suspense fallback={null}>
+              <WelcomeEmailModal />
+            </Suspense>
           </CartProvider>
         </LanguageProvider>
       </BrowserRouter>

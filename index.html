@@ -26,7 +26,7 @@
     content="Compression discrète & maintien postural ergonomique pour hommes. Garantie satisfait ou remboursé 30 jours." />
   <meta name="twitter:image" content="https://www.zvar-shop.com/images/products/sans-manches/1.jpeg" />
   <!-- Shopify Customer Privacy API -->
-  <script src="https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js" async></script>
+  <script src="https://cdn.shopify.com/shopifycloud/consent-tracking-api/v0.1/consent-tracking-api.js" async crossorigin="anonymous"></script>
 
   <!-- Meta Pixel Base Code with Advanced Matching & Click ID Support -->
   <script>
@@ -72,15 +72,51 @@
     })();
   </script>
 
-  <!-- Facebook & In-App WebView safe error handler -->
+  <!-- Facebook & In-App WebView safe native bridge & error handler -->
   <script>
-    window.addEventListener('error', function (e) {
-      if (e && e.message && (e.message.indexOf('Java object is gone') !== -1 || e.message.indexOf('postMessage') !== -1)) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        return true;
+    (function () {
+      if (typeof window !== 'undefined') {
+        // Safe postMessage wrapper to prevent "Java object is gone" in Facebook Android WebView
+        try {
+          if (window.postMessage) {
+            var origPostMessage = window.postMessage;
+            window.postMessage = function () {
+              try {
+                return origPostMessage.apply(this, arguments);
+              } catch (err) {
+                // Ignore detached WebView bridge errors
+              }
+            };
+          }
+        } catch (_) {}
+
+        window.addEventListener('error', function (e) {
+          var msg = (e && (e.message || e.error?.message || '')) + '';
+          if (
+            msg.indexOf('Java object is gone') !== -1 ||
+            msg.indexOf('postMessage') !== -1 ||
+            msg.indexOf('Script error') !== -1
+          ) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            return true;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = (e && (e.reason?.message || e.reason || '')) + '';
+          if (
+            reason.indexOf('Java object is gone') !== -1 ||
+            reason.indexOf('postMessage') !== -1 ||
+            reason.indexOf('Script error') !== -1
+          ) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            return true;
+          }
+        }, true);
       }
-    }, true);
+    })();
   </script>
 
   <!-- Preload critical Hero Image for sub-2.5s LCP -->
@@ -113,6 +149,7 @@
         var sc1 = document.createElement('script');
         sc1.src = 'https://cdn.shopify.com/shopifycloud/shopify_chat/storefront/shopify_chat.js?api_env=production&button_color=%23141414&button_style=icon_text&icon=chat_bubble&shop_id=msxkej-wu.myshopify.com';
         sc1.async = true;
+        sc1.crossOrigin = 'anonymous';
         document.head.appendChild(sc1);
       };
 
@@ -134,9 +171,16 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap" />
   <link
     href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap"
-    rel="stylesheet" />
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet" />
+  </noscript>
 </head>
 
 <body>

@@ -211,6 +211,7 @@
     border-radius: 0;
     width: 100%;
     max-width: 100%;
+    max-height: clamp(260px, 38vh, 330px);
     background: #f5f5f7;
   }
 
@@ -223,7 +224,8 @@
     width: 100%;
     min-width: 100%;
     max-width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1 / 1;
+    max-height: clamp(260px, 38vh, 330px);
     border-radius: 0;
     scroll-snap-align: center;
     display: flex;

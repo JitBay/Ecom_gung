@@ -23,12 +23,13 @@ export default function BlackFridayStrip({
     e.preventDefault();
     const el =
       document.getElementById(targetId) ||
+      document.querySelector('.bundles') ||
+      document.getElementById('product') ||
       document.getElementById('bm-deal') ||
-      document.getElementById('bestsellers') ||
-      document.getElementById('product');
+      document.getElementById('bestsellers');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
+    } else if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/products')) {
       navigate('/#bestsellers');
     }
   };

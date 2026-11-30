@@ -12,6 +12,7 @@ import CameraRolls from '../components/sections/CameraRolls.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import NotFound from './NotFound.jsx';
 import PackDecouverteLanding from './PackDecouverteLanding.jsx';
+import ErrorBoundary from '../components/ui/ErrorBoundary.jsx';
 import { colorHex, collectionUrl, getProduct, getLocalizedProduct, getColorImages, matchProductColor } from '../data/catalog.js';
 import { brand } from '../data/site.js';
 import { fabric, shipping } from '../data/product.js';
@@ -20,14 +21,15 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { price } from '../lib/format.js';
 import { SHOPIFY_PRODUCT_GIDS, trackShopifyProductView } from '../lib/shopifyAnalytics.js';
 import { resolveShopifyVariantId } from '../lib/shopify.js';
+import { lazyRetry } from '../lib/lazyRetry.js';
 import './ProductPage.css';
 
-import ProductVideoSection from '../components/product/ProductVideoSection.jsx';
-import RelatedProducts from '../components/sections/RelatedProducts.jsx';
-import VideoTestimonials from '../components/sections/VideoTestimonials.jsx';
-import QualitySection from '../components/sections/QualitySection.jsx';
-import Faq from '../components/sections/Faq.jsx';
-import CustomerReviews from '../components/sections/CustomerReviews.jsx';
+const ProductVideoSection = lazyRetry(() => import('../components/product/ProductVideoSection.jsx'), 'prod_video');
+const RelatedProducts = lazyRetry(() => import('../components/sections/RelatedProducts.jsx'), 'related_prod');
+const VideoTestimonials = lazyRetry(() => import('../components/sections/VideoTestimonials.jsx'), 'video_test');
+const QualitySection = lazyRetry(() => import('../components/sections/QualitySection.jsx'), 'quality');
+const Faq = lazyRetry(() => import('../components/sections/Faq.jsx'), 'faq');
+const CustomerReviews = lazyRetry(() => import('../components/sections/CustomerReviews.jsx'), 'cust_reviews');
 
 /**
  * Dedicated high-conversion sales landing for all cuts (Sans Manches, Demi-Manches, Manches Longues)
@@ -125,28 +127,60 @@ function DedicatedProductPage({ product }) {
       />
 
       {/* 2. LIFESTYLE CAMERA ROLLS WITH CUSTOMER PHOTOS */}
-        {isSleeveless && <CameraRolls limit={5} />}
+      {isSleeveless && (
+        <ErrorBoundary fallback={null}>
+          <CameraRolls limit={5} />
+        </ErrorBoundary>
+      )}
 
-        {/* 3. REAL-WORLD PRODUCT VIDEO DEMO: ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
-        {isSleeveless && <ProductVideoSection modelHandle={handle} />}
+      {/* 3. REAL-WORLD PRODUCT VIDEO DEMO: ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
+      {isSleeveless && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+            <ProductVideoSection modelHandle={handle} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
 
-        {/* DIAGONAL RUBAN / RIBBON OFFER */}
-        <BlackFridayStrip targetId="bm-deal" reversed={true} />
+      {/* DIAGONAL RUBAN / RIBBON OFFER */}
+      <BlackFridayStrip targetId="bm-deal" reversed={true} />
 
-        {/* 4. OTHER ERGONOMIC FITS */}
-        <RelatedProducts exclude={handle} />
+      {/* 4. OTHER ERGONOMIC FITS */}
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={<div style={{ minHeight: '200px' }} />}>
+          <RelatedProducts exclude={handle} />
+        </Suspense>
+      </ErrorBoundary>
 
-        {/* 5. VIDEO TESTIMONIALS */}
-        <VideoTestimonials />
+      {/* 5. VIDEO TESTIMONIALS */}
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={<div style={{ minHeight: '200px' }} />}>
+          <VideoTestimonials />
+        </Suspense>
+      </ErrorBoundary>
 
-        {/* 6. QUALITY & TECHNOLOGY BREAKDOWN (4 TEXTILE CARDS): ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
-        {isSleeveless && <QualitySection />}
+      {/* 6. QUALITY & TECHNOLOGY BREAKDOWN (4 TEXTILE CARDS): ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
+      {isSleeveless && (
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+            <QualitySection />
+          </Suspense>
+        </ErrorBoundary>
+      )}
 
-        {/* 7. FAQ */}
-        <Faq />
+      {/* 7. FAQ */}
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={<div style={{ minHeight: '150px' }} />}>
+          <Faq />
+        </Suspense>
+      </ErrorBoundary>
 
-        {/* 8. VERIFIED CUSTOMER REVIEWS */}
-        <CustomerReviews />
+      {/* 8. VERIFIED CUSTOMER REVIEWS */}
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={<div style={{ minHeight: '300px' }} />}>
+          <CustomerReviews />
+        </Suspense>
+      </ErrorBoundary>
 
       {/* 9. TRUST BADGES STRIP */}
       <section className="ionix-trust" aria-label={t('home.trust_title')}>

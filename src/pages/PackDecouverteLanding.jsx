@@ -1,21 +1,23 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
 import Stars from '../components/ui/Stars.jsx';
 import CameraRolls from '../components/sections/CameraRolls.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
-import ProductVideoSection from '../components/product/ProductVideoSection.jsx';
-import VideoTestimonials from '../components/sections/VideoTestimonials.jsx';
-import QualitySection from '../components/sections/QualitySection.jsx';
 import BlackFridayHero from '../components/sections/BlackFridayHero.jsx';
 import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
-import Faq from '../components/sections/Faq.jsx';
-import CustomerReviews from '../components/sections/CustomerReviews.jsx';
 import { brand } from '../data/site.js';
 import { discoveryCategories } from '../data/product.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { price } from '../lib/format.js';
+import { lazyRetry } from '../lib/lazyRetry.js';
 import './PackDecouverteLanding.css';
+
+const ProductVideoSection = lazyRetry(() => import('../components/product/ProductVideoSection.jsx'), 'pd_video');
+const VideoTestimonials = lazyRetry(() => import('../components/sections/VideoTestimonials.jsx'), 'pd_vtest');
+const QualitySection = lazyRetry(() => import('../components/sections/QualitySection.jsx'), 'pd_qual');
+const Faq = lazyRetry(() => import('../components/sections/Faq.jsx'), 'pd_faq');
+const CustomerReviews = lazyRetry(() => import('../components/sections/CustomerReviews.jsx'), 'pd_revs');
 
 export default function PackDecouverteLanding() {
   const { lang, t, dict } = useLanguage();
@@ -288,22 +290,32 @@ export default function PackDecouverteLanding() {
       <ProductSection isDiscoveryOffer={true} showModelSelector={false} />
 
       {/* 5. VIDEO DEMO */}
-      <ProductVideoSection modelHandle="pack-decouverte" />
+      <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+        <ProductVideoSection modelHandle="pack-decouverte" />
+      </Suspense>
 
       {/* DIAGONAL RUBAN / RIBBON OFFER */}
       <BlackFridayStrip targetId="product" reversed={true} />
 
       {/* 6. QUALITY & TECHNOLOGY */}
-      <QualitySection />
+      <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+        <QualitySection />
+      </Suspense>
 
       {/* 7. VIDEO TESTIMONIALS */}
-      <VideoTestimonials />
+      <Suspense fallback={<div style={{ minHeight: '200px' }} />}>
+        <VideoTestimonials />
+      </Suspense>
 
       {/* 8. FAQ */}
-      <Faq />
+      <Suspense fallback={<div style={{ minHeight: '150px' }} />}>
+        <Faq />
+      </Suspense>
 
       {/* 9. CUSTOMER REVIEWS */}
-      <CustomerReviews />
+      <Suspense fallback={<div style={{ minHeight: '300px' }} />}>
+        <CustomerReviews />
+      </Suspense>
 
       {/* 10. TRUST BADGES */}
       <section className="ionix-trust" aria-label={t('home.trust_title')}>

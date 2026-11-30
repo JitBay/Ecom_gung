@@ -165,7 +165,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     ];
   }, [currentModel.handle, currentModel.price, currentModel.compareAt, isDiscovery, lang]);
 
-  const [bundleId, setBundleId] = useState(1);
+  const [bundleId, setBundleId] = useState(isDiscovery ? 1 : 3);
   const bundle = modelBundles.find((b) => b.id === bundleId) || modelBundles[0];
 
   const [variants, setVariants] = useState(() => {
@@ -600,20 +600,22 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           </div>
         )}
 
-        {/* Guide des tailles bien visible juste au-dessus du sélecteur de taille */}
+        {/* Guide des tailles bien visible + conseil entre deux tailles */}
         <div className="product__size-guide-row">
           <div className="product__size-guide-phrase">
-            <span>💡</span>
-            <span>{lang === 'fr' ? 'Choisissez votre taille habituelle de T-shirt.' : 'Pick your usual T-shirt size.'}</span>
+            <button
+              type="button"
+              className="product__size-guide-btn"
+              onClick={() => setSizeOpen(true)}
+            >
+              <span>📏</span>
+              <span>{lang === 'fr' ? 'Guide des tailles' : 'Size guide'}</span>
+            </button>
+            <span className="product__size-guide-sep">·</span>
+            <span className="product__size-guide-tip">
+              {lang === 'fr' ? 'Entre deux tailles ? Prenez la taille au-dessus.' : 'Between sizes? Size up.'}
+            </span>
           </div>
-          <button
-            type="button"
-            className="product__size-guide-btn"
-            onClick={() => setSizeOpen(true)}
-          >
-            <span>📏</span>
-            <span>{lang === 'fr' ? 'Guide des tailles — quelle taille choisir ?' : 'Size guide — which size should I get?'}</span>
-          </button>
         </div>
 
         {/* BundlePicker (sélection des tailles et offres) */}
@@ -648,24 +650,14 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             )}
           </button>
 
-          {/* Rassurance Taille + Échange (2 lignes sous le bouton Add to cart) */}
-          <div className="product__atc-reassurance">
-            <div className="product__atc-reassurance-item">
-              <span className="product__atc-reassurance-icon" aria-hidden="true">📏</span>
-              <span className="product__atc-reassurance-text">
-                {lang === 'fr'
-                  ? 'Un doute sur votre taille ? Mauvaise taille = Échange 100% GRATUIT.'
-                  : 'Not sure about your size? Wrong size = FREE exchange.'}
-              </span>
-            </div>
-            <div className="product__atc-reassurance-item">
-              <span className="product__atc-reassurance-icon" aria-hidden="true">🚚</span>
-              <span className="product__atc-reassurance-text">
-                {lang === 'fr'
-                  ? 'Livraison suivie gratuite · Zéro frais cachés'
-                  : 'Free tracked shipping · No hidden fees'}
-              </span>
-            </div>
+          {/* Trust line essentielle juste sous le bouton Add to cart */}
+          <div className="product__atc-trust-line">
+            <span className="product__atc-trust-icon" aria-hidden="true">🛡️</span>
+            <span className="product__atc-trust-text">
+              {lang === 'fr'
+                ? 'Livraison suivie gratuite · Garantie satisfait ou remboursé 30 jours'
+                : 'Free tracked shipping · 30-day money-back guarantee'}
+            </span>
           </div>
 
           <ExpressPaymentButtons lineItem={currentLineItem} />
