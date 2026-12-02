@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import QualitySection from '../components/sections/QualitySection.jsx';
 import BlackFridayHero from '../components/sections/BlackFridayHero.jsx';
 import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
-import Stars from '../components/ui/Stars.jsx';
 import HowItWorksModal from '../components/ui/HowItWorksModal.jsx';
 import { brand } from '../data/site.js';
 import { productUrl } from '../data/catalog.js';
@@ -19,14 +18,11 @@ const bestSellersBase = [
     defaultColor: 'Noir',
     titleFr: 'Pack Découverte — 3 coupes',
     titleEn: 'Discovery Pack — 3 Fits',
-    taglineFr: '1 débardeur + 1 demi-manches + 1 manches longues inclus · 60 $ d\'économie',
-    taglineEn: '1 Tank Top + 1 Short Sleeves + 1 Long Sleeves included · Save $60',
-    badgeFr: '⭐️ Offre star Black Friday',
-    badgeEn: '⭐️ Black Friday Star Deal',
-    rating: 4.9,
-    reviewsCount: '70',
+    taglineFr: '1 débardeur + 1 demi-manches + 1 manches longues inclus · $15.00 pièce',
+    taglineEn: '1 Tank Top + 1 Short Sleeve + 1 Long Sleeve included · $15.00 each',
+    badgeFr: 'Pack 3 Coupes',
+    badgeEn: '3-Fit Bundle',
     price: 44.99,
-    compareAt: 104.97,
     urlBase: '/products/pack-decouverte',
     offerBadge: true,
     colorData: {
@@ -57,10 +53,7 @@ const bestSellersBase = [
     taglineEn: 'Discreet and breathable core support under shirts & tees',
     badgeFr: 'Débardeur invisible',
     badgeEn: 'Invisible Tank Top',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 19.99,
-    compareAt: 34.99,
     urlBase: '/products/vela-sculpt-sans-manches',
     offerBadge: true,
     colorData: {
@@ -96,10 +89,7 @@ const bestSellersBase = [
     taglineEn: '100% invisible under office shirts & polos',
     badgeFr: 'Plus populaire',
     badgeEn: 'Most Popular',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 24.99,
-    compareAt: 44.99,
     urlBase: '/products/vela-sculpt-demi-manches',
     offerBadge: true,
     colorData: {
@@ -130,10 +120,7 @@ const bestSellersBase = [
     taglineEn: 'Full upper-body sculpting & reinforced back support',
     badgeFr: 'Maintien intégral',
     badgeEn: 'Full Body Support',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 29.99,
-    compareAt: 49.99,
     urlBase: '/products/vela-sculpt-manches-longues',
     offerBadge: true,
     colorData: {
@@ -169,7 +156,6 @@ function BestSellerCard({ p, lang, t }) {
   const badge = lang === 'fr' ? p.badgeFr : p.badgeEn;
   const tagline = lang === 'fr' ? p.taglineFr : p.taglineEn;
 
-  const discount = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
   const targetUrl = p.urlBase.includes('#')
     ? productUrl(p.urlBase, null, search)
     : productUrl(p.urlBase, activeColorKey, search);
@@ -199,9 +185,6 @@ function BestSellerCard({ p, lang, t }) {
               aria-hidden="true"
             />
           )}
-          {discount > 0 && !p.offerBadge && (
-            <span className="ixh-card__save-badge">-{discount}%</span>
-          )}
         </Link>
         {p.offerBadge && (
           <Link
@@ -209,12 +192,12 @@ function BestSellerCard({ p, lang, t }) {
             className="ixh-card__stamp"
             title={
               p.handle === 'pack-decouverte'
-                ? (lang === 'fr' ? 'Offre Découverte Black Friday' : 'Black Friday Discovery Offer')
+                ? (lang === 'fr' ? 'Pack Découverte 3 Coupes' : '3-Fit Discovery Pack')
                 : (lang === 'fr' ? 'Offre 2 achetés + le 3ème offert' : 'Buy 2, get 1 free offer')
             }
             aria-label={
               p.handle === 'pack-decouverte'
-                ? (lang === 'fr' ? 'Offre Découverte Black Friday' : 'Black Friday Discovery Offer')
+                ? (lang === 'fr' ? 'Pack Découverte 3 Coupes' : '3-Fit Discovery Pack')
                 : (lang === 'fr' ? 'Offre 2 achetés 1 offert' : 'Buy 2 get 1 free offer')
             }
             tabIndex={-1}
@@ -234,12 +217,6 @@ function BestSellerCard({ p, lang, t }) {
       </div>
 
       <div className="ixh-card__info">
-        <div className="ixh-card__rating">
-          <Stars value={p.rating} size={12} />
-          <strong>{p.rating}</strong>
-          <span className="ixh-card__reviews">· {p.reviewsCount}</span>
-        </div>
-
         <Link to={targetUrl} className="ixh-card__name">
           {title}
         </Link>
@@ -248,7 +225,6 @@ function BestSellerCard({ p, lang, t }) {
 
         <div className="ixh-card__price-row">
           <span className="ixh-card__price">{price(p.price)}</span>
-          {p.compareAt && <span className="ixh-card__compare">{price(p.compareAt)}</span>}
         </div>
 
         <div className="ixh-card__sw-wrap">
@@ -380,7 +356,7 @@ export default function HomePage() {
         <div className="ixh-hero__inner">
           <div className="ixh-hero__content">
             <span className="ixh-hero__eyebrow">
-              <span className="ixh-hero__stars">★★★★★</span> {t('home.eyebrow')}
+              {t('home.eyebrow')}
             </span>
             <h1 className="ixh-hero__title">
               <span className="ixh-hero__title-line">

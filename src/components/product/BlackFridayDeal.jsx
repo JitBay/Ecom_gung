@@ -1,4 +1,5 @@
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getActiveOfferEndDate } from '../../data/offer.js';
 import './BlackFridayDeal.css';
 
 export default function BlackFridayDeal({ model, isDiscovery = false }) {
@@ -7,24 +8,23 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
   const dealsMap = dict.black_friday?.deals_by_handle || {};
   const d = dealsMap[handle] || dealsMap['vela-sculpt-sans-manches'] || {};
   const isPack = handle === 'pack-decouverte';
-  const saleBadge = lang === 'fr' ? (isPack ? 'Offre star' : 'Black Friday') : (isPack ? 'Star Deal' : 'Sale');
+  const badgeText = lang === 'fr' ? (isPack ? 'Pack 3 Coupes' : 'Offre 2+1') : (isPack ? '3-Fit Bundle' : 'Buy 2, Get 1 Free');
+  const endDate = getActiveOfferEndDate();
 
   return (
-    <div className="ixbm-deal" id="bm-deal" role="note" aria-label={lang === 'fr' ? 'Offre Black Friday' : 'Black Friday Offer'}>
+    <div className="ixbm-deal" id="bm-deal" role="note" aria-label={lang === 'fr' ? 'Offre Pack 3' : '3-Pack Bundle Offer'}>
       <div className="ixbm-deal__head">
-        <span className="ixbm-deal__sale">{saleBadge}</span>
+        <span className="ixbm-deal__sale">{badgeText}</span>
         <span className="ixbm-deal__tag">{d.tag}</span>
       </div>
-      {lang === 'en' && (
-        <div className="ixbm-deal__urgency-banner">
-          🔥 <strong>Black Friday: Buy 2, Get 1 FREE — ends Nov 30</strong> · 🔒 Secure checkout · 🛡️ 30-day money-back guarantee
-        </div>
+      {endDate && (
+        <p className="ixbm-deal__end-date">
+          {lang === 'fr' ? 'Offre valable jusqu’au ' : 'Offer ends '}
+          {endDate.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' })}
+        </p>
       )}
       <div className="ixbm-deal__price-row">
         <p className="ixbm-deal__big">{d.big}</p>
-        {d.compare && (
-          <span className="ixbm-deal__compare"><s>{d.compare}</s></span>
-        )}
       </div>
       <ul className="ixbm-deal__rows">
         {d.row1_lead && (
@@ -43,9 +43,7 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
           </li>
         )}
       </ul>
-      <p className="ixbm-deal__foot">
-        <span aria-hidden="true">&darr;</span> {d.foot}
-      </p>
+      <p className="ixbm-deal__foot">{d.foot}</p>
     </div>
   );
 }

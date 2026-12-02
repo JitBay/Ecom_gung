@@ -43,9 +43,6 @@ export const products = [
     badge: 'Ultra discret',
     modelType: 'sans-manches',
     price: 19.99,
-    compareAt: 34.99,
-    rating: 4.9,
-    reviewCount: 67,
     colors: ['Noir', 'Blanc', 'Gris', 'Black Or'],
     colorImages: {
       Noir: [
@@ -127,9 +124,6 @@ export const products = [
     badge: 'Plus populaire',
     modelType: 'demi-manches',
     price: 24.99,
-    compareAt: 44.99,
-    rating: 4.9,
-    reviewCount: 67,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [
@@ -197,9 +191,6 @@ export const products = [
     badge: 'Maintien renforcé',
     modelType: 'manches-longues',
     price: 29.99,
-    compareAt: 49.99,
-    rating: 4.9,
-    reviewCount: 67,
     colors: ['Noir', 'Gris chiné', 'Blanc'],
     colorImages: {
       Noir: [
@@ -264,12 +255,9 @@ export const products = [
     shortTitle: 'Pack Découverte 3 Coupes',
     subtitle: '1 Débardeur + 1 Demi-manches + 1 Manches longues inclus',
     tagline: 'Testez l’ensemble de nos 3 coupes ergonomiques en un seul pack à tarif avantageux.',
-    badge: 'Offre Découverte Black Friday',
+    badge: 'Offre Découverte',
     modelType: 'pack-decouverte',
     price: 44.99,
-    compareAt: 104.97,
-    rating: 4.9,
-    reviewCount: 70,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [
@@ -484,7 +472,7 @@ export const getLocalizedProduct = (product, lang = 'fr') => {
       shortTitle: 'Discovery Pack 3 Fits',
       subtitle: '1 Tank Top + 1 Short Sleeves + 1 Long Sleeves included',
       tagline: 'Experience all 3 ergonomic fits in a single high-value pack.',
-      badge: 'Black Friday Discovery Offer',
+      badge: 'Discovery Offer',
       usage: '1 Sleeveless Tank + 1 Short-Sleeve Tee + 1 Long-Sleeve Tee.',
       targetAvatar: 'Men looking to experience all 3 ergonomic fits across seasons and outfits.',
     },
@@ -522,7 +510,7 @@ export const getLocalizedCollection = (collection, lang = 'fr') => {
       shortTitle: 'Discovery Pack 3 Fits',
       subtitle: '1 Tank Top + 1 Short Sleeves + 1 Long Sleeves included',
       tagline: 'Experience all 3 ergonomic fits in a single high-value pack.',
-      badge: 'Black Friday Discovery Offer',
+      badge: 'Discovery Offer',
       usage: '1 Sleeveless Tank + 1 Short-Sleeve Tee + 1 Long-Sleeve Tee.',
       targetAvatar: 'Men looking to experience all 3 ergonomic fits across seasons and outfits.',
     },

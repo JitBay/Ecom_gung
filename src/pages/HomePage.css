@@ -107,11 +107,10 @@
 }
 
 .ixh-hero__word--gold {
-  color: #dfbe76;
-  background: linear-gradient(135deg, #dfbe76 0%, #fcedbb 34%, #c59849 70%, #d8b257 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.6));
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  opacity: 0.92;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
 }
 
 .ixh-hero__text {
@@ -153,32 +152,32 @@
 }
 
 .ixh-btn--gold {
-  background: linear-gradient(135deg, #c59849 0%, #dfbe76 50%, #b88a38 100%);
-  color: #16130b !important;
-  border: 1.5px solid #d4af37;
+  background: #ffffff;
+  color: #111111 !important;
+  border: 1.5px solid #ffffff;
   font-weight: 700;
-  box-shadow: 0 4px 18px rgba(196, 152, 73, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 
 .ixh-btn--gold:hover {
-  background: linear-gradient(135deg, #d2a655 0%, #e8c985 50%, #c49642 100%);
-  color: #0d0b06 !important;
+  background: #f2f2ef;
+  color: #111111 !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(196, 152, 73, 0.55);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
 }
 
 .ixh-btn--outline-gold {
-  background: rgba(18, 18, 20, 0.45);
+  background: rgba(17, 17, 17, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(223, 190, 118, 0.65);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
   color: #ffffff !important;
   font-weight: 600;
 }
 
 .ixh-btn--outline-gold:hover {
-  background: rgba(223, 190, 118, 0.16);
-  border-color: #dfbe76;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #ffffff;
   color: #ffffff !important;
   transform: translateY(-1px);
 }

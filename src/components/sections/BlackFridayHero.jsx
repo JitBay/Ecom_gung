@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import './BlackFridayHero.css';
 
@@ -8,33 +8,35 @@ export default function BlackFridayHero({
   showText = true,
   showChips = true,
 }) {
-  const { dict } = useLanguage();
+  const { dict, lang } = useLanguage();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const renderText = slim ? false : showText;
   const renderChips = slim ? false : showChips;
 
-  const bf = dict.black_friday?.hero || {
-    eyebrow: "Black Friday Sale · Plus grande offre de l'année",
-    kicker: "Événement Exclusif",
-    discount: "2 achetés = 1 offert",
-    regularPrice: "",
-    text: "Notre grand événement Black Friday est ouvert sur l'ensemble de la collection Vela Sculpt™ : 2 T-shirts achetés = le 3ème offert sur toutes nos coupes, ou le pack découverte 3 coupes à seulement 44,99 $.",
+  const offer = dict.black_friday?.hero || {
+    eyebrow: lang === 'fr' ? 'Offre Pack 3 · Collection Vela Sculpt™' : 'Bundle & Save · Vela Sculpt™ Collection',
+    kicker: lang === 'fr' ? 'Offre permanente' : '3-Pack Value',
+    discount: lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
+    regularPrice: '',
+    text:
+      lang === 'fr'
+        ? 'Ajoutez 3 pièces à votre panier et ne payez que 2 — appliqué automatiquement au paiement sur toutes nos coupes.'
+        : 'Get 3 items for the price of 2 across every Vela Sculpt™ cut — applied automatically at checkout.',
     chips: [
-      "2 achetés = 1 offert sur tout",
-      "pack découverte à 44,99 $",
-      "Garantie 30 jours satisfait ou remboursé",
-      "Livraison 100% gratuite & suivie",
+      lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
+      lang === 'fr' ? 'Pack Découverte à 44,99 $' : 'Discovery Pack at $44.99',
+      lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
+      lang === 'fr' ? 'Échange de taille gratuit' : 'Free size exchange',
     ],
-    cta: "Découvrir les offres Black Friday",
+    cta: lang === 'fr' ? 'Voir nos modèles' : 'Shop the Collection',
   };
 
   const handleScrollToDeal = (e) => {
     e.preventDefault();
     const el =
       document.getElementById(targetId) ||
-      document.getElementById('bm-deal') ||
+      document.querySelector('.bundles') ||
       document.getElementById('bestsellers') ||
       document.getElementById('product');
     if (el) {
@@ -47,34 +49,23 @@ export default function BlackFridayHero({
   return (
     <section
       className={`ixbm-hero ixbm-hero--compact ${slim ? 'ixbm-hero--slim' : ''}`}
-      aria-label="Annonce Black Friday"
+      aria-label={lang === 'fr' ? 'Offre Pack 3' : '3-Pack Bundle Offer'}
     >
-      <div className="ixbm-hero__bgword" aria-hidden="true">
-        <span>BLACK FRIDAY BLACK FRIDAY BLACK FRIDAY</span>
-        <span>BLACK FRIDAY BLACK FRIDAY BLACK FRIDAY</span>
-        <span>BLACK FRIDAY BLACK FRIDAY BLACK FRIDAY</span>
-        <span>BLACK FRIDAY BLACK FRIDAY BLACK FRIDAY</span>
-      </div>
       <div className="ixbm-hero__content">
         <span className="ixbm-hero__eyebrow">
           <i aria-hidden="true" />
-          {bf.eyebrow}
+          {offer.eyebrow}
         </span>
         <h2 className="ixbm-hero__title">
-          <span className="ixbm-hero__kicker">{bf.kicker}</span>
+          <span className="ixbm-hero__kicker">{offer.kicker}</span>
           <div className="ixbm-hero__price-lockup">
-            <span className="ixbm-hero__big">{bf.discount}</span>
-            {bf.regularPrice && (
-              <span className="ixbm-hero__subprice">{bf.regularPrice}</span>
-            )}
+            <span className="ixbm-hero__big">{offer.discount}</span>
           </div>
         </h2>
-        {renderText && bf.text && (
-          <p className="ixbm-hero__text">{bf.text}</p>
-        )}
-        {renderChips && bf.chips && bf.chips.length > 0 && (
+        {renderText && offer.text && <p className="ixbm-hero__text">{offer.text}</p>}
+        {renderChips && offer.chips && offer.chips.length > 0 && (
           <ul className="ixbm-hero__chips">
-            {bf.chips.map((chip, idx) => (
+            {offer.chips.map((chip, idx) => (
               <li key={idx}>{chip}</li>
             ))}
           </ul>
@@ -85,7 +76,7 @@ export default function BlackFridayHero({
             href={`#${targetId}`}
             onClick={handleScrollToDeal}
           >
-            {bf.cta}
+            {offer.cta}
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>

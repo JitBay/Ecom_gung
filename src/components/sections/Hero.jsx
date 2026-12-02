@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
-import Stars from '../ui/Stars.jsx';
+import JudgeMeBadge from '../reviews/JudgeMeBadge.jsx';
 import { getLocalizedProduct, products } from '../../data/catalog.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import './Hero.css';
@@ -83,10 +83,7 @@ export default function Hero({ initialHandle, onSelectModel, showModelSelector =
     <section className="hero">
       <div className="hero__text">
         <div className="hero__rating">
-          <Stars value={5} size={17} />
-          <span>
-            <strong>4.9</strong>/5 <i>|</i> {lang === 'fr' ? 'Garantie 30 jours' : '30-Day Guarantee'}
-          </span>
+          <JudgeMeBadge handle={currentProduct.handle} />
         </div>
 
         <h1 className="hero__title">

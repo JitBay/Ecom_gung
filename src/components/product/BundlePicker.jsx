@@ -287,12 +287,9 @@ function BundleCard({
   model,
   lang,
 }) {
-  const marqueeText = lang === 'fr' ? 'Offre limitée' : 'Limited Offer';
-  const marquee = Array(12).fill(marqueeText).join(' • ');
-
   const card = (
     <div
-      className={`bundle ${selected ? 'is-selected' : ''}`}
+      className={`bundle ${selected ? 'is-selected' : ''} ${bundle.highlight ? 'is-featured' : ''}`}
       onClick={onSelect}
       role="button"
       tabIndex={0}
@@ -319,7 +316,9 @@ function BundleCard({
         </div>
         <div className="bundle__price">
           <strong>{price(bundle.price)}</strong>
-          <s>{price(bundle.compareAt)}</s>
+          {bundle.perUnit && (
+            <small className="bundle__per-unit">${bundle.perUnit}/{lang === 'fr' ? 'pc' : 'ea'}</small>
+          )}
         </div>
       </div>
 
@@ -358,19 +357,7 @@ function BundleCard({
   return (
     <li>
       <input type="radio" name="bundle" className="sr-only" checked={selected} onChange={onSelect} aria-label={bundle.title} />
-      {bundle.highlight ? (
-        <div
-          className="offer-frame"
-          onClick={onSelect}
-          style={{ cursor: 'pointer' }}
-        >
-          <span className="offer-frame__text is-top">{marquee}</span>
-          {card}
-          <span className="offer-frame__text is-bottom">{marquee}</span>
-        </div>
-      ) : (
-        card
-      )}
+      {card}
     </li>
   );
 }

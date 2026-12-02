@@ -128,15 +128,12 @@
   <link rel="preload" as="image" href="/images/image page produit/sans-manche/1.webp" type="image/webp"
     fetchpriority="high" />
 
-  <!-- Safe Headless Settings -->
+  <!-- Judge.me Headless base config (script loaded lazily via src/lib/judgeme.js using JUDGEME_PUBLIC_TOKEN) -->
   <script>
     window.jdgmSettings = window.jdgmSettings || {};
-    window.jdgm = window.jdgm || {
-      SHOP_DOMAIN: 'msxkej-wu.myshopify.com',
-      PLATFORM: 'shopify',
-      initializeWidgets: function() {},
-      reload: function() {}
-    };
+    window.jdgm = window.jdgm || {};
+    window.jdgm.SHOP_DOMAIN = 'msxkej-wu.myshopify.com';
+    window.jdgm.PLATFORM = 'shopify';
   </script>
 
   <!-- Defer non-critical scripts (Clarity, Shopify chat) after window load -->

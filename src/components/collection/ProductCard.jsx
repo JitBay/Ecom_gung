@@ -40,14 +40,7 @@ export default function ProductCard({ product }) {
       {localized.tagline && <p className="card__tagline">{localized.tagline}</p>}
 
       <p className="card__price">
-        <span className="sr-only">{lang === 'fr' ? 'Prix promotionnel' : 'Sale price'}</span>
-        <strong className={product.compareAt ? 'is-sale' : ''}>{price(product.price)}</strong>
-        {product.compareAt && (
-          <>
-            <span className="sr-only">{lang === 'fr' ? 'Prix régulier' : 'Regular price'}</span>
-            <s>{price(product.compareAt)}</s>
-          </>
-        )}
+        <strong>{price(product.price)}</strong>
       </p>
 
       {product.colors && product.colors.length > 0 && (

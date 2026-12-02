@@ -11,21 +11,19 @@ export default function BlackFridayStrip({
   const navigate = useNavigate();
 
   const items = dict.black_friday?.strip_items || [
-    lang === 'fr' ? "Black Friday : 2 achetés = 1 offert" : "Black Friday: Buy 2, Get 1 FREE",
-    lang === 'fr' ? "2 T-shirts achetés = 1 offert" : "Buy 2 get 1 free",
-    lang === 'fr' ? "Garantie satisfait ou remboursé 30j" : "30-Day Money-Back Guarantee",
-    lang === 'fr' ? "Échange de taille 100% gratuit" : "Wrong size = Free exchange",
-    lang === 'fr' ? "pack découverte à 44,99 $" : "discovery pack at $44.99",
-    lang === 'fr' ? "Livraison 100% gratuite & suivie" : "Free tracked shipping",
+    lang === 'fr' ? '2 Achetés = 1 OFFERT' : 'Buy 2, Get 1 FREE',
+    lang === 'fr' ? 'Appliqué automatiquement au paiement' : 'Applied automatically at checkout',
+    lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
+    lang === 'fr' ? 'Échange de taille gratuit' : 'Free size exchange',
+    lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back Guarantee',
   ];
 
   const handleClick = (e) => {
     e.preventDefault();
     const el =
-      document.getElementById(targetId) ||
       document.querySelector('.bundles') ||
+      document.getElementById(targetId) ||
       document.getElementById('product') ||
-      document.getElementById('bm-deal') ||
       document.getElementById('bestsellers');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -38,13 +36,13 @@ export default function BlackFridayStrip({
     <div
       className={`ixbm-strip ${reversed ? 'ixbm-strip--rev' : ''} ${className}`}
       role="region"
-      aria-label={lang === 'fr' ? 'Ruban offre Black Friday' : 'Black Friday sale diagonal ribbon'}
+      aria-label={lang === 'fr' ? 'Offre 2 achetés 1 offert' : 'Buy 2 Get 1 Free Offer Ribbon'}
     >
       <a
         href={`#${targetId}`}
         className="ixbm-strip__link"
         onClick={handleClick}
-        aria-label={lang === 'fr' ? 'Découvrir nos offres Black Friday' : 'Explore Black Friday sale deals'}
+        aria-label={lang === 'fr' ? 'Voir l’offre 2 achetés 1 offert' : 'View Buy 2 Get 1 Free offer'}
       >
         <div className="ixbm-strip__band ixbm-strip__band--back" aria-hidden="true" />
         <div className="ixbm-strip__band" aria-hidden="true">
@@ -53,7 +51,7 @@ export default function BlackFridayStrip({
               {items.map((text, idx) => (
                 <span key={`s1-${idx}`}>
                   <span className="ixbm-strip__item">{text}</span>
-                  <span className="ixbm-strip__star" aria-hidden="true">&#10022;</span>
+                  <span className="ixbm-strip__star" aria-hidden="true">·</span>
                 </span>
               ))}
             </div>
@@ -61,7 +59,7 @@ export default function BlackFridayStrip({
               {items.map((text, idx) => (
                 <span key={`s2-${idx}`}>
                   <span className="ixbm-strip__item">{text}</span>
-                  <span className="ixbm-strip__star" aria-hidden="true">&#10022;</span>
+                  <span className="ixbm-strip__star" aria-hidden="true">·</span>
                 </span>
               ))}
             </div>

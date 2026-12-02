@@ -2,12 +2,10 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Accordion from '../components/ui/Accordion.jsx';
 import Icon from '../components/ui/Icon.jsx';
-import Stars from '../components/ui/Stars.jsx';
+import JudgeMeBadge from '../components/reviews/JudgeMeBadge.jsx';
 import Gallery from '../components/product/Gallery.jsx';
 import SizeFinder from '../components/product/SizeFinder.jsx';
-import BlackFridayHero from '../components/sections/BlackFridayHero.jsx';
 import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
-import Hero from '../components/sections/Hero.jsx';
 import CameraRolls from '../components/sections/CameraRolls.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import NotFound from './NotFound.jsx';
@@ -96,7 +94,7 @@ function DedicatedProductPage({ product }) {
 
   return (
     <div className={`product-page-wrap ${handle}-product ${isSleeveless ? 'sleeveless-product' : ''}`}>
-      {/* THIN BLACK FRIDAY ANNOUNCEMENT STRIP */}
+      {/* THIN OFFER ANNOUNCEMENT STRIP */}
       <div
         className="product-page__thin-banner"
         onClick={() => {
@@ -106,12 +104,20 @@ function DedicatedProductPage({ product }) {
         style={{ cursor: 'pointer' }}
         role="button"
         tabIndex={0}
-        aria-label={lang === 'fr' ? 'Accéder aux offres' : 'View special bundle offers'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const target = document.querySelector('.bundles') || document.getElementById('product');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }}
+        aria-label={lang === 'fr' ? 'Accéder aux offres' : 'View bundle offer'}
       >
-        <span className="product-page__thin-fire">🔥</span>
-        <strong>{lang === 'fr' ? 'Black Friday : 2 achetés = 1 offert' : 'Black Friday: Buy 2, Get 1 FREE'}</strong>
+        <strong>{lang === 'fr' ? '2 achetés = 1 OFFERT' : 'Buy 2, Get 1 FREE'}</strong>
         <span className="product-page__thin-note">
-          {lang === 'fr' ? '· Livraison gratuite & échanges offerts' : '· Free shipping & free size exchange'}
+          {lang === 'fr'
+            ? '· Appliqué automatiquement au paiement · Livraison US gratuite'
+            : '· Applied automatically at checkout · Free tracked US shipping'}
         </span>
       </div>
 
@@ -175,10 +181,10 @@ function DedicatedProductPage({ product }) {
         </Suspense>
       </ErrorBoundary>
 
-      {/* 8. VERIFIED CUSTOMER REVIEWS */}
+      {/* 8. REAL CUSTOMER REVIEWS (JUDGE.ME) */}
       <ErrorBoundary fallback={null}>
-        <Suspense fallback={<div style={{ minHeight: '300px' }} />}>
-          <CustomerReviews />
+        <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+          <CustomerReviews handle={handle} productTitle={localized.title} />
         </Suspense>
       </ErrorBoundary>
 
@@ -277,7 +283,6 @@ function ClassicProductPage({ product }) {
   };
 
   const currentImages = product ? getColorImages(product, color) : [];
-  const save = product.compareAt ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
 
   const addToCart = () => {
     const detail = `${t('color_names.' + color, color)} / ${size}`;
@@ -289,7 +294,7 @@ function ClassicProductPage({ product }) {
       image: currentImages[0] || product.images[0],
       color: colorHex[color] || '#1a1a1a',
       price: product.price,
-      compareAt: product.compareAt,
+      unitPrice: product.price,
       freeShipping: true,
       qty,
     }, { replace: true });
@@ -361,34 +366,16 @@ function ClassicProductPage({ product }) {
             </span>
           )}
           <h1 className="pp__title">{localized.title}</h1>
-          <a
-            href="#reviews"
-            className="pp__rating"
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.getElementById('reviews');
-              if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                window.history.pushState(null, '', '#reviews');
-              }
-            }}
-            title={lang === 'fr' ? 'Consulter les avis clients vérifiés' : 'Read verified customer reviews'}
-          >
-            <Stars value={product.rating || 4.9} size={15} /> <strong>{product.rating || 4.9}</strong> / 5 · {product.reviewCount || 67} {t('product_page.reviews_count')}
-          </a>
+          <div className="pp__rating">
+            <JudgeMeBadge handle={product.handle} />
+          </div>
 
           <p className="pp__tagline" style={{ color: 'var(--muted)', fontSize: 15, marginBottom: 14 }}>
             {localized.tagline}
           </p>
 
           <p className="pp__price">
-            <strong className={save ? 'is-sale' : ''}>{price(product.price)}</strong>
-            {save > 0 && (
-              <>
-                <s>{price(product.compareAt)}</s>
-                <em>{t('product_page.save')} {save}%</em>
-              </>
-            )}
+            <strong>{price(product.price)}</strong>
           </p>
 
           {product.colors && product.colors.length > 0 && (
@@ -487,7 +474,7 @@ function ClassicProductPage({ product }) {
 
       <SizeFinder open={sizeOpen} onClose={() => setSizeOpen(false)} onApply={(s) => { setSize(s); setSizeOpen(false); }} />
       <RelatedProducts exclude={product.handle} />
-      <CustomerReviews />
+      <CustomerReviews handle={product.handle} productTitle={localized.title} />
     </>
   );
 }

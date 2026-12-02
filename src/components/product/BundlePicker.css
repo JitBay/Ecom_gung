@@ -24,8 +24,7 @@
   flex: 1;
   min-width: 14px;
   height: 1px;
-  background: var(--gold);
-  opacity: 0.6;
+  background: var(--line);
 }
 
 .bundles ul {
@@ -35,21 +34,21 @@
 
 .bundle {
   overflow: hidden;
-  border: 1.5px solid #e7dfd2;
+  border: 1.5px solid var(--stone);
   border-radius: var(--radius);
-  background: #f6f2ec;
+  background: var(--cream);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .bundle:hover {
-  border-color: var(--gold);
+  border-color: var(--ink);
 }
 
 .bundle.is-selected {
-  border-color: var(--gold);
+  border-color: var(--ink);
   background: var(--white);
-  box-shadow: 0 8px 24px rgba(201, 169, 110, 0.18);
+  box-shadow: 0 6px 20px rgba(17, 17, 17, 0.08);
 }
 
 .bundle__head {
@@ -64,13 +63,13 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid #cfc5b5;
+  border: 1.5px solid var(--muted-2);
   background: var(--white);
   transition: border 0.2s;
 }
 
 .is-selected .radio {
-  border: 6px solid var(--gold);
+  border: 6px solid var(--ink);
 }
 
 .bundle__title {
@@ -98,14 +97,15 @@
 
 .bundle__badge {
   padding: 3px 8px;
-  border-radius: 6px;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
+  border-radius: 4px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
   font-style: normal;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #b45309;
-  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--white);
+  letter-spacing: 0.05em;
 }
 
 .bundle__price {
@@ -115,12 +115,14 @@
 }
 
 .bundle__price strong {
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.bundle__price s {
-  font-size: 13px;
-  color: var(--muted-2);
+.bundle__per-unit {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .bundle__body {
@@ -163,9 +165,9 @@
 .variants__size-tip {
   font-size: 11.5px;
   font-weight: 500;
-  color: #1e3a8a;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  color: var(--ink-soft);
+  background: var(--cream-2);
+  border: 1px solid var(--line);
   padding: 2px 8px;
   border-radius: 12px;
 }
@@ -288,10 +290,10 @@
 /* Free 3rd item strip banner in Pack 2+1 */
 .variant-free-box {
   margin-top: 12px;
-  border: 1px solid #86efac;
+  border: 1px solid var(--stone);
   border-radius: 10px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--white);
 }
 
 .variant-free-banner {
@@ -299,10 +301,11 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #16a34a;
-  color: #ffffff;
+  background: var(--green-tint);
+  border-bottom: 1px solid #dcfce7;
+  color: var(--green);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -331,21 +334,21 @@
 }
 
 .discovery-variant-card {
-  background: var(--sand-light, #fbf9f6);
-  border: 1px solid #e7dfd2;
+  background: var(--cream);
+  border: 1px solid var(--stone);
   border-radius: 10px;
   padding: 10px 12px;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
 .discovery-variant-card:hover {
-  border-color: var(--gold);
+  border-color: var(--ink);
 }
 
 .discovery-variant-card.is-active {
-  border: 2px solid var(--gold);
+  border: 1.5px solid var(--ink);
   background: var(--white);
-  box-shadow: 0 4px 16px rgba(201, 169, 110, 0.22);
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.08);
 }
 
 .discovery-variant-card__header {
@@ -360,7 +363,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--ink);
   color: var(--white);
   font-size: 11px;
   font-weight: 700;
@@ -384,8 +387,8 @@
   letter-spacing: 0.04em;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(184, 147, 86, 0.14);
-  color: #8c6827;
+  background: var(--sand);
+  color: var(--ink-soft);
 }
 
 .discovery-variant-card .variant {

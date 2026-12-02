@@ -4,8 +4,6 @@ import { products } from './catalog.js';
 export const product = {
   title: 'Vela Sculpt™ — T-shirt gainant ergonomique',
   subtitle: 'Compression discrète & soutien postural pour homme',
-  rating: 4.9,
-  reviewCount: 14,
 };
 
 export const colors = [
@@ -228,37 +226,35 @@ export const benefitsEn = [
 export const stats = [
   { value: '30', unit: 'Jours', label: 'Garantie satisfait ou remboursé' },
   { value: '100', unit: '%', label: 'Discret sous vos vêtements' },
-  { value: '4.9', unit: '/5', label: 'Note moyenne de satisfaction' },
+  { value: '24/48h', unit: '', label: 'Expédié avec suivi direct' },
 ];
 
 export const statsEn = [
   { value: '30', unit: 'Days', label: 'Money-back guarantee' },
   { value: '100', unit: '%', label: 'Discreet under your clothes' },
-  { value: '4.9', unit: '/5', label: 'Average customer rating' },
+  { value: '24/48h', unit: '', label: 'Dispatched with live tracking' },
 ];
 
 export const bundles = [
   {
-    id: 1,
-    qty: 1,
-    title: 'Pack 1 T-shirt',
-    subtitle: 'Idéal pour tester l’effet gainant et le confort au quotidien.',
-    price: 24.99,
-    compareAt: 44.99,
-    badge: 'Offre découverte — 1 T-shirt',
-    freeShipping: true,
-  },
-  {
-    id: 2,
+    id: 3,
     qty: 3,
     isTwoPlusOne: true,
-    title: 'Pack 2 T-shirts + 1 offert',
-    subtitle: '2 T-shirts achetés + le 3ème T-shirt 100% offert.',
-    price: 49.98,
-    compareAt: 104.97,
-    badge: 'Le plus choisi — 1 T-shirt offert',
+    title: '3 for $39.98 — Buy 2, Get 1 FREE',
+    subtitle: '$13.33 each · Applied automatically at checkout',
+    price: 39.98,
+    badge: 'Most popular',
     freeShipping: true,
     highlight: true,
+  },
+  {
+    id: 1,
+    qty: 1,
+    title: '1 for $19.99',
+    subtitle: 'Single tank · Free tracked US shipping',
+    price: 19.99,
+    badge: '',
+    freeShipping: true,
   },
 ];
 

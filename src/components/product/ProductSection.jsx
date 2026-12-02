@@ -13,7 +13,8 @@ import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
 import ProductTrustBlock from './ProductTrustBlock.jsx';
 import InlineSizeGuide from './InlineSizeGuide.jsx';
 import Icon from '../ui/Icon.jsx';
-import Stars from '../ui/Stars.jsx';
+import JudgeMeBadge from '../reviews/JudgeMeBadge.jsx';
+import { getThreePackPricing } from '../../data/offer.js';
 import { badges, badgesEn, benefits, benefitsEn, colors, discoveryCategories, stats, statsEn } from '../../data/product.js';
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useCart } from '../../context/CartContext.jsx';
@@ -95,26 +96,17 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           title: lang === 'fr' ? 'Pack Découverte — 3 Coupes' : 'Discovery Pack — 3 Fits',
           subtitle:
             lang === 'fr'
-              ? '1 Débardeur + 1 Demi-manches + 1 Manches longues inclus'
-              : '1 Tank Top + 1 Short Sleeves + 1 Long Sleeves included',
+              ? '1 Débardeur + 1 Demi-manches + 1 Manches longues inclus ($15.00 pièce)'
+              : '1 Tank Top + 1 Short Sleeve + 1 Long Sleeve ($15.00 each)',
           price: 44.99,
-          compareAt: 104.97,
-          badge: lang === 'fr' ? 'Offre Découverte Black Friday' : 'Black Friday Discovery Offer',
+          badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,
         },
       ];
     }
 
-    const p1 = currentModel.price;
-    const c1 = currentModel.compareAt || (p1 === 19.99 ? 34.99 : Math.round(p1 * 1.6 * 100) / 100);
-    const p2 = Math.round(p1 * 2 * 100) / 100;
-    const c2 = Math.round(c1 * 2 * 100) / 100;
-    const p3 = p2;
-    const c3 = currentModel.handle === 'vela-sculpt-sans-manches'
-      ? 104.97
-      : Math.round(c1 * 3 * 100) / 100;
-    const perUnit = (p3 / 3).toFixed(2);
+    const { single: p1, threePack: p3, perUnit } = getThreePackPricing(currentModel.price);
 
     let nounEn = 'Tank';
     let nounPluralEn = 'Tanks';
@@ -135,35 +127,34 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
 
     return [
       {
-        id: 1,
-        qty: 1,
-        title: lang === 'fr' ? `1 ${nounFr}` : `1 ${nounEn}`,
-        subtitle: lang === 'fr'
-          ? 'Idéal pour tester l’effet gainant et le maintien au quotidien.'
-          : 'Ideal for testing slimming support and all-day comfort.',
-        price: p1,
-        compareAt: c1,
-        badge: '',
-        freeShipping: true,
-      },
-      {
         id: 3,
         qty: 3,
         isTwoPlusOne: true,
+        perUnit,
         title: lang === 'fr'
-          ? `3 ${nounPluralFr} — 2 Achetés = 1 OFFERT`
-          : `3 ${nounPluralEn} — Buy 2, Get 1 FREE`,
+          ? `3 ${nounPluralFr} pour ${price(p3)} — 2 Achetés, 1 OFFERT`
+          : `3 for ${price(p3)} — Buy 2, Get 1 FREE`,
         subtitle: lang === 'fr'
-          ? `2 achetés + le 3ème OFFERT (${perUnit.replace('.', ',')} € chacun)`
-          : `Buy 2, Get 1 FREE ($${perUnit} each)`,
+          ? `Seulement $${perUnit} chacun · Appliqué automatiquement au paiement`
+          : `$${perUnit} each · Applied automatically at checkout`,
         price: p3,
-        compareAt: c3,
-        badge: lang === 'fr' ? '🔥 LE PLUS POPULAIRE' : '🔥 MOST POPULAR',
+        badge: lang === 'fr' ? 'Le plus populaire' : 'Most popular',
         freeShipping: true,
         highlight: true,
       },
+      {
+        id: 1,
+        qty: 1,
+        title: lang === 'fr' ? `1 ${nounFr} pour ${price(p1)}` : `1 for ${price(p1)}`,
+        subtitle: lang === 'fr'
+          ? `1 ${nounFr.toLowerCase()} · Livraison suivie gratuite`
+          : `Single ${nounEn.toLowerCase()} · Free tracked US shipping`,
+        price: p1,
+        badge: '',
+        freeShipping: true,
+      },
     ];
-  }, [currentModel.handle, currentModel.price, currentModel.compareAt, isDiscovery, lang]);
+  }, [currentModel.handle, currentModel.price, isDiscovery, lang]);
 
   const [bundleId, setBundleId] = useState(isDiscovery ? 1 : 3);
   const bundle = modelBundles.find((b) => b.id === bundleId) || modelBundles[0];
@@ -190,8 +181,6 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
   const [hasScrolled, setHasScrolled] = useState(false);
   const { add, isCheckingOut } = useCart();
 
-  const numericProductId = (SHOPIFY_PRODUCT_GIDS[isDiscovery ? 'pack-decouverte' : currentModel.handle] || '').replace('gid://shopify/Product/', '') || '16228231905614';
-
   useEffect(() => {
     const handleScroll = () => {
       setHasScrolled(window.scrollY > 300);
@@ -199,25 +188,6 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  // Reload Judge.me widgets when switching product
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const initJdgm = () => {
-        if (window.jdgm) {
-          if (typeof window.jdgm.initializeWidgets === 'function') {
-            window.jdgm.initializeWidgets();
-          }
-          if (typeof window.jdgm.reload === 'function') {
-            window.jdgm.reload();
-          }
-        }
-      };
-      initJdgm();
-      const t = setTimeout(initJdgm, 1200);
-      return () => clearTimeout(t);
-    }
-  }, [numericProductId]);
 
   const [searchParams] = useSearchParams();
   const queryColor = searchParams.get('color');
@@ -405,7 +375,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       image: itemImage,
       color: colorHex[selectedColor] || '#1a1a1a',
       price: bundle.price,
-      compareAt: bundle.compareAt,
+      unitPrice: currentModel.price,
       freeShipping: Boolean(bundle.freeShipping),
       bundleId: bundle.id,
       isTwoPlusOne: Boolean(bundle.isTwoPlusOne),
@@ -453,7 +423,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       detail,
       image: itemImage,
       price: bundle.price,
-      compareAt: bundle.compareAt,
+      unitPrice: currentModel.price,
       qty: 1,
       freeShipping: Boolean(bundle.freeShipping),
       bundleId: bundle.id,
@@ -498,55 +468,33 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             : 'Vela Sculpt™ — Look slimmer under any shirt, instantly'}
         </h1>
 
-        {/* 2. Étoiles & Recommandation clients */}
+        {/* 2. Real Judge.me rating summary (hidden if 0 reviews) */}
         <div className="product__rating-box">
-          <div
-            className="jdgm-widget jdgm-preview-badge"
-            data-id={numericProductId}
-            data-template="index"
-            data-auto-install="false"
-          />
-          <a
-            href="#reviews"
-            className="product__rating"
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.getElementById('judgeme-reviews') || document.getElementById('reviews');
-              if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                window.history.pushState(null, '', '#reviews');
-              }
-            }}
-            title={lang === 'fr' ? 'Consulter les avis clients' : 'Read customer reviews'}
-          >
-            <span style={{ color: '#d4af37', fontWeight: 700 }}>⭐ 4.9</span>
-            <span className="product__rating-label" style={{ marginLeft: 6, fontWeight: 600 }}>
-              · {lang === 'fr' ? 'Recommandé par nos clients' : 'Loved by US customers'}
-            </span>
-          </a>
+          <JudgeMeBadge handle={isDiscovery ? 'pack-decouverte' : currentModel.handle} />
         </div>
 
-        {/* 3. Bloc Prix barré + sous-texte par unité */}
+        {/* 3. Honest pricing — no fake compare-at prices */}
         <div className="product__top-pricing">
           <div className="product__top-price-row">
             <span className="product__top-price">{price(bundle.price)}</span>
-            {bundle.compareAt && (
-              <span className="product__top-compare">{price(bundle.compareAt)}</span>
+            {bundle.isTwoPlusOne && (
+              <span className="product__top-badge">
+                {lang === 'fr' ? '2 Achetés, 1 OFFERT' : 'Buy 2, Get 1 FREE'}
+              </span>
             )}
-            <span className="product__top-badge">
-              {bundle.isTwoPlusOne
-                ? (lang === 'fr' ? '1 OFFERT 🎁' : '1 FREE 🎁')
-                : (lang === 'fr' ? 'Offre Spéciale' : 'Special Offer')}
-            </span>
           </div>
           <p className="product__top-subtext">
-            {bundle.isTwoPlusOne
+            {isDiscovery
               ? (lang === 'fr'
-                  ? `Seulement ${currentModel.handle === 'vela-sculpt-sans-manches' ? '13,33 €' : currentModel.handle === 'vela-sculpt-demi-manches' ? '16,66 €' : '19,99 €'} par pièce avec l’offre 2 Achetés = 1 Offert`
-                  : `Just ${currentModel.handle === 'vela-sculpt-sans-manches' ? '$13.33' : currentModel.handle === 'vela-sculpt-demi-manches' ? '$16.66' : '$19.99'} each with Buy 2, Get 1 Free`)
+                  ? '3 coupes incluses — $15.00 par pièce'
+                  : 'All 3 fits included — $15.00 each')
+              : bundle.isTwoPlusOne
+              ? (lang === 'fr'
+                  ? `3 pour ${price(bundle.price)} — seulement $${bundle.perUnit} chacun`
+                  : `3 for ${price(bundle.price)} — just $${bundle.perUnit} each`)
               : (lang === 'fr'
-                  ? `Ou seulement ${currentModel.handle === 'vela-sculpt-sans-manches' ? '13,33 €' : currentModel.handle === 'vela-sculpt-demi-manches' ? '16,66 €' : '19,99 €'} chacun avec l’offre 2 Achetés = 1 Offert`
-                  : `Or just ${currentModel.handle === 'vela-sculpt-sans-manches' ? '$13.33' : currentModel.handle === 'vela-sculpt-demi-manches' ? '$16.66' : '$19.99'} each with Buy 2, Get 1 Free`)}
+                  ? `Ou prenez le pack de 3 pour ${price(getThreePackPricing(currentModel.price).threePack)} ($${getThreePackPricing(currentModel.price).perUnit} chacun)`
+                  : `Or 3 for ${price(getThreePackPricing(currentModel.price).threePack)} — just $${getThreePackPricing(currentModel.price).perUnit} each`)}
           </p>
         </div>
 
@@ -652,11 +600,10 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
 
           {/* Trust line essentielle juste sous le bouton Add to cart */}
           <div className="product__atc-trust-line">
-            <span className="product__atc-trust-icon" aria-hidden="true">🛡️</span>
             <span className="product__atc-trust-text">
               {lang === 'fr'
-                ? 'Livraison suivie gratuite · Garantie satisfait ou remboursé 30 jours'
-                : 'Free tracked shipping · 30-day money-back guarantee'}
+                ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 30 jours'
+                : 'Free tracked US shipping · Free size exchange · 30-day money-back guarantee'}
             </span>
           </div>
 
@@ -722,7 +669,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             <Icon name="lock" size={14} /> {lang === 'fr' ? 'Paiement 100% sécurisé' : '100% Secure Payment'}
           </span>
           <span>
-            <Icon name="truck" size={14} /> {lang === 'fr' ? 'Livraison 100% gratuite aux USA · Suivi complet en direct' : '🚚 Free US tracked shipping · 🎄 Order by Dec 10 for Christmas delivery'}
+            <Icon name="truck" size={14} /> {lang === 'fr' ? 'Livraison suivie gratuite aux USA' : 'Free tracked US shipping'}
           </span>
           <span>
             <Icon name="shield" size={14} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé 30j' : '30-Day Money-Back Guarantee'}
@@ -746,16 +693,6 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
               ? 'Portez votre vêtement Vela Sculpt™ au travail ou en sortie. S’il ne vous apporte pas un confort absolu et un lissage impeccable, demandez un remboursement intégral sans justification.'
               : 'Wear your Vela Sculpt™ wear to work or casually. If it does not provide total comfort and confidence, ask for a full refund.'}
           </p>
-        </div>
-
-        {/* Widget officiel d'avis Judge.me */}
-        <div className="product__judgeme-wrapper" id="judgeme-reviews" style={{ marginTop: '2.5rem', marginBottom: '1.5rem' }}>
-          <div
-            id="judgeme_product_reviews"
-            className="jdgm-widget jdgm-review-widget"
-            data-id={numericProductId}
-            data-auto-install="false"
-          />
         </div>
 
         <ProductDetails model={currentModel} />

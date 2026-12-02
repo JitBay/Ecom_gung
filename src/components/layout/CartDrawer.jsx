@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import Icon from '../ui/Icon.jsx';
 import ShopifyPaymentBadges from '../shopify/ShopifyPaymentBadges.jsx';
 import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
@@ -9,101 +9,111 @@ import { price } from '../../lib/format.js';
 import { getInstantCheckoutUrl } from '../../lib/shopify.js';
 import './CartDrawer.css';
 
-const FREE_SHIPPING = 55;
-
 export default function CartDrawer() {
   const { lines, open, setOpen, setQty, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
   const { t, lang } = useLanguage();
   useLockScroll(open);
 
-  const [timeLeft, setTimeLeft] = useState(600);
-
-  useEffect(() => {
-    if (lines.length === 0) {
-      try {
-        sessionStorage.removeItem('zvar_cart_timer_expires');
-      } catch {
-        // ignore
+  // Total individual garments in cart (a 3-pack counts as 3 items)
+  const totalGarments = useMemo(() => {
+    return lines.reduce((acc, l) => {
+      let multiplier = 1;
+      if (l.isDiscoveryPack || l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3') {
+        multiplier = 3;
+      } else {
+        multiplier = l.paidQty || 1;
       }
-      setTimeLeft(600);
-      return;
-    }
-
-    let expires = null;
-    try {
-      expires = sessionStorage.getItem('zvar_cart_timer_expires');
-    } catch {
-      // ignore
-    }
-
-    const now = Date.now();
-    if (!expires || isNaN(Number(expires)) || Number(expires) <= now) {
-      expires = String(now + 600 * 1000);
-      try {
-        sessionStorage.setItem('zvar_cart_timer_expires', expires);
-      } catch {
-        // ignore
-      }
-    }
-
-    const tick = () => {
-      const remaining = Math.max(0, Math.floor((Number(expires) - Date.now()) / 1000));
-      setTimeLeft(remaining);
-    };
-
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [lines.length]);
-
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-  const formattedTimer = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-
-  const totalOriginal = useMemo(() => {
-    return lines.reduce((sum, l) => {
-      const orig = l.compareAt && l.compareAt > l.price ? l.compareAt : l.price;
-      return sum + (orig * (l.qty || 1));
+      return acc + multiplier * (l.qty || 1);
     }, 0);
   }, [lines]);
 
-  const currentTotal = displayTotal ?? total;
-  const totalSavings = Math.max(0, Math.round((totalOriginal - currentTotal) * 100) / 100);
+  // Honest savings ONLY from the real Buy 2, Get 1 FREE offer (never from fake compare-at prices)
+  const freeItemSavings = useMemo(() => {
+    let saved = 0;
+    let singleUnits = [];
 
-  const totalTanks = lines.reduce((acc, l) => {
-    let multiplier = 1;
-    if (l.isDiscoveryPack || l.isTwoPlusOne || l.bundleId === 3) {
-      multiplier = 3;
-    } else if (l.bundleId === 2 || (Array.isArray(l.chosenVariants) && l.chosenVariants.length === 2)) {
-      multiplier = 2;
-    } else {
-      multiplier = l.paidQty || 1;
+    lines.forEach((l) => {
+      const qty = l.qty || 1;
+      if (l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3') {
+        const unit = l.unitPrice || Math.round((l.price / 2) * 100) / 100;
+        saved += unit * qty;
+      } else if (!l.isDiscoveryPack) {
+        const unit = l.unitPrice || l.price;
+        for (let i = 0; i < qty; i += 1) {
+          singleUnits.push(unit);
+        }
+      }
+    });
+
+    // If user added 3+ single items separately, Shopify "2+1" automatic discount makes the cheapest 1 of every 3 free
+    if (singleUnits.length >= 3) {
+      singleUnits.sort((a, b) => a - b);
+      const freeCount = Math.floor(singleUnits.length / 3);
+      for (let i = 0; i < freeCount; i += 1) {
+        saved += singleUnits[i];
+      }
     }
-    return acc + (multiplier * (l.qty || 1));
-  }, 0);
 
-  let progress = 100;
+    return Math.round(saved * 100) / 100;
+  }, [lines]);
+
+  // Calculate honest subtotal that matches Shopify Checkout's automatic 2+1 discount
+  const estimatedSubtotal = useMemo(() => {
+    if (shopifyCart && typeof shopifyCart.subtotal === 'number' && shopifyCart.subtotal > 0) {
+      return shopifyCart.subtotal;
+    }
+    let singleUnits = [];
+    let bundleTotal = 0;
+    lines.forEach((l) => {
+      const qty = l.qty || 1;
+      if (l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3' || l.isDiscoveryPack) {
+        bundleTotal += l.price * qty;
+      } else {
+        for (let i = 0; i < qty; i += 1) {
+          singleUnits.push(l.price);
+        }
+      }
+    });
+    if (singleUnits.length >= 3) {
+      singleUnits.sort((a, b) => a - b);
+      const freeCount = Math.floor(singleUnits.length / 3);
+      const paidSingles = singleUnits.slice(freeCount).reduce((s, p) => s + p, 0);
+      return Math.round((bundleTotal + paidSingles) * 100) / 100;
+    }
+    return displayTotal ?? total;
+  }, [lines, shopifyCart, displayTotal, total]);
+
+  const hasOnlyDiscovery = lines.length > 0 && lines.every((l) => l.isDiscoveryPack);
+
+  let progress = 0;
   let progressText = '';
 
-  if (totalTanks <= 0) {
+  if (totalGarments <= 0) {
     progress = 0;
     progressText = lang === 'fr'
-      ? 'Achetez 2 articles → 1 OFFERT 🎁'
-      : 'Buy 2 items → get 1 FREE 🎁';
-  } else if (totalTanks === 1) {
-    progress = 50;
+      ? '2 achetés = 1 OFFERT — 3 articles pour le prix de 2'
+      : 'Buy 2, Get 1 FREE — 3 items for the price of 2';
+  } else if (hasOnlyDiscovery) {
+    progress = 100;
     progressText = lang === 'fr'
-      ? 'Ajoutez encore 1 article → 1 OFFERT 🎁'
-      : 'Add 1 more → get 1 FREE 🎁';
-  } else if (totalTanks === 2) {
-    progress = 75;
+      ? 'Pack Découverte (3 coupes) inclus — $44.99'
+      : 'Discovery Pack (3 fits) included — $44.99';
+  } else if (totalGarments === 1) {
+    progress = 34;
     progressText = lang === 'fr'
-      ? 'Ajoutez votre 3ème article → c’est OFFERT 🎁'
-      : 'Add your 3rd item → it’s FREE 🎁';
+      ? '1 sur 3 articles — Ajoutez 2 articles pour en avoir 1 OFFERT'
+      : '1 of 3 items — Add 2 more to get 1 FREE';
+  } else if (totalGarments === 2) {
+    progress = 68;
+    progressText = lang === 'fr'
+      ? '2 sur 3 articles — Ajoutez votre 3ème article, il est OFFERT'
+      : '2 of 3 items — Add your 3rd item, it’s FREE';
   } else {
     progress = 100;
-    const primaryHandle = lines.find((l) => l.handle && l.handle !== 'pack-decouverte')?.handle ||
-                          lines[0]?.handle || '';
+    const primaryHandle =
+      lines.find((l) => l.handle && l.handle !== 'pack-decouverte')?.handle ||
+      lines[0]?.handle ||
+      '';
 
     let freeNounEn = 'tank';
     let freeNounFr = 'débardeur';
@@ -113,18 +123,18 @@ export default function CartDrawer() {
     } else if (primaryHandle === 'vela-sculpt-manches-longues') {
       freeNounEn = 'long sleeve';
       freeNounFr = 'manches longues';
-    } else if (primaryHandle === 'vela-sculpt-sans-manches') {
-      freeNounEn = 'tank';
-      freeNounFr = 'débardeur';
     }
 
     progressText = lang === 'fr'
-      ? `🎉 Vous avez débloqué 1 ${freeNounFr} OFFERT !`
-      : `🎉 You unlocked 1 FREE ${freeNounEn}!`;
+      ? `Offre 2+1 débloquée — Votre 3ème ${freeNounFr} est OFFERT`
+      : `Buy 2, Get 1 FREE unlocked — Your 3rd ${freeNounEn} is FREE`;
   }
 
-  const isInApp = typeof navigator !== 'undefined' && /FBAN|FBAV|Instagram|Line|Twitter|Snapchat|TikTok/i.test(navigator.userAgent || '');
-  const instantCheckoutUrl = lines.length > 0 ? getInstantCheckoutUrl(lines, { locale: lang, shopifyCart }) : '';
+  const isInApp =
+    typeof navigator !== 'undefined' &&
+    /FBAN|FBAV|Instagram|Line|Twitter|Snapchat|TikTok/i.test(navigator.userAgent || '');
+  const instantCheckoutUrl =
+    lines.length > 0 ? getInstantCheckoutUrl(lines, { locale: lang, shopifyCart }) : '';
 
   return (
     <div className={`cart-backdrop ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)}>
@@ -138,18 +148,6 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        {lines.length > 0 && (
-          <div className="cart__timer-bar">
-            <span className="cart__timer-icon">
-              <Icon name="clock" size={15} />
-            </span>
-            <span className="cart__timer-text">
-              {lang === 'fr' ? 'Panier réservé pendant ' : 'Cart reserved for '}
-              <strong className="cart__timer-clock">{formattedTimer}</strong>
-            </span>
-          </div>
-        )}
-
         <div className="cart__ship">
           <p className="cart__progress-text">
             <strong>{progressText}</strong>
@@ -159,8 +157,8 @@ export default function CartDrawer() {
           </i>
           <p className="cart__deadline">
             {lang === 'fr'
-              ? '🚚 Livraison gratuite suivie · 🎄 Commandez avant le 10 déc. pour Noël'
-              : '🚚 Free tracked shipping · 🎄 Order by Dec 10 for Christmas delivery'}
+              ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 30 jours'
+              : 'Free tracked US shipping · Free size exchange · 30-day guarantee'}
           </p>
         </div>
 
@@ -178,7 +176,7 @@ export default function CartDrawer() {
               <li key={l.id}>
                 <div className="cart__thumb">
                   <img
-                    src={l.image || '/images/image page produit/demi-manche/1.webp'}
+                    src={l.image || '/images/image page produit/sans-manche/1.webp'}
                     alt={l.title}
                     width="68"
                     height="68"
@@ -208,7 +206,6 @@ export default function CartDrawer() {
                 </div>
                 <div className="cart__price">
                   <strong>{price(l.price * l.qty)}</strong>
-                  {l.compareAt > l.price && <s>{price(l.compareAt * l.qty)}</s>}
                 </div>
               </li>
             ))}
@@ -218,57 +215,36 @@ export default function CartDrawer() {
         {lines.length > 0 && (
           <footer className="cart__foot">
             <p className="cart__shipping-row">
-              <span>{lang === 'fr' ? 'Livraison :' : 'Shipping:'}</span>
-              <strong className="cart__shipping-free">{lang === 'fr' ? 'OFFERTE (Gratuit)' : 'FREE'}</strong>
+              <span>{lang === 'fr' ? 'Livraison US :' : 'US Shipping:'}</span>
+              <strong className="cart__shipping-free">{lang === 'fr' ? 'GRATUITE' : 'FREE'}</strong>
             </p>
-            {totalSavings > 0 && (
+            {freeItemSavings > 0 && (
               <p className="cart__savings-row">
-                <span>{lang === 'fr' ? 'Vous économisez :' : 'You save:'}</span>
-                <strong className="cart__savings-amount">
-                  {price(totalSavings)}
-                </strong>
+                <span>{lang === 'fr' ? 'Offre 2 Achetés = 1 Offert :' : 'Buy 2, Get 1 FREE:'}</span>
+                <strong className="cart__savings-amount">−{price(freeItemSavings)}</strong>
               </p>
             )}
             <p className="cart__subtotal-row">
               <span>{t('cart.subtotal')}</span>
               <span className="cart__subtotal-values">
-                {totalSavings > 0 && (
-                  <s className="cart__subtotal-compare">{price(totalOriginal)}</s>
-                )}
-                <strong>{price(displayTotal ?? total)}</strong>
+                <strong>{price(estimatedSubtotal)}</strong>
               </span>
             </p>
 
-            {/* AVIS CLIENT & ÉTOILES RÉASSURANCE JUSTE AVANT LE CHECKOUT */}
-            <div className="cart__review-card">
-              <div className="cart__review-header">
-                <span className="cart__review-stars">⭐⭐⭐⭐⭐</span>
-              </div>
-              <p className="cart__review-quote">
-                {lang === 'fr'
-                  ? '« Effet gainant immédiat sous mes chemises, maintien du dos exceptionnel et super confortable toute la journée. »'
-                  : '“Instant slimming effect under shirts, exceptional back support and super comfortable all day.”'}
-              </p>
-              <span className="cart__review-author">
-                {lang === 'fr' ? '— David L. (Taille L)' : '— David L. (Size L)'}
-              </span>
-            </div>
-
-            {/* TRUST STRIP JUSTE AU-DESSUS DU BOUTON CHECKOUT */}
             <div className="cart__trust-strip">
               <span className="cart__trust-item">
                 <Icon name="truck" size={13} />{' '}
-                {lang === 'fr' ? 'Livraison offerte aux USA' : 'Free US Shipping'}
+                {lang === 'fr' ? 'Livraison US gratuite' : 'Free US Shipping'}
               </span>
               <span className="cart__trust-sep">·</span>
               <span className="cart__trust-item">
                 <Icon name="shield" size={13} />{' '}
-                {lang === 'fr' ? 'Satisfait ou remboursé 30j' : '30-Day Money-Back'}
+                {lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back'}
               </span>
               <span className="cart__trust-sep">·</span>
               <span className="cart__trust-item">
                 <Icon name="lock" size={13} />{' '}
-                {lang === 'fr' ? 'Paiement sécurisé Shopify' : 'Secure Shopify Checkout'}
+                {lang === 'fr' ? 'Paiement Shopify SSL' : 'Secure Shopify Checkout'}
               </span>
             </div>
 
@@ -307,8 +283,8 @@ export default function CartDrawer() {
             <ShopifyPaymentBadges />
             <small>
               {lang === 'fr'
-                ? 'Garantie satisfait ou remboursé de 30 jours · Paiement SSL sécurisé Shopify'
-                : '30-Day Money-Back Guarantee · 256-bit SSL Secure Shopify Checkout'}
+                ? 'Remise 2+1 appliquée automatiquement sur Shopify · Garantie 30 jours'
+                : 'Buy 2, Get 1 FREE applied automatically at Shopify Checkout · 30-Day Guarantee'}
             </small>
           </footer>
         )}

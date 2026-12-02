@@ -404,24 +404,12 @@ function resolveCartVariantEntries(lines = []) {
       return;
     }
 
-    // 2. Check if this is a 2+1 Offer bundle (2 paid shirts, 3rd free)
+    // 2. Check if this is a 2+1 Offer bundle (3 units sent; Shopify "2+1" automatic discount makes 3rd free)
     const isTwoPlusOne =
       Boolean(line.isTwoPlusOne) ||
+      line.bundleId === 3 ||
+      String(line.bundleId) === '3' ||
       (typeof line.title === 'string' && /2\s*\+\s*1|buy\s*2.*get\s*1\s*free|2\s*achet[eé]s.*1\s*offert/i.test(line.title));
-
-    // 3. Check if this is a 2-shirt pack (2 paid shirts)
-    const isPackTwo =
-      !isTwoPlusOne &&
-      (line.bundleId === 2 ||
-       String(line.bundleId) === '2' ||
-       (Array.isArray(line.chosenVariants) && line.chosenVariants.length === 2 && !isTwoPlusOne) ||
-       (typeof line.title === 'string' && /2\s*(t-shirts?|shirts?|tanks?|d[eé]bardeurs?)/i.test(line.title) && !isTwoPlusOne));
-
-    // 4. Check if this is a 3-shirt pack (3 paid shirts)
-    const isPackThree =
-      !isTwoPlusOne &&
-      (line.bundleId === 'pack-3' ||
-       (typeof line.title === 'string' && /(pack semaine|week pack)/i.test(line.title)));
 
     if (isTwoPlusOne) {
       if (Array.isArray(line.chosenVariants) && line.chosenVariants.length >= 3) {
@@ -441,31 +429,7 @@ function resolveCartVariantEntries(lines = []) {
       return;
     }
 
-    if (isPackTwo) {
-      if (Array.isArray(line.chosenVariants) && line.chosenVariants.length >= 2) {
-        for (let i = 0; i < 2; i++) {
-          const vId = resolveShopifyVariantId({ handle: line.handle, ...line.chosenVariants[i] });
-          addEntry(vId, 1 * lineQty, i === 0 ? detailText : '');
-        }
-      } else {
-        addEntry(resolveShopifyVariantId(line), 2 * lineQty, detailText);
-      }
-      return;
-    }
-
-    if (isPackThree) {
-      if (Array.isArray(line.chosenVariants) && line.chosenVariants.length >= 3) {
-        for (let i = 0; i < 3; i++) {
-          const vId = resolveShopifyVariantId({ handle: line.handle, ...line.chosenVariants[i] });
-          addEntry(vId, 1 * lineQty, i === 0 ? detailText : '');
-        }
-      } else {
-        addEntry(resolveShopifyVariantId(line), 3 * lineQty, detailText);
-      }
-      return;
-    }
-
-    // 4. Standard single item (Pack 1 t-shirt)
+    // 3. Standard single item (1 unit)
     let vId;
     if (Array.isArray(line.chosenVariants) && line.chosenVariants.length > 0) {
       vId = resolveShopifyVariantId({

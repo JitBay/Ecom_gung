@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/ui/Icon.jsx';
-import Stars from '../components/ui/Stars.jsx';
+import JudgeMeBadge from '../components/reviews/JudgeMeBadge.jsx';
 import CameraRolls from '../components/sections/CameraRolls.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import BlackFridayHero from '../components/sections/BlackFridayHero.jsx';
@@ -87,14 +87,11 @@ export default function PackDecouverteLanding() {
         <div className="container pdl-hero__grid">
           <div className="pdl-hero__content">
             <span className="pdl-hero__badge">
-              <Icon name="sparkle" size={14} />{' '}
-              {lang === 'fr' ? 'Black Friday Sale · Offre star : 44,99 $ · 3 coupes' : 'Black Friday Sale · Star Deal: $44.99 · 3 Fits'}
+              {lang === 'fr' ? 'Pack Découverte · 3 coupes · 44,99 $' : 'Discovery Pack · 3 Fits · $44.99'}
             </span>
 
             <div className="pdl-hero__rating">
-              <Stars value={5} size={16} />
-              <strong>4.9 / 5</strong>
-              <span>· {lang === 'fr' ? '70 avis vérifiés' : '70 verified reviews'}</span>
+              <JudgeMeBadge handle="pack-decouverte" />
             </div>
 
             <h1 className="pdl-hero__title">
@@ -143,10 +140,10 @@ export default function PackDecouverteLanding() {
                   <Icon name="check" size={14} strokeWidth={3} />
                 </span>
                 <span>
-                  <strong>{lang === 'fr' ? 'Économisez 30 $ · -40% :' : 'Save $30 · 40% OFF:'}</strong>{' '}
+                  <strong>{lang === 'fr' ? '3 coupes pour 44,99 $ ($15 pièce) :' : '3 fits for $44.99 ($15.00 each):'}</strong>{' '}
                   {lang === 'fr'
-                    ? 'tarif préférentiel exclusif sur le pack + Livraison suivie 100% offerte en 6 à 12 jours ouvrés.'
-                    : 'exclusive bundled rate + 100% Free tracked shipping included in 6 to 12 working days.'}
+                    ? 'livraison suivie gratuite aux États-Unis et échange de taille gratuit.'
+                    : 'includes free tracked US shipping and free size exchange.'}
                 </span>
               </li>
             </ul>
@@ -261,19 +258,18 @@ export default function PackDecouverteLanding() {
             <div className="pdl-value-strip__content">
               <h3>
                 {lang === 'fr'
-                  ? 'Valeur totale si acheté séparément : 104,97 $ · Offre spéciale pack à 44,99 $'
-                  : 'Total value if bought separately: $104.97 · Special bundle price $44.99'}
+                  ? 'Pack Découverte 3 Coupes — 44,99 $ (soit 15,00 $ par pièce)'
+                  : '3-Fit Discovery Pack — $44.99 ($15.00 per shirt)'}
               </h3>
               <p>
                 {lang === 'fr'
-                  ? 'En commandant le Pack Découverte, vous bénéficiez du tarif privilégié de 44,99 $ · 60 $ d\'économie avec la livraison suivie offerte en 6 à 12 jours ouvrés avec suivi complet.'
-                  : 'By ordering the Discovery Pack, you get the special bundled price of $44.99 · save $60 plus free tracked shipping in 6 to 12 working days with full tracking.'}
+                  ? 'Recevez 1 débardeur, 1 demi-manches et 1 manches longues dans les tailles et couleurs de votre choix, avec livraison suivie gratuite.'
+                  : 'Get 1 Sleeveless Tank, 1 Short-Sleeve Tee, and 1 Long-Sleeve Tee in your choice of sizes and colors, with free tracked US shipping.'}
               </p>
             </div>
             <div className="pdl-value-strip__action">
               <div className="pdl-value-strip__price">
-                <strong>44,99 $</strong>
-                <s>104,97 $</s>
+                <strong>$44.99</strong>
               </div>
               <a href="#product" className="btn btn--gold">
                 {lang === 'fr' ? 'Personnaliser mon pack' : 'Customize My Pack'}
@@ -312,9 +308,9 @@ export default function PackDecouverteLanding() {
         <Faq />
       </Suspense>
 
-      {/* 9. CUSTOMER REVIEWS */}
-      <Suspense fallback={<div style={{ minHeight: '300px' }} />}>
-        <CustomerReviews />
+      {/* 9. REAL CUSTOMER REVIEWS (JUDGE.ME) */}
+      <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
+        <CustomerReviews handle="pack-decouverte" productTitle="Vela Sculpt™ — Discovery Pack 3 Fits" />
       </Suspense>
 
       {/* 10. TRUST BADGES */}

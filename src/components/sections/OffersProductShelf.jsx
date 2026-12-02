@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Stars from '../ui/Stars.jsx';
 import { price } from '../../lib/format.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import '../../pages/HomePage.css';
@@ -16,10 +15,7 @@ const offersCardsData = [
     taglineFr: 'Pack 3 débardeurs · 2 achetés + 1 offert · Soit 13,33 $ / unité',
     taglineEn: 'Pack of 3 tank tops · Buy 2 Get 1 Free · $13.33 each',
     badge: '2+1',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 39.98,
-    compareAt: 104.97,
     urlBase: '/products/vela-sculpt-sans-manches',
     colorData: {
       Noir: {
@@ -53,10 +49,7 @@ const offersCardsData = [
     taglineFr: 'Pack 3 T-shirts · 2 achetés + 1 offert · Soit 16,66 $ / unité',
     taglineEn: 'Pack of 3 T-shirts · Buy 2 Get 1 Free · $16.66 each',
     badge: '2+1',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 49.98,
-    compareAt: 74.97,
     urlBase: '/products/vela-sculpt-demi-manches',
     colorData: {
       Blanc: {
@@ -85,10 +78,7 @@ const offersCardsData = [
     taglineFr: 'Pack 3 T-shirts · 2 achetés + 1 offert · Soit 19,99 $ / unité',
     taglineEn: 'Pack of 3 long sleeves · Buy 2 Get 1 Free · $19.99 each',
     badge: '2+1',
-    rating: 4.9,
-    reviewsCount: '67',
     price: 59.98,
-    compareAt: 89.97,
     urlBase: '/products/vela-sculpt-manches-longues',
     colorData: {
       'Gris chiné': {
@@ -121,7 +111,6 @@ function OfferProductCard({ p, lang, t }) {
   const tagline = lang === 'fr' ? p.taglineFr : p.taglineEn;
   const activeColorName = t('color_names.' + activeColorKey, activeColorKey);
 
-  const discount = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
   const targetUrl = `${p.urlBase}?color=${encodeURIComponent(activeColorKey)}`;
 
   return (
@@ -148,18 +137,10 @@ function OfferProductCard({ p, lang, t }) {
             aria-hidden="true"
           />
         )}
-        {/* Petit bloc en haut avec "2+1" */}
         <span className="ixh-card__badge--two-plus-one">{p.badge}</span>
-        {discount > 0 && <span className="ixh-card__save-badge">-{discount}%</span>}
       </Link>
 
       <div className="ixh-card__info">
-        <div className="ixh-card__rating">
-          <Stars value={p.rating} size={12} />
-          <strong>{p.rating}</strong>
-          <span className="ixh-card__reviews">· {p.reviewsCount}</span>
-        </div>
-
         <Link to={targetUrl} className="ixh-card__name">
           {title}
         </Link>
@@ -168,7 +149,6 @@ function OfferProductCard({ p, lang, t }) {
 
         <div className="ixh-card__price-row">
           <span className="ixh-card__price">{price(p.price)}</span>
-          {p.compareAt && <span className="ixh-card__compare">{price(p.compareAt)}</span>}
         </div>
 
         <div className="ixh-card__sw-wrap">
@@ -242,7 +222,7 @@ export default function OffersProductShelf() {
     <section className="offers-shelf ixh-bs" id="offres-cards">
       <div className="offers-shelf__head">
         <span className="offers-shelf__pill">
-          ★ {lang === 'fr' ? 'Offre spéciale · 2 achetés + 1 offert' : 'Special Offer · Buy 2 Get 1 Free'}
+          {lang === 'fr' ? 'Offre 3-Pack · 2 achetés + 1 offert' : '3-Pack Offer · Buy 2, Get 1 Free'}
         </span>
         <h2 className="offers-shelf__title">
           {lang === 'fr' ? (
