@@ -3,6 +3,7 @@ import { bundles as defaultBundles, colors as defaultColors, discoveryCategories
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { price } from '../../lib/format.js';
+import { getMobileSrc } from '../../lib/responsiveImage.js';
 import './BundlePicker.css';
 
 const cutsList = products.slice(0, 3);
@@ -192,10 +193,10 @@ function VariantRows({
           <div className="variant" key={!isFree ? i : undefined}>
             <div className="variant__thumb">
               <img
-                src={colorImg}
-                alt={currentColor?.label || 'Miniature'}
-                width="60"
-                height="60"
+                src={getMobileSrc(colorImg)}
+                alt={currentColor?.label || 'Thumbnail'}
+                width="44"
+                height="52"
                 loading="lazy"
                 decoding="async"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}

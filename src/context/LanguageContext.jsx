@@ -28,87 +28,19 @@ function detectInitialLanguage() {
   try {
     const saved = localStorage.getItem('zvar_lang') || localStorage.getItem('velalabs_lang');
     if (saved === 'fr' || saved === 'en') return saved;
-
-    // TimeZone instant detection (US/Americas timezones -> English)
-    if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      if (
-        tz.startsWith('America/') ||
-        tz.startsWith('US/') ||
-        tz.startsWith('Pacific/Honolulu')
-      ) {
-        return 'en';
-      }
-      if (
-        tz.includes('Paris') ||
-        tz.includes('Brussels') ||
-        tz.includes('Monaco') ||
-        tz.includes('Casablanca') ||
-        tz.includes('Algiers') ||
-        tz.includes('Tunis')
-      ) {
-        return 'fr';
-      }
-    }
-
-    // Browser language
-    if (typeof navigator !== 'undefined') {
-      const browserLang = (navigator.language || navigator.languages?.[0] || '').toLowerCase();
-      if (browserLang.startsWith('en')) return 'en';
-      if (browserLang.startsWith('fr')) return 'fr';
-    }
   } catch {
     // fallback
   }
+  // English is always the default for the US storefront; visitors can switch to FR manually
   return 'en';
 }
 
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(detectInitialLanguage);
 
-  // Background IP-based Geolocation Detection (refines country with zero impact on page load speed)
   useEffect(() => {
-    try {
-      // If user has explicitly clicked the language switcher, respect their manual preference
-      const manual = localStorage.getItem('zvar_lang_manual');
-      if (manual === 'true') return;
-
-      const cachedCountry = sessionStorage.getItem('zvar_geo_country');
-      if (cachedCountry) {
-        const targetLang = getLanguageFromCountry(cachedCountry);
-        if (targetLang !== lang) {
-          setLangState(targetLang);
-          document.documentElement.lang = targetLang;
-        }
-        return;
-      }
-
-      // Fast, lightweight, free GeoIP API (CORS enabled, <100ms response)
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-      fetch('https://api.country.is', { signal: controller.signal })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          clearTimeout(timeoutId);
-          if (data && data.country) {
-            const country = String(data.country).toUpperCase();
-            sessionStorage.setItem('zvar_geo_country', country);
-            const targetLang = getLanguageFromCountry(country);
-            if (targetLang !== lang) {
-              setLangState(targetLang);
-              document.documentElement.lang = targetLang;
-              localStorage.setItem('zvar_lang', targetLang);
-            }
-          }
-        })
-        .catch(() => {
-          // Ignore network errors or offline mode gracefully
-        });
-
-      return () => clearTimeout(timeoutId);
-    } catch {
-      // Ignore
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
     }
   }, [lang]);
 

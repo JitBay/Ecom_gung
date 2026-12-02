@@ -1,5 +1,6 @@
 import Icon from '../ui/Icon.jsx';
 import { stats, statsEn } from '../../data/product.js';
+import { getResponsiveSrcSet } from '../../lib/responsiveImage.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import './QualitySection.css';
 
@@ -129,18 +130,17 @@ export default function QualitySection() {
           <div className="quality__tiles">
             {tiles.map((t) => (
               <div key={t.title} className="tile">
-                <picture>
-                  <source type="image/webp" srcSet={t.webp} />
-                  <img
-                    src={t.img}
-                    alt={t.title}
-                    width="500"
-                    height="375"
-                    className="tile__img"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
+                <img
+                  src={t.img}
+                  srcSet={getResponsiveSrcSet(t.img)}
+                  sizes="(max-width: 640px) 46vw, 280px"
+                  alt={t.title}
+                  width="480"
+                  height="360"
+                  className="tile__img"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div className="tile__shade" aria-hidden="true" />
                 <div className="tile__text-wrap">
                   <strong>{t.title}</strong>

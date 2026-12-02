@@ -170,7 +170,7 @@ export default function Hero({ initialHandle, onSelectModel, showModelSelector =
                 muted
                 playsInline
                 preload="metadata"
-                poster="/videos/sleevless-poster.jpg"
+                poster="/videos/sleevless-poster.webp"
                 width="600"
                 height="450"
                 onPlay={() => setIsHeroPlaying(true)}

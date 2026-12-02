@@ -150,7 +150,7 @@ export default function ProductVideoSection({ modelHandle = 'vela-sculpt-sans-ma
             defaultMuted
             playsInline
             preload="none"
-            poster="/videos/sleevless-poster.jpg"
+            poster="/videos/sleevless-poster.webp"
             width="400"
             height="533"
             onPlay={() => setIsPlaying(true)}

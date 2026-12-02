@@ -39,7 +39,7 @@ export default function AboutPage() {
           <div className="about-story__media">
             <div className="about-story__photo-card">
               <img
-                src="/images/home/cat-0.jpg"
+                src="/images/home/cat-0.webp"
                 alt={lang === 'fr' ? 'Fondateur ZVAR' : 'ZVAR Founder'}
                 width="480"
                 height="560"

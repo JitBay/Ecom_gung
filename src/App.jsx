@@ -1,19 +1,20 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext.jsx';
-import { CartProvider } from './context/CartContext.jsx';
+import { CartProvider, useCart } from './context/CartContext.jsx';
 import Header from './components/layout/Header.jsx';
-import Footer from './components/layout/Footer.jsx';
-import CartDrawer from './components/layout/CartDrawer.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
+import LazyMount from './components/ui/LazyMount.jsx';
+import ProductPage from './pages/ProductPage.jsx';
 import { HERO_PRODUCT } from './data/catalog.js';
 import { initAnalytics, trackPageView } from './lib/analytics.js';
 import { AnalyticsPageType, trackShopifyPageView, useZvarShopifyCookies } from './lib/shopifyAnalytics.js';
 import { lazyRetry } from './lib/lazyRetry.js';
 
-// Code-split routes with automatic chunk load failure recovery
+// Code-split secondary routes and heavy chrome with automatic chunk-load failure recovery
 const HomePage = lazyRetry(() => import('./pages/HomePage.jsx'), 'home');
-const ProductPage = lazyRetry(() => import('./pages/ProductPage.jsx'), 'product');
+const Footer = lazyRetry(() => import('./components/layout/Footer.jsx'), 'footer');
+const CartDrawer = lazyRetry(() => import('./components/layout/CartDrawer.jsx'), 'cart_drawer');
 const LandingPage = lazyRetry(() => import('./pages/LandingPage.jsx'), 'landing');
 const CollectionPage = lazyRetry(() => import('./pages/CollectionPage.jsx'), 'collection');
 const PrivacyPolicyPage = lazyRetry(() => import('./pages/PrivacyPolicyPage.jsx'), 'privacy');
@@ -128,6 +129,51 @@ function ProductRoute() {
   return <ProductPage />;
 }
 
+function DeferredChrome() {
+  const { open, count } = useCart();
+  const [mountCart, setMountCart] = useState(false);
+  const [mountWelcome, setMountWelcome] = useState(false);
+
+  useEffect(() => {
+    if (open || count > 0) setMountCart(true);
+  }, [open, count]);
+
+  useEffect(() => {
+    let loaded = false;
+    const trigger = () => {
+      if (loaded) return;
+      loaded = true;
+      setMountWelcome(true);
+    };
+    window.addEventListener('scroll', trigger, { passive: true, once: true });
+    const timer = setTimeout(trigger, 10000);
+    return () => {
+      window.removeEventListener('scroll', trigger);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <>
+      <LazyMount minHeight={360}>
+        <Suspense fallback={<div style={{ minHeight: 360 }} aria-hidden="true" />}>
+          <Footer />
+        </Suspense>
+      </LazyMount>
+      {mountCart && (
+        <Suspense fallback={null}>
+          <CartDrawer />
+        </Suspense>
+      )}
+      {mountWelcome && (
+        <Suspense fallback={null}>
+          <WelcomeEmailModal />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
 export default function App() {
   useZvarShopifyCookies();
 
@@ -183,11 +229,7 @@ export default function App() {
                 </Routes>
               </Suspense>
             </main>
-            <Footer />
-            <CartDrawer />
-            <Suspense fallback={null}>
-              <WelcomeEmailModal />
-            </Suspense>
+            <DeferredChrome />
           </CartProvider>
         </LanguageProvider>
       </BrowserRouter>

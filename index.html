@@ -19,12 +19,12 @@
   <meta property="og:title" content="Vela Sculpt™ | Men's Compression & Posture Shirt — ZVAR" />
   <meta property="og:description"
     content="Visually streamline your silhouette under clothes with ergonomic posture support. Free tracked shipping 6-12 days · 30-Day Money-Back Guarantee." />
-  <meta property="og:image" content="https://www.zvar-shop.com/images/products/sans-manches/1.jpeg" />
+  <meta property="og:image" content="https://www.zvar-shop.com/images/image%20page%20produit/sans-manche/1-800w.webp" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Vela Sculpt™ | T-Shirt de Compression & Gainant Homme — ZVAR" />
+  <meta name="twitter:title" content="Vela Sculpt™ | Men's Compression & Posture Shirt — ZVAR" />
   <meta name="twitter:description"
-    content="Compression discrète & maintien postural ergonomique pour hommes. Garantie satisfait ou remboursé 30 jours." />
-  <meta name="twitter:image" content="https://www.zvar-shop.com/images/products/sans-manches/1.jpeg" />
+    content="Discreet men's compression and ergonomic posture support. 30-day money-back guarantee." />
+  <meta name="twitter:image" content="https://www.zvar-shop.com/images/image%20page%20produit/sans-manche/1-800w.webp" />
   <!-- Meta tags for currency and schema validation -->
   <meta property="product:price:currency" content="USD" />
 
@@ -124,9 +124,46 @@
     })();
   </script>
 
-  <!-- Preload critical Hero Image for sub-2.5s LCP -->
-  <link rel="preload" as="image" href="/images/image page produit/sans-manche/1.webp" type="image/webp"
-    fetchpriority="high" />
+  <!-- Self-hosted primary body/heading font preload (DM Sans only so LCP image & JS aren't starved on 4G) -->
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-400-800.woff2" crossorigin />
+
+  <!-- Route-aware responsive LCP image preload with fetchpriority="high" -->
+  <script>
+    (function () {
+      try {
+        var path = window.location.pathname || '/';
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.type = 'image/webp';
+        link.setAttribute('fetchpriority', 'high');
+        if (path === '/' || path === '') {
+          if (window.matchMedia && window.matchMedia('(max-width: 699px)').matches) {
+            link.setAttribute('imagesrcset', '/images/home/banner-3-480w.webp 480w, /images/home/banner-3-800w.webp 800w');
+            link.setAttribute('imagesizes', '100vw');
+            link.href = '/images/home/banner-3-480w.webp';
+          } else {
+            link.setAttribute('imagesrcset', '/images/home/banner-1-480w.webp 480w, /images/home/banner-1-800w.webp 800w, /images/home/banner-1.webp 1200w');
+            link.setAttribute('imagesizes', '100vw');
+            link.href = '/images/home/banner-1-800w.webp';
+          }
+        } else if (path.indexOf('/products/vela-sculpt-demi-manches') === 0) {
+          link.setAttribute('imagesrcset', '/images/image%20page%20produit/demi-manche/1-480w.webp 480w, /images/image%20page%20produit/demi-manche/1-800w.webp 800w');
+          link.setAttribute('imagesizes', '(max-width: 989px) 100vw, 50vw');
+          link.href = '/images/image%20page%20produit/demi-manche/1-480w.webp';
+        } else if (path.indexOf('/products/vela-sculpt-manches-longues') === 0) {
+          link.setAttribute('imagesrcset', '/images/image%20page%20produit/longues-manches/1-480w.webp 480w, /images/image%20page%20produit/longues-manches/1-800w.webp 800w');
+          link.setAttribute('imagesizes', '(max-width: 989px) 100vw, 50vw');
+          link.href = '/images/image%20page%20produit/longues-manches/1-480w.webp';
+        } else {
+          link.setAttribute('imagesrcset', '/images/image%20page%20produit/sans-manche/1-480w.webp 480w, /images/image%20page%20produit/sans-manche/1-800w.webp 800w');
+          link.setAttribute('imagesizes', '(max-width: 989px) 100vw, 50vw');
+          link.href = '/images/image%20page%20produit/sans-manche/1-480w.webp';
+        }
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- Judge.me Headless base config (script loaded lazily via src/lib/judgeme.js using JUDGEME_PUBLIC_TOKEN) -->
   <script>
@@ -136,24 +173,30 @@
     window.jdgm.PLATFORM = 'shopify';
   </script>
 
-  <!-- Defer non-critical scripts (Clarity, Shopify chat) after window load -->
+  <!-- Defer non-critical third-party analytics (Clarity) until first user interaction or idle fallback -->
   <script>
-    window.addEventListener('load', function () {
-      var runDeferred = function () {
-        // Microsoft Clarity
+    (function () {
+      var loaded = false;
+      var loadClarity = function () {
+        if (loaded) return;
+        loaded = true;
+        ['scroll', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+          window.removeEventListener(ev, loadClarity, { passive: true });
+        });
         (function (c, l, a, r, i, t, y) {
-          c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
-          t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+          c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+          t = l.createElement(r); t.async = 1; t.crossOrigin = 'anonymous';
+          t.src = 'https://www.clarity.ms/tag/' + i;
           y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-        })(window, document, "clarity", "script", "zgp7k9bahj");
+        })(window, document, 'clarity', 'script', 'zgp7k9bahj');
       };
-
-      if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(runDeferred, { timeout: 1500 });
-      } else {
-        setTimeout(runDeferred, 1000);
-      }
-    });
+      ['scroll', 'pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+        window.addEventListener(ev, loadClarity, { passive: true, once: true });
+      });
+      window.addEventListener('load', function () {
+        setTimeout(loadClarity, 12000);
+      });
+    })();
   </script>
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -164,18 +207,6 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@500;600;700;800;900&display=swap"
-      rel="stylesheet" />
-  </noscript>
 </head>
 
 <body>

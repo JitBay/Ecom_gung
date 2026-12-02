@@ -1,17 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { OFFER } from '../../data/offer.js';
 import './BlackFridayBar.css';
 
 export default function BlackFridayBar() {
-  const { dict, lang } = useLanguage();
+  const { lang } = useLanguage();
   const navigate = useNavigate();
-
-  const items = dict.black_friday?.bar_items || [
-    { text: lang === 'fr' ? '2 Achetés = 1 OFFERT' : 'Buy 2, Get 1 FREE', highlight: true },
-    { text: lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping', highlight: false },
-    { text: lang === 'fr' ? 'Échange de taille gratuit' : 'Free size exchange', highlight: false },
-    { text: lang === 'fr' ? 'Garantie 30 jours' : '30-day money-back guarantee', highlight: false },
-  ];
+  const copy = lang === 'fr' ? OFFER.fr : OFFER.en;
 
   const handleClick = (e) => {
     e.preventDefault();
@@ -30,46 +25,17 @@ export default function BlackFridayBar() {
   return (
     <aside
       className="ixbm-bar"
-      style={{
-        '--ixbm-speed': '34s',
-        '--ixbm-bg': '#111111',
-        '--ixbm-fg': '#F5F5F4',
-        '--ixbm-acc': '#FFFFFF',
-      }}
-      aria-label={lang === 'fr' ? 'Bannière offre 2 achetés 1 offert' : 'Storefront Offer Banner'}
+      aria-label={lang === 'fr' ? 'Offre 2 achetés 1 offert' : 'Storefront Offer Banner'}
     >
-      <a
-        href="#product"
-        className="ixbm-bar__link"
-        onClick={handleClick}
-        aria-label={lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE'}
-      />
-      <div className="ixbm-bar__track" aria-hidden="true">
-        <div className="ixbm-bar__run">
-          {items.map((item, idx) => (
-            <span key={`r1-${idx}`} className="ixbm-bar__segment">
-              <span className={`ixbm-bar__item ${item.highlight ? 'ixbm-bar__item--hl' : ''}`}>
-                {item.text}
-              </span>
-              <span className="ixbm-bar__star" aria-hidden="true">
-                ·
-              </span>
-            </span>
-          ))}
-        </div>
-        <div className="ixbm-bar__run">
-          {items.map((item, idx) => (
-            <span key={`r2-${idx}`} className="ixbm-bar__segment">
-              <span className={`ixbm-bar__item ${item.highlight ? 'ixbm-bar__item--hl' : ''}`}>
-                {item.text}
-              </span>
-              <span className="ixbm-bar__star" aria-hidden="true">
-                ·
-              </span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <a href="#product" className="ixbm-bar__link" onClick={handleClick}>
+        <span className="ixbm-bar__item ixbm-bar__item--hl">{copy.short}</span>
+        <span className="ixbm-bar__sep" aria-hidden="true">·</span>
+        <span className="ixbm-bar__item">{copy.shippingLine}</span>
+        <span className="ixbm-bar__sep ixbm-bar__extra" aria-hidden="true">·</span>
+        <span className="ixbm-bar__item ixbm-bar__extra">
+          {lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back Guarantee'}
+        </span>
+      </a>
     </aside>
   );
 }

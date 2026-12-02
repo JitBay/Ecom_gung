@@ -1,20 +1,22 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Gallery from './Gallery.jsx';
 import BundlePicker from './BundlePicker.jsx';
-import BlackFridayDeal from './BlackFridayDeal.jsx';
-import ProductDetails from './ProductDetails.jsx';
-import SizeFinder from './SizeFinder.jsx';
 import StickyCart from './StickyCart.jsx';
 import ProductCustomerPhotos from './ProductCustomerPhotos.jsx';
-import ShopifyBuyButton from '../shopify/ShopifyBuyButton.jsx';
-import ShopifyPaymentBadges from '../shopify/ShopifyPaymentBadges.jsx';
 import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
-import ProductTrustBlock from './ProductTrustBlock.jsx';
-import InlineSizeGuide from './InlineSizeGuide.jsx';
 import Icon from '../ui/Icon.jsx';
 import JudgeMeBadge from '../reviews/JudgeMeBadge.jsx';
+import LazyMount from '../ui/LazyMount.jsx';
+import { lazyRetry } from '../../lib/lazyRetry.js';
 import { getThreePackPricing } from '../../data/offer.js';
+
+const SizeFinder = lazyRetry(() => import('./SizeFinder.jsx'), 'size_finder');
+const InlineSizeGuide = lazyRetry(() => import('./InlineSizeGuide.jsx'), 'inline_size_guide');
+const BlackFridayDeal = lazyRetry(() => import('./BlackFridayDeal.jsx'), 'offer_deal');
+const ProductDetails = lazyRetry(() => import('./ProductDetails.jsx'), 'product_details');
+const ProductTrustBlock = lazyRetry(() => import('./ProductTrustBlock.jsx'), 'trust_block');
+const ShopifyPaymentBadges = lazyRetry(() => import('../shopify/ShopifyPaymentBadges.jsx'), 'payment_badges');
 import { badges, badgesEn, benefits, benefitsEn, colors, discoveryCategories, stats, statsEn } from '../../data/product.js';
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useCart } from '../../context/CartContext.jsx';
@@ -627,15 +629,31 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             }}
           />
 
-          <ProductTrustBlock />
+          <LazyMount minHeight={140}>
+            <Suspense fallback={<div style={{ minHeight: 140 }} aria-hidden="true" />}>
+              <ProductTrustBlock />
+            </Suspense>
+          </LazyMount>
 
-          <ShopifyPaymentBadges showSecurityNote={false} />
+          <LazyMount minHeight={36}>
+            <Suspense fallback={<div style={{ minHeight: 36 }} aria-hidden="true" />}>
+              <ShopifyPaymentBadges showSecurityNote={false} />
+            </Suspense>
+          </LazyMount>
         </div>
 
-        {/* Éléments détaillés situés sous le bloc principal d'achat */}
-        <InlineSizeGuide onOpenCalculator={() => setSizeOpen(true)} />
+        {/* Below-the-fold details with reserved height to prevent CLS */}
+        <LazyMount minHeight={220}>
+          <Suspense fallback={<div style={{ minHeight: 220 }} aria-hidden="true" />}>
+            <InlineSizeGuide onOpenCalculator={() => setSizeOpen(true)} />
+          </Suspense>
+        </LazyMount>
 
-        <BlackFridayDeal model={currentModel} isDiscovery={isDiscovery} />
+        <LazyMount minHeight={200} id="bm-deal">
+          <Suspense fallback={<div style={{ minHeight: 200 }} aria-hidden="true" />}>
+            <BlackFridayDeal model={currentModel} isDiscovery={isDiscovery} />
+          </Suspense>
+        </LazyMount>
 
         <ul className="benefits">
           {benefitsList.map((b) => (
@@ -695,10 +713,18 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           </p>
         </div>
 
-        <ProductDetails model={currentModel} />
+        <LazyMount minHeight={180}>
+          <Suspense fallback={<div style={{ minHeight: 180 }} aria-hidden="true" />}>
+            <ProductDetails model={currentModel} />
+          </Suspense>
+        </LazyMount>
       </div>
 
-      <SizeFinder open={sizeOpen} onClose={() => setSizeOpen(false)} onApply={applySize} />
+      {sizeOpen && (
+        <Suspense fallback={null}>
+          <SizeFinder open={sizeOpen} onClose={() => setSizeOpen(false)} onApply={applySize} />
+        </Suspense>
+      )}
       <StickyCart
         visible={hasScrolled || pastAtc}
         bundle={bundle}

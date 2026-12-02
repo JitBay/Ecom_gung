@@ -199,17 +199,12 @@ export function useCustomerPrivacy({
  * 2. Synchronizes backend tokens.
  */
 export function useZvarShopifyCookies(hasUserConsent = true) {
-  useCustomerPrivacy({
-    checkoutDomain: SHOPIFY_CHECKOUT_DOMAIN,
-    storefrontAccessToken: SHOPIFY_STOREFRONT_TOKEN,
-  });
-
   useShopifyCookies({
     hasUserConsent,
     domain: SHOPIFY_COOKIE_DOMAIN,
     checkoutDomain: `https://${SHOPIFY_CHECKOUT_DOMAIN}`,
     storefrontAccessToken: SHOPIFY_STOREFRONT_TOKEN,
-    fetchTrackingValues: true,
+    fetchTrackingValues: false,
   });
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getResponsiveSrcSet } from '../../lib/responsiveImage.js';
 import './Gallery.css';
 
 function Lightbox({ index, images, onClose, onMove, title }) {
@@ -26,7 +27,15 @@ function Lightbox({ index, images, onClose, onMove, title }) {
         <Icon name="arrow" size={22} />
       </button>
       <div className="lightbox__img" onClick={(e) => e.stopPropagation()}>
-        <img src={currentSrc} alt={title || 'Vela Sculpt™'} decoding="async" width="900" height="1200" />
+        <img
+          src={currentSrc}
+          srcSet={getResponsiveSrcSet(currentSrc)}
+          sizes="90vw"
+          alt={title || 'Vela Sculpt™'}
+          decoding="async"
+          width="900"
+          height="1200"
+        />
       </div>
       <button
         className="lightbox__nav"
@@ -45,14 +54,33 @@ function Lightbox({ index, images, onClose, onMove, title }) {
   );
 }
 
+function getIsDesktop() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(min-width: 990px)').matches;
+}
+
 export default function Gallery({ images, title, activeColor, videoHref }) {
   const { lang } = useLanguage();
   const [zoom, setZoom] = useState(null);
   const [active, setActive] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(getIsDesktop);
   const track = useRef(null);
 
-  const list = images && images.length > 0 ? images : ['/images/image page produit/demi-manche/1.webp'];
+  const list = images && images.length > 0 ? images : ['/images/image page produit/sans-manche/1.webp'];
   const imagesKey = (images || []).join('|');
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 990px)');
+    const onChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
+  }, []);
 
   // Reset to first slide whenever the color images change
   useEffect(() => {
@@ -96,145 +124,158 @@ export default function Gallery({ images, title, activeColor, videoHref }) {
 
   return (
     <div className="gallery">
-      {/* DESKTOP (≥ 990px): One main image + row of thumbnails */}
-      <div className="gallery__desktop">
-        <div
-          className="gallery__desktop-main"
-          onClick={() => setZoom(active)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') setZoom(active);
-          }}
-          aria-label={lang === 'fr' ? `Agrandir la photo ${active + 1}` : `Enlarge photo ${active + 1}`}
-        >
-          <img
-            key={`${activeColor}-${active}`}
-            src={list[active] || list[0]}
-            alt={`${title || 'Vela Sculpt™'} - ${activeColor || ''} - photo ${active + 1}`}
-            className="gallery__desktop-photo"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            width="800"
-            height="1000"
-          />
-          <span className="gallery__zoom">
-            <Icon name="zoom" size={18} />
-          </span>
-          {active === 0 && videoHref && (
-            <button
-              type="button"
-              className="gallery__video-pill"
-              onClick={(e) => {
-                e.stopPropagation();
-                const target = document.querySelector(videoHref);
-                if (target) {
-                  target.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
-              aria-label={lang === 'fr' ? 'Voir la vidéo du produit' : 'Watch product video'}
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-              <span>{lang === 'fr' ? 'Vidéo en action' : 'Video demo'}</span>
-            </button>
+      {isDesktop ? (
+        /* DESKTOP (≥ 990px): One main image + row of thumbnails */
+        <div className="gallery__desktop">
+          <div
+            className="gallery__desktop-main"
+            onClick={() => setZoom(active)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') setZoom(active);
+            }}
+            aria-label={lang === 'fr' ? `Agrandir la photo ${active + 1}` : `Enlarge photo ${active + 1}`}
+          >
+            <img
+              key={`${activeColor}-${active}`}
+              src={list[active] || list[0]}
+              srcSet={getResponsiveSrcSet(list[active] || list[0])}
+              sizes="(min-width: 990px) 48vw, 100vw"
+              alt={`${title || 'Vela Sculpt™'} — ${activeColor || ''} — view ${active + 1}`}
+              className="gallery__desktop-photo"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              width="800"
+              height="1000"
+            />
+            <span className="gallery__zoom">
+              <Icon name="zoom" size={18} />
+            </span>
+            {active === 0 && videoHref && (
+              <button
+                type="button"
+                className="gallery__video-pill"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const target = document.querySelector(videoHref);
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                aria-label={lang === 'fr' ? 'Voir la vidéo du produit' : 'Watch product video'}
+              >
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <span>{lang === 'fr' ? 'Vidéo en action' : 'Video demo'}</span>
+              </button>
+            )}
+          </div>
+
+          {list.length > 1 && (
+            <div className="gallery__desktop-thumbs" role="tablist" aria-label="Product thumbnails">
+              {list.map((src, i) => (
+                <button
+                  key={`${src}-${i}`}
+                  type="button"
+                  className={`gallery__desktop-thumb ${i === active ? 'is-active' : ''}`}
+                  onClick={() => setActive(i)}
+                  aria-label={`Photo ${i + 1}`}
+                  role="tab"
+                  aria-selected={i === active}
+                >
+                  <img
+                    src={src}
+                    srcSet={getResponsiveSrcSet(src)}
+                    sizes="72px"
+                    alt=""
+                    width="72"
+                    height="90"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              ))}
+            </div>
           )}
         </div>
-
-        {list.length > 1 && (
-          <div className="gallery__desktop-thumbs" role="tablist" aria-label="Product thumbnails">
+      ) : (
+        /* MOBILE (< 990px): Swipe carousel with dots */
+        <div className="gallery__mobile">
+          <div className="gallery__track" ref={track} onScroll={onScroll}>
             {list.map((src, i) => (
-              <button
+              <div
                 key={`${src}-${i}`}
-                type="button"
-                className={`gallery__desktop-thumb ${i === active ? 'is-active' : ''}`}
-                onClick={() => setActive(i)}
-                aria-label={`Photo ${i + 1}`}
-                role="tab"
-                aria-selected={i === active}
+                className="gallery__slide"
+                onClick={() => setZoom(i)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') setZoom(i);
+                }}
+                aria-label={lang === 'fr' ? `Agrandir la photo ${i + 1}` : `Enlarge photo ${i + 1}`}
               >
                 <img
                   src={src}
-                  alt=""
-                  width="72"
-                  height="90"
-                  loading="lazy"
-                  decoding="async"
+                  srcSet={getResponsiveSrcSet(src)}
+                  sizes="(max-width: 989px) 100vw, 48vw"
+                  alt={`${title || 'Vela Sculpt™'} — ${activeColor || ''} — view ${i + 1}`}
+                  className="gallery__photo"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  decoding={i === 0 ? 'sync' : 'async'}
+                  width="480"
+                  height="480"
                 />
-              </button>
+                <span className="gallery__zoom">
+                  <Icon name="zoom" size={18} />
+                </span>
+                {i === 0 && videoHref && (
+                  <button
+                    type="button"
+                    className="gallery__video-pill"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const target = document.querySelector(videoHref);
+                      if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                      }
+                    }}
+                    aria-label={lang === 'fr' ? 'Voir la vidéo du produit' : 'Watch product video'}
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    <span>{lang === 'fr' ? 'Vidéo en action' : 'Video demo'}</span>
+                  </button>
+                )}
+              </div>
             ))}
           </div>
-        )}
-      </div>
 
-      {/* MOBILE (< 990px): Swipe carousel with dots */}
-      <div className="gallery__mobile">
-        <div className="gallery__track" ref={track} onScroll={onScroll}>
-          {list.map((src, i) => (
-            <div
-              key={`${src}-${i}`}
-              className="gallery__slide"
-              onClick={() => setZoom(i)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') setZoom(i);
-              }}
-              aria-label={lang === 'fr' ? `Agrandir la photo ${i + 1}` : `Enlarge photo ${i + 1}`}
-            >
-              <img
-                src={src}
-                alt={`${title || 'Vela Sculpt™'} - ${activeColor || ''} - photo ${i + 1}`}
-                className="gallery__photo"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                decoding="async"
-                width="800"
-                height="1000"
-              />
-              <span className="gallery__zoom">
-                <Icon name="zoom" size={18} />
-              </span>
-              {i === 0 && videoHref && (
+          {list.length > 1 && (
+            <div className="gallery__dots" role="tablist" aria-label={lang === 'fr' ? 'Photos du produit' : 'Product photos'}>
+              {list.map((_, i) => (
                 <button
+                  key={i}
                   type="button"
-                  className="gallery__video-pill"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const target = document.querySelector(videoHref);
-                    if (target) {
-                      target.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  aria-label={lang === 'fr' ? 'Voir la vidéo du produit' : 'Watch product video'}
-                >
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                  <span>{lang === 'fr' ? 'Vidéo en action' : 'Video demo'}</span>
-                </button>
-              )}
+                  className={i === active ? 'is-active' : ''}
+                  onClick={() => goTo(i)}
+                  aria-label={`Photo ${i + 1}`}
+                  aria-selected={i === active}
+                  role="tab"
+                />
+              ))}
             </div>
-          ))}
+          )}
         </div>
+      )}
 
-        {list.length > 1 && (
-          <div className="gallery__dots">
-            {list.map((_, i) => (
-              <button
-                key={i}
-                className={`gallery__dot ${i === active ? 'is-active' : ''}`}
-                onClick={() => goTo(i)}
-                aria-label={`Photo ${i + 1}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <Lightbox index={zoom} images={list} onClose={() => setZoom(null)} onMove={move} title={title} />
+      {zoom !== null && (
+        <Lightbox index={zoom} images={list} onClose={() => setZoom(null)} onMove={move} title={title} />
+      )}
     </div>
   );
 }

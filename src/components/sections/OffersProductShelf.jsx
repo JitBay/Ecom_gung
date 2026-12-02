@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { price } from '../../lib/format.js';
+import { getResponsiveSrcSet } from '../../lib/responsiveImage.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import '../../pages/HomePage.css';
 import './OffersProductShelf.css';
@@ -118,6 +119,8 @@ function OfferProductCard({ p, lang, t }) {
       <Link to={targetUrl} className="ixh-card__media" aria-label={title}>
         <img
           src={colorInfo.img}
+          srcSet={getResponsiveSrcSet(colorInfo.img)}
+          sizes="(max-width: 640px) 75vw, 320px"
           alt={title}
           width="400"
           height="400"
@@ -128,7 +131,9 @@ function OfferProductCard({ p, lang, t }) {
         {colorInfo.hoverImg && (
           <img
             src={colorInfo.hoverImg}
-            alt={`${title} - vue alternative`}
+            srcSet={getResponsiveSrcSet(colorInfo.hoverImg)}
+            sizes="(max-width: 640px) 75vw, 320px"
+            alt={`${title} - alternative`}
             width="400"
             height="400"
             decoding="async"

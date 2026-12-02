@@ -9,8 +9,8 @@ import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
 import CameraRolls from '../components/sections/CameraRolls.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import NotFound from './NotFound.jsx';
-import PackDecouverteLanding from './PackDecouverteLanding.jsx';
 import ErrorBoundary from '../components/ui/ErrorBoundary.jsx';
+import LazyMount from '../components/ui/LazyMount.jsx';
 import { colorHex, collectionUrl, getProduct, getLocalizedProduct, getColorImages, matchProductColor } from '../data/catalog.js';
 import { brand } from '../data/site.js';
 import { fabric, shipping } from '../data/product.js';
@@ -22,6 +22,7 @@ import { resolveShopifyVariantId } from '../lib/shopify.js';
 import { lazyRetry } from '../lib/lazyRetry.js';
 import './ProductPage.css';
 
+const PackDecouverteLanding = lazyRetry(() => import('./PackDecouverteLanding.jsx'), 'pack_decouverte');
 const ProductVideoSection = lazyRetry(() => import('../components/product/ProductVideoSection.jsx'), 'prod_video');
 const RelatedProducts = lazyRetry(() => import('../components/sections/RelatedProducts.jsx'), 'related_prod');
 const VideoTestimonials = lazyRetry(() => import('../components/sections/VideoTestimonials.jsx'), 'video_test');
@@ -139,54 +140,68 @@ function DedicatedProductPage({ product }) {
         </ErrorBoundary>
       )}
 
-      {/* 3. REAL-WORLD PRODUCT VIDEO DEMO: ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
+      {/* 3. REAL-WORLD PRODUCT VIDEO DEMO: ONLY FOR SLEEVELESS */}
       {isSleeveless && (
-        <ErrorBoundary fallback={null}>
-          <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
-            <ProductVideoSection modelHandle={handle} />
-          </Suspense>
-        </ErrorBoundary>
+        <LazyMount minHeight={260} id="video-demo">
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={<div style={{ minHeight: '260px' }} />}>
+              <ProductVideoSection modelHandle={handle} />
+            </Suspense>
+          </ErrorBoundary>
+        </LazyMount>
       )}
 
-      {/* DIAGONAL RUBAN / RIBBON OFFER */}
-      <BlackFridayStrip targetId="bm-deal" reversed={true} />
+      {/* OFFER RIBBON */}
+      <LazyMount minHeight={96}>
+        <BlackFridayStrip targetId="bm-deal" reversed={true} />
+      </LazyMount>
 
       {/* 4. OTHER ERGONOMIC FITS */}
-      <ErrorBoundary fallback={null}>
-        <Suspense fallback={<div style={{ minHeight: '200px' }} />}>
-          <RelatedProducts exclude={handle} />
-        </Suspense>
-      </ErrorBoundary>
-
-      {/* 5. VIDEO TESTIMONIALS */}
-      <ErrorBoundary fallback={null}>
-        <Suspense fallback={<div style={{ minHeight: '200px' }} />}>
-          <VideoTestimonials />
-        </Suspense>
-      </ErrorBoundary>
-
-      {/* 6. QUALITY & TECHNOLOGY BREAKDOWN (4 TEXTILE CARDS): ONLY FOR SLEEVELESS (REMOVED FROM SHORT & LONG) */}
-      {isSleeveless && (
+      <LazyMount minHeight={320}>
         <ErrorBoundary fallback={null}>
-          <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
-            <QualitySection />
+          <Suspense fallback={<div style={{ minHeight: '320px' }} />}>
+            <RelatedProducts exclude={handle} />
           </Suspense>
         </ErrorBoundary>
+      </LazyMount>
+
+      {/* 5. VIDEO TESTIMONIALS (empty slot until real UGC added) */}
+      <LazyMount minHeight={0}>
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <VideoTestimonials />
+          </Suspense>
+        </ErrorBoundary>
+      </LazyMount>
+
+      {/* 6. QUALITY & TECHNOLOGY BREAKDOWN */}
+      {isSleeveless && (
+        <LazyMount minHeight={420}>
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
+              <QualitySection />
+            </Suspense>
+          </ErrorBoundary>
+        </LazyMount>
       )}
 
       {/* 7. FAQ */}
-      <ErrorBoundary fallback={null}>
-        <Suspense fallback={<div style={{ minHeight: '150px' }} />}>
-          <Faq />
-        </Suspense>
-      </ErrorBoundary>
+      <LazyMount minHeight={280} id="faq">
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={<div style={{ minHeight: '280px' }} />}>
+            <Faq />
+          </Suspense>
+        </ErrorBoundary>
+      </LazyMount>
 
       {/* 8. REAL CUSTOMER REVIEWS (JUDGE.ME) */}
-      <ErrorBoundary fallback={null}>
-        <Suspense fallback={<div style={{ minHeight: '180px' }} />}>
-          <CustomerReviews handle={handle} productTitle={localized.title} />
-        </Suspense>
-      </ErrorBoundary>
+      <LazyMount minHeight={240} id="reviews">
+        <ErrorBoundary fallback={null}>
+          <Suspense fallback={<div style={{ minHeight: '240px' }} />}>
+            <CustomerReviews handle={handle} productTitle={localized.title} />
+          </Suspense>
+        </ErrorBoundary>
+      </LazyMount>
 
       {/* 9. TRUST BADGES STRIP */}
       <section className="ionix-trust" aria-label={t('home.trust_title')}>
@@ -494,7 +509,11 @@ export default function ProductPage({ handle: fixedHandle }) {
   if (!rawProduct) return <NotFound />;
 
   if (handle === 'pack-decouverte') {
-    return <PackDecouverteLanding />;
+    return (
+      <Suspense fallback={<div style={{ minHeight: '80vh' }} />}>
+        <PackDecouverteLanding />
+      </Suspense>
+    );
   }
 
   // All cuts use the dedicated layout: Sans manches retains Hero; Short and Long start directly with ProductSection

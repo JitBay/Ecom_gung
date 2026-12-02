@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import QualitySection from '../components/sections/QualitySection.jsx';
 import BlackFridayHero from '../components/sections/BlackFridayHero.jsx';
-import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
-import HowItWorksModal from '../components/ui/HowItWorksModal.jsx';
+import LazyMount from '../components/ui/LazyMount.jsx';
 import { brand } from '../data/site.js';
 import { productUrl } from '../data/catalog.js';
 import { price } from '../lib/format.js';
+import { getResponsiveSrcSet } from '../lib/responsiveImage.js';
+import { lazyRetry } from '../lib/lazyRetry.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import './HomePage.css';
+
+const QualitySection = lazyRetry(() => import('../components/sections/QualitySection.jsx'), 'home_quality');
+const HowItWorksModal = lazyRetry(() => import('../components/ui/HowItWorksModal.jsx'), 'home_hiw_modal');
 
 // Best sellers cards: curated selection of 4 core model & colorway editions
 const bestSellersBase = [
@@ -166,6 +169,8 @@ function BestSellerCard({ p, lang, t }) {
         <Link to={targetUrl} className="ixh-card__media" aria-label={title}>
           <img
             src={colorInfo.img}
+            srcSet={getResponsiveSrcSet(colorInfo.img)}
+            sizes="(max-width: 640px) 72vw, 280px"
             alt={title}
             width="400"
             height="400"
@@ -176,6 +181,8 @@ function BestSellerCard({ p, lang, t }) {
           {colorInfo.hoverImg && (
             <img
               src={colorInfo.hoverImg}
+              srcSet={getResponsiveSrcSet(colorInfo.hoverImg)}
+              sizes="(max-width: 640px) 72vw, 280px"
               alt={`${title} - alternative`}
               width="400"
               height="400"
@@ -341,14 +348,20 @@ export default function HomePage() {
       {/* 1. HERO SECTION */}
       <section className="ixh-hero">
         <picture className="ixh-hero__media">
-          <source media="(max-width: 699px)" srcSet="/images/home/banner-3.webp" />
+          <source
+            media="(max-width: 699px)"
+            srcSet="/images/home/banner-3-480w.webp 480w, /images/home/banner-3-800w.webp 800w"
+            sizes="100vw"
+          />
           <img
-            src="/images/home/banner-1.webp"
-            alt="zvar. — Every Age Every Body"
-            width="1920"
+            src="/images/home/banner-1-800w.webp"
+            srcSet="/images/home/banner-1-480w.webp 480w, /images/home/banner-1-800w.webp 800w, /images/home/banner-1.webp 1200w"
+            sizes="100vw"
+            alt="ZVAR Vela Sculpt™ — Men's Everyday Compression"
+            width="1200"
             height="800"
             fetchPriority="high"
-            decoding="async"
+            decoding="sync"
             className="ixh-hero__img"
             loading="eager"
           />
@@ -455,11 +468,11 @@ export default function HomePage() {
         <div className="ixh-promise__media">
           <video
             className="ixh-promise__video"
-            autoPlay
             loop
             muted
             playsInline
             preload="none"
+            poster="/images/home/banner-1-480w.webp"
             ref={(el) => {
               if (el && typeof IntersectionObserver !== 'undefined') {
                 const obs = new IntersectionObserver(
@@ -470,12 +483,9 @@ export default function HomePage() {
                       obs.disconnect();
                     }
                   },
-                  { rootMargin: '200px' }
+                  { rootMargin: '150px' }
                 );
                 obs.observe(el);
-              } else if (el) {
-                el.muted = true;
-                el.play().catch(() => {});
               }
             }}
             aria-label={t('home.promise_cta')}
@@ -533,9 +543,11 @@ export default function HomePage() {
               <Link key={item.id} className="ixh-tile" to={productUrl(item.to, null, search)}>
                 <img
                   src={item.img}
+                  srcSet={getResponsiveSrcSet(item.img)}
+                  sizes="(max-width: 640px) 92vw, 33vw"
                   alt={lang === 'fr' ? item.titleFr : item.titleEn}
-                  width="300"
-                  height="300"
+                  width="400"
+                  height="400"
                   decoding="async"
                   className="ixh-tile__img"
                   loading="lazy"
@@ -558,7 +570,11 @@ export default function HomePage() {
       </section>
 
       {/* 7. WHY VELA LABS? / TEXTILE & PERFORMANCE */}
-      <QualitySection />
+      <LazyMount minHeight={420}>
+        <Suspense fallback={<div style={{ minHeight: 420 }} aria-hidden="true" />}>
+          <QualitySection />
+        </Suspense>
+      </LazyMount>
 
       {/* 8. FAQ */}
       <section className="ixh-faq" id="faq">
@@ -648,10 +664,14 @@ export default function HomePage() {
       </section>
 
       {/* 30-DAY TRIAL HOW-IT-WORKS MODAL */}
-      <HowItWorksModal
-        open={showHowItWorks}
-        onClose={() => setShowHowItWorks(false)}
-      />
+      {showHowItWorks && (
+        <Suspense fallback={null}>
+          <HowItWorksModal
+            open={showHowItWorks}
+            onClose={() => setShowHowItWorks(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
