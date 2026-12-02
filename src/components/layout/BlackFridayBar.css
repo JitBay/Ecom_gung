@@ -41,7 +41,7 @@
 }
 
 .ixbm-bar__item--hl {
-  color: #ffffff;
+  color: var(--brand);
   font-weight: 700;
 }
 

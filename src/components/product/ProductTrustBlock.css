@@ -23,15 +23,15 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: var(--sand);
-  color: var(--ink);
+  background: var(--brand-tint);
+  color: var(--brand-dark);
 }
 
 .product-trust-icon--green,
 .product-trust-icon--gold,
 .product-trust-icon--blue {
-  background: var(--sand);
-  color: var(--ink);
+  background: var(--brand-tint);
+  color: var(--brand-dark);
 }
 
 .product-trust-content {

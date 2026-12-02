@@ -219,18 +219,18 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 20px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-dark);
   font-size: 11.5px;
-
   font-weight: 700;
   letter-spacing: 0.02em;
   transition: all 0.2s;
 }
 
 .badge-guarantee-head:hover {
-  background: #dcfce7;
+  background: rgba(31, 181, 201, 0.18);
+  border-color: var(--brand);
   transform: translateY(-1px);
 }
 

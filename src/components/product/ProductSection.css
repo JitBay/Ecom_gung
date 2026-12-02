@@ -52,8 +52,8 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--white);
-  background: var(--ink);
+  color: var(--brand-ink);
+  background: var(--brand);
   padding: 4px 9px;
   border-radius: 4px;
 }
@@ -91,9 +91,9 @@
 
 .product__size-guide-btn {
   background: var(--white);
-  border: 1px solid var(--stone);
+  border: 1px solid var(--brand-border);
   border-radius: 6px;
-  color: var(--ink);
+  color: var(--brand-dark);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -106,9 +106,9 @@
 }
 
 .product__size-guide-btn:hover {
-  background: var(--sand);
-  border-color: var(--ink);
-  color: var(--ink);
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand-dark);
 }
 
 @media (max-width: 640px) {
@@ -194,8 +194,8 @@
   gap: 10px;
   margin: 12px 0 6px;
   padding: 10px 14px;
-  background: var(--cream);
-  border: 1px solid var(--line);
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
 }
 

@@ -72,7 +72,7 @@
 .cart__ship i i {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--brand);
   transition: width 0.35s ease;
   border-radius: 999px;
 }
@@ -186,27 +186,27 @@
 }
 
 .cart__shipping-free {
-  color: var(--green);
+  color: var(--brand-dark);
   font-weight: 700;
   text-transform: uppercase;
   font-size: 12px;
   letter-spacing: 0.04em;
-  background: var(--green-tint);
+  background: var(--brand-tint);
   padding: 3px 8px;
   border-radius: 4px;
 }
 
 .cart__savings-row {
   font-size: 14px;
-  color: var(--green);
+  color: var(--brand-dark);
   font-weight: 600;
 }
 
 .cart__savings-amount {
-  color: var(--green);
+  color: var(--brand-dark);
   font-weight: 700;
   font-size: 13.5px;
-  background: var(--green-tint);
+  background: var(--brand-tint);
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -246,7 +246,7 @@
 }
 
 .cart__trust-item svg {
-  color: var(--ink);
+  color: var(--brand-dark);
   flex-shrink: 0;
 }
 

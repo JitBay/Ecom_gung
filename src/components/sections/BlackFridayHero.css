@@ -67,15 +67,15 @@
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(31, 181, 201, 0.45);
   border-radius: 999px;
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f5f5f4;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--brand);
+  background: rgba(31, 181, 201, 0.08);
 }
 
 .ixbm-hero__eyebrow i {
@@ -197,15 +197,16 @@
 }
 
 .ixbm-btn--gold {
-  background: #ffffff;
-  color: #111111;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 1.5px solid var(--brand);
+  box-shadow: 0 4px 16px rgba(31, 181, 201, 0.28);
 }
 
 .ixbm-btn--gold:hover {
-  background: #f2f2ef;
-  color: #111111;
+  background: #28c5da;
+  border-color: #28c5da;
+  color: var(--brand-ink);
   transform: translateY(-1px);
 }
 

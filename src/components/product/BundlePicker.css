@@ -42,13 +42,13 @@
 }
 
 .bundle:hover {
-  border-color: var(--ink);
+  border-color: var(--brand);
 }
 
 .bundle.is-selected {
-  border-color: var(--ink);
+  border-color: var(--brand);
   background: var(--white);
-  box-shadow: 0 6px 20px rgba(17, 17, 17, 0.08);
+  box-shadow: 0 6px 20px rgba(31, 181, 201, 0.14);
 }
 
 .bundle__head {
@@ -69,7 +69,7 @@
 }
 
 .is-selected .radio {
-  border: 6px solid var(--ink);
+  border: 6px solid var(--brand);
 }
 
 .bundle__title {
@@ -98,13 +98,13 @@
 .bundle__badge {
   padding: 3px 8px;
   border-radius: 4px;
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--brand);
+  border: 1px solid var(--brand);
   font-style: normal;
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--white);
+  color: var(--brand-ink);
   letter-spacing: 0.05em;
 }
 
@@ -290,7 +290,7 @@
 /* Free 3rd item strip banner in Pack 2+1 */
 .variant-free-box {
   margin-top: 12px;
-  border: 1px solid var(--stone);
+  border: 1px solid var(--brand-border);
   border-radius: 10px;
   overflow: hidden;
   background: var(--white);
@@ -301,9 +301,9 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: var(--green-tint);
-  border-bottom: 1px solid #dcfce7;
-  color: var(--green);
+  background: var(--brand-tint);
+  border-bottom: 1px solid var(--brand-border);
+  color: var(--brand-dark);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;

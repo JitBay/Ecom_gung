@@ -1,4 +1,4 @@
-/* Design tokens — clean US menswear DTC palette (crisp monochrome + warm studio neutral) */
+/* Design tokens — US athletic/compression DTC palette (monochrome + signature #1FB5C9 shirt-stripe turquoise) */
 :root {
   --ink: #111111;
   --ink-soft: #3f3f3c;
@@ -9,14 +9,19 @@
   --cream-2: #f4f4f1;
   --sand: #ecebe7;
   --stone: #e2e1dc;
-  --gold: #111111;
-  --gold-dark: #111111;
-  --gold-tint: rgba(17, 17, 17, 0.06);
+  --brand: #1fb5c9;
+  --brand-dark: #0e7484;
+  --brand-ink: #06252b;
+  --brand-tint: rgba(31, 181, 201, 0.11);
+  --brand-border: rgba(31, 181, 201, 0.34);
+  --gold: #1fb5c9;
+  --gold-dark: #0e7484;
+  --gold-tint: rgba(31, 181, 201, 0.11);
   --night: #111111;
   --night-2: #1c1c1a;
   --white: #ffffff;
-  --green: #166534;
-  --green-tint: #f0fdf4;
+  --green: #0e7484;
+  --green-tint: rgba(31, 181, 201, 0.11);
 
   --serif: Georgia, 'Times New Roman', serif;
   --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
