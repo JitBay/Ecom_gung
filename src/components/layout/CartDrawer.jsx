@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import CopyCodeButton from '../ui/CopyCodeButton.jsx';
 import { CYBER_WEEK } from '../../data/offer.js';
@@ -129,9 +129,31 @@ export default function CartDrawer() {
       : `Buy 2, Get 1 FREE unlocked — Your 3rd ${freeNounEn} is FREE`;
   }
 
-  const isInApp =
-    typeof navigator !== 'undefined' &&
-    /FBAN|FBAV|Instagram|Line|Twitter|Snapchat|TikTok/i.test(navigator.userAgent || '');
+  const [showDirectFallback, setShowDirectFallback] = useState(false);
+
+  // Only show the manual direct checkout fallback link if checkout navigation genuinely
+  // stalls for > 3.5s (never flash "Doesn't load?" immediately on click).
+  useEffect(() => {
+    if (!isCheckingOut) {
+      setShowDirectFallback(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setShowDirectFallback(true);
+    }, 3500);
+    return () => clearTimeout(timer);
+  }, [isCheckingOut]);
+
+  useEffect(() => {
+    const clearFallback = () => setShowDirectFallback(false);
+    window.addEventListener('pageshow', clearFallback);
+    window.addEventListener('focus', clearFallback);
+    return () => {
+      window.removeEventListener('pageshow', clearFallback);
+      window.removeEventListener('focus', clearFallback);
+    };
+  }, []);
+
   const instantCheckoutUrl =
     lines.length > 0 ? getInstantCheckoutUrl(lines, { locale: lang, shopifyCart }) : '';
 
@@ -297,7 +319,7 @@ export default function CartDrawer() {
                   : 'Redirecting to Shopify...'
                 : t('cart.checkout')}
             </button>
-            {(isInApp || isCheckingOut) && instantCheckoutUrl && (
+            {showDirectFallback && instantCheckoutUrl && (
               <a
                 href={instantCheckoutUrl}
                 className="cart__direct-link"

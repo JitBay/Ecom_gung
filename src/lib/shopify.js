@@ -714,9 +714,9 @@ export function resetCheckoutRedirectState() {
 
 if (typeof window !== 'undefined') {
   // Always cancel any pending checkout redirect timer and clear redirect lock
-  // when leaving the page or returning via browser Back (bfcache restore)
+  // when leaving the page or returning via browser Back (bfcache restore).
+  // Note: avoid 'beforeunload' as it degrades browser bfcache.
   window.addEventListener('pagehide', resetCheckoutRedirectState);
-  window.addEventListener('beforeunload', resetCheckoutRedirectState);
   window.addEventListener('pageshow', resetCheckoutRedirectState);
 }
 

@@ -145,6 +145,30 @@ export function CartProvider({ children }) {
   const [shopifyCart, setShopifyCart] = useState(null);
   const checkoutTimerRef = useRef(null);
 
+  // Deterministic fingerprint of current cart contents so stale Shopify sync responses
+  // from a previous cart state are NEVER used for Subtotal or Checkout URL.
+  const cartSignature = useMemo(() => {
+    if (!lines || lines.length === 0) return '';
+    return JSON.stringify({
+      lang: activeLang,
+      items: lines.map((l) => ({
+        id: l.id,
+        h: l.handle || getProductCategory(l),
+        q: l.qty || 1,
+        b: l.bundleId ?? null,
+        t: Boolean(l.isTwoPlusOne),
+        d: Boolean(l.isDiscoveryPack),
+        v: l.variantId ?? null,
+        cv: Array.isArray(l.chosenVariants)
+          ? l.chosenVariants.map((c) => `${c.handle || ''}:${c.color || ''}:${c.size || ''}`)
+          : null,
+      })),
+    });
+  }, [lines, activeLang]);
+
+  const activeShopifyCart =
+    shopifyCart && shopifyCart.signature === cartSignature ? shopifyCart : null;
+
   // Handle ?cart=open or ?checkout=complete / ?cart=clear URL parameters cleanly
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -211,12 +235,16 @@ export function CartProvider({ children }) {
 
     verifyCheckoutCompletion();
 
-    const resetCheckoutUi = () => {
+    const clearTimersOnly = () => {
       if (checkoutTimerRef.current) {
         clearTimeout(checkoutTimerRef.current);
         checkoutTimerRef.current = null;
       }
       resetCheckoutRedirectState();
+    };
+
+    const resetCheckoutUi = () => {
+      clearTimersOnly();
       if (active) {
         setIsCheckingOut(false);
       }
@@ -234,18 +262,20 @@ export function CartProvider({ children }) {
       }
     };
 
+    // Important: on pagehide, only clear timers (do NOT call setIsCheckingOut(false)
+    // during pagehide, as Firefox/Safari can freeze the DOM mid-commit in bfcache and
+    // skip repainting on pageshow). Reset React UI state on pageshow/focus/visibilitychange.
     window.addEventListener('pageshow', onPageShow);
-    window.addEventListener('pagehide', resetCheckoutUi);
+    window.addEventListener('pagehide', clearTimersOnly);
+    window.addEventListener('focus', resetCheckoutUi);
     document.addEventListener('visibilitychange', onReturn);
     return () => {
       active = false;
       window.removeEventListener('pageshow', onPageShow);
-      window.removeEventListener('pagehide', resetCheckoutUi);
+      window.removeEventListener('pagehide', clearTimersOnly);
+      window.removeEventListener('focus', resetCheckoutUi);
       document.removeEventListener('visibilitychange', onReturn);
-      if (checkoutTimerRef.current) {
-        clearTimeout(checkoutTimerRef.current);
-        checkoutTimerRef.current = null;
-      }
+      clearTimersOnly();
     };
   }, []);
 
@@ -268,14 +298,17 @@ export function CartProvider({ children }) {
 
   // Synchronize cart with Shopify Storefront API on load and on any cart change
   useEffect(() => {
+    // Always invalidate previous shopifyCart immediately when cart contents change
+    // so UI never displays stale subtotal/savings or redirects to a stale checkoutUrl.
+    setShopifyCart(null);
     if (lines.length === 0) {
-      setShopifyCart(null);
       return;
     }
     let cancelled = false;
+    const targetSignature = cartSignature;
     syncShopifyCart(lines, { locale: activeLang }).then((result) => {
       if (!cancelled && result) {
-        setShopifyCart(result);
+        setShopifyCart({ ...result, signature: targetSignature });
         try {
           if (result.cartId) {
             localStorage.setItem(SHOPIFY_CART_ID_KEY, result.cartId);
@@ -288,7 +321,7 @@ export function CartProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [lines, activeLang]);
+  }, [lines, activeLang, cartSignature]);
 
   const value = useMemo(() => {
     const add = (line, options = {}) => {
@@ -321,7 +354,7 @@ export function CartProvider({ children }) {
 
       try {
         const vId = resolveShopifyVariantId(line);
-        trackShopifyAddToCart(shopifyCart?.cartId || '', [
+        trackShopifyAddToCart(activeShopifyCart?.cartId || '', [
           {
             handle: line.handle,
             productGid: SHOPIFY_PRODUCT_GIDS[line.handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
@@ -358,8 +391,8 @@ export function CartProvider({ children }) {
       try {
         redirectToShopifyCheckout(lines, {
           locale: activeLang,
-          shopifyCart,
-          checkoutUrl: shopifyCart?.checkoutUrl,
+          shopifyCart: activeShopifyCart,
+          checkoutUrl: activeShopifyCart?.checkoutUrl,
           ...options,
         });
       } finally {
@@ -367,7 +400,7 @@ export function CartProvider({ children }) {
         checkoutTimerRef.current = setTimeout(() => {
           checkoutTimerRef.current = null;
           setIsCheckingOut(false);
-        }, 3500);
+        }, 5000);
       }
     };
 
@@ -429,8 +462,8 @@ export function CartProvider({ children }) {
     }, 0);
     const localTotal = Math.round(resolvedLines.reduce((n, l) => n + l.qty * l.price, 0) * 100) / 100;
     const displayTotal =
-      shopifyCart && typeof shopifyCart.subtotal === 'number' && shopifyCart.subtotal > 0
-        ? shopifyCart.subtotal
+      activeShopifyCart && typeof activeShopifyCart.subtotal === 'number' && activeShopifyCart.subtotal > 0
+        ? activeShopifyCart.subtotal
         : localTotal;
 
     return {
@@ -446,10 +479,10 @@ export function CartProvider({ children }) {
       count,
       total: localTotal,
       displayTotal,
-      shopifyCart,
-      shopifySubtotal: shopifyCart?.subtotal ?? null,
+      shopifyCart: activeShopifyCart,
+      shopifySubtotal: activeShopifyCart?.subtotal ?? null,
     };
-  }, [lines, open, isCheckingOut, activeLang, shopifyCart, getPricing]);
+  }, [lines, open, isCheckingOut, activeLang, activeShopifyCart, getPricing]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
