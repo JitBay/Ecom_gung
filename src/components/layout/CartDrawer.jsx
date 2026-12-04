@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import Icon from '../ui/Icon.jsx';
 import CopyCodeButton from '../ui/CopyCodeButton.jsx';
-import ShopifyPaymentBadges from '../shopify/ShopifyPaymentBadges.jsx';
-import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
 import { CYBER_WEEK } from '../../data/offer.js';
+import { colorHex, getLocalizedProduct, getProduct, matchProductColor } from '../../data/catalog.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { usePricing } from '../../context/PricingContext.jsx';
@@ -187,7 +186,34 @@ export default function CartDrawer() {
                 </div>
                 <div className="cart__info">
                   <strong>{l.title}</strong>
-                  <span>{l.detail}</span>
+                  {Array.isArray(l.chosenVariants) && l.chosenVariants.length > 0 ? (
+                    <ul className="cart__variants-list">
+                      {l.chosenVariants.map((cv, idx) => {
+                        const cutProd = getProduct(cv.handle || l.handle);
+                        const locCut = getLocalizedProduct(cutProd, lang);
+                        const matchedColor = matchProductColor(cutProd?.colors || [], cv.color);
+                        const colorLabel = t('color_names.' + matchedColor, matchedColor || cv.color);
+                        const hex = colorHex[matchedColor] || colorHex[cv.color] || '#1a1a1a';
+                        const isFreeItem =
+                          Boolean(l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3') &&
+                          idx === 2;
+                        return (
+                          <li key={idx} className="cart__variant-pill">
+                            <span className="cart__variant-dot" style={{ background: hex }} aria-hidden="true" />
+                            <span>
+                              {l.isDiscoveryPack ? `${locCut.shortTitle} · ` : `#${idx + 1} · `}
+                              {colorLabel} / {cv.size}
+                            </span>
+                            {isFreeItem && (
+                              <em className="cart__variant-free">{lang === 'fr' ? 'OFFERT' : 'FREE'}</em>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <span>{l.detail}</span>
+                  )}
                   <div className="cart__line-controls">
                     <div className="qty">
                       <button
@@ -301,7 +327,6 @@ export default function CartDrawer() {
                   : 'Redirecting to Shopify...'
                 : t('cart.checkout')}
             </button>
-            <ExpressPaymentButtons />
             {(isInApp || isCheckingOut) && instantCheckoutUrl && (
               <a
                 href={instantCheckoutUrl}
@@ -314,7 +339,6 @@ export default function CartDrawer() {
                   : "Doesn't load? Click here for direct checkout"}
               </a>
             )}
-            <ShopifyPaymentBadges />
             <small>
               {lang === 'fr'
                 ? 'Remise 2+1 appliquée automatiquement sur Shopify · Garantie 90 jours'
