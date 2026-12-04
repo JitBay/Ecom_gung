@@ -8,8 +8,10 @@ import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
 import Icon from '../ui/Icon.jsx';
 import JudgeMeBadge from '../reviews/JudgeMeBadge.jsx';
 import LazyMount from '../ui/LazyMount.jsx';
+import CyberWeekCountdown from '../ui/CyberWeekCountdown.jsx';
+import CopyCodeButton from '../ui/CopyCodeButton.jsx';
 import { lazyRetry } from '../../lib/lazyRetry.js';
-import { getThreePackPricing } from '../../data/offer.js';
+import { CYBER_WEEK } from '../../data/offer.js';
 
 const SizeFinder = lazyRetry(() => import('./SizeFinder.jsx'), 'size_finder');
 const InlineSizeGuide = lazyRetry(() => import('./InlineSizeGuide.jsx'), 'inline_size_guide');
@@ -31,7 +33,7 @@ import './ProductSection.css';
 
 export default function ProductSection({ initialModelHandle, onModelChange, showModelSelector = true, isDiscoveryOffer = false }) {
   const { lang, t } = useLanguage();
-  const { getPricing } = usePricing();
+  const { getPricing, cyberWeekActive } = usePricing();
   const isDiscovery = isDiscoveryOffer || initialModelHandle === 'pack-decouverte';
   const cutsList = useMemo(() => products.slice(0, 3), []);
   const [selectedHandle, setSelectedHandle] = useState(
@@ -95,6 +97,13 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
 
 
   const modelBundles = useMemo(() => {
+    const cyberNote =
+      cyberWeekActive && livePricing.cyberCodePrice
+        ? (lang === 'fr'
+          ? `${price(livePricing.cyberCodePrice)} avec le code ${CYBER_WEEK.code}`
+          : `${price(livePricing.cyberCodePrice)} with code ${CYBER_WEEK.code}`)
+        : null;
+
     if (isDiscovery) {
       return [
         {
@@ -110,6 +119,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           price: livePricing.price,
           compareAt: livePricing.compareAt,
           savings: livePricing.singleSavings > 0 ? livePricing.singleSavings : null,
+          codeNote: cyberNote,
           badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,
@@ -117,10 +127,13 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       ];
     }
 
-    const { single: p1, compareAt: c1, threePack: p3, threePackCompareAt: c3, perUnit, savings: s3 } = getThreePackPricing(
-      livePricing.price,
-      livePricing.compareAt
-    );
+    const p1 = livePricing.price;
+    const c1 = livePricing.compareAt;
+    const s1 = livePricing.singleSavings > 0 ? livePricing.singleSavings : null;
+    const p3 = livePricing.threePackPrice;
+    const c3 = livePricing.threePackCompareAt;
+    const perUnit = livePricing.threePackPerUnit;
+    const s3 = livePricing.threePackSavings;
 
     let nounEn = 'Tank';
     let nounPluralEn = 'Tanks';
@@ -167,11 +180,27 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           : `Single ${nounEn.toLowerCase()} · Free tracked US shipping`,
         price: p1,
         compareAt: c1,
+        savings: s1,
+        codeNote: cyberNote,
         badge: '',
         freeShipping: true,
       },
     ];
-  }, [currentModel.handle, livePricing.price, livePricing.compareAt, livePricing.discoveryPerUnit, isDiscovery, lang]);
+  }, [
+    currentModel.handle,
+    livePricing.price,
+    livePricing.compareAt,
+    livePricing.singleSavings,
+    livePricing.threePackPrice,
+    livePricing.threePackCompareAt,
+    livePricing.threePackPerUnit,
+    livePricing.threePackSavings,
+    livePricing.discoveryPerUnit,
+    livePricing.cyberCodePrice,
+    cyberWeekActive,
+    isDiscovery,
+    lang,
+  ]);
 
   const [bundleId, setBundleId] = useState(isDiscovery ? 1 : 3);
   const bundle = modelBundles.find((b) => b.id === bundleId) || modelBundles[0];
@@ -494,7 +523,28 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <JudgeMeBadge handle={isDiscovery ? 'pack-decouverte' : currentModel.handle} />
         </div>
 
-        {/* 3. Live Shopify pricing & compare-at price */}
+        {/* Cyber Week product page badge with copy-code button & live countdown (auto-hides after Dec 7, 11:59 PM PT) */}
+        {cyberWeekActive && (
+          <div className="product__cyber-badge" role="status">
+            <span className="product__cyber-badge-text">
+              {lang === 'fr' ? CYBER_WEEK.fr.badge : CYBER_WEEK.en.badge}
+            </span>
+            <div className="product__cyber-badge-actions">
+              <CopyCodeButton
+                code={CYBER_WEEK.code}
+                lang={lang}
+                compact
+                className="product__cyber-copy-btn"
+              />
+              <span className="product__cyber-badge-timer">
+                {lang === 'fr' ? CYBER_WEEK.fr.endsIn : CYBER_WEEK.en.endsIn}{' '}
+                <CyberWeekCountdown lang={lang} />
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* 3. Live Shopify normal pricing + CYBER20 preview line on single item */}
         <div className="product__top-pricing">
           <div className="product__top-price-row">
             <span className="product__top-price">{price(bundle.price)}</span>
@@ -507,6 +557,9 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
               </span>
             )}
           </div>
+          {bundle.codeNote && (
+            <p className="product__top-cyber-line">{bundle.codeNote}</p>
+          )}
           <p className="product__top-subtext">
             {isDiscovery
               ? (lang === 'fr'

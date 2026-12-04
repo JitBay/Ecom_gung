@@ -325,6 +325,9 @@ function BundleCard({
           {bundle.compareAt && bundle.compareAt > bundle.price && (
             <s className="bundle__compare">{price(bundle.compareAt)}</s>
           )}
+          {bundle.codeNote && (
+            <small className="bundle__code-note">{bundle.codeNote}</small>
+          )}
           {bundle.savings > 0 && (
             <small className="bundle__save">
               {lang === 'fr' ? `−${price(bundle.savings)}` : `Save ${price(bundle.savings)}`}

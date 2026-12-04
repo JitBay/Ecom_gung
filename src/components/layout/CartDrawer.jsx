@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import Icon from '../ui/Icon.jsx';
+import CopyCodeButton from '../ui/CopyCodeButton.jsx';
 import ShopifyPaymentBadges from '../shopify/ShopifyPaymentBadges.jsx';
 import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
+import { CYBER_WEEK } from '../../data/offer.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { usePricing } from '../../context/PricingContext.jsx';
@@ -13,7 +15,7 @@ import './CartDrawer.css';
 export default function CartDrawer() {
   const { lines, open, setOpen, setQty, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
   const { t, lang } = useLanguage();
-  const { getPricing } = usePricing();
+  const { getPricing, cyberWeekActive } = usePricing();
   const discoveryPrice = getPricing('pack-decouverte').price;
   useLockScroll(open);
 
@@ -234,6 +236,22 @@ export default function CartDrawer() {
                 <strong>{price(estimatedSubtotal)}</strong>
               </span>
             </p>
+
+            {cyberWeekActive && (
+              <div className="cart__cyber-banner">
+                <span>
+                  {lang === 'fr'
+                    ? `Code ${CYBER_WEEK.code} = -20% au paiement`
+                    : `Use code ${CYBER_WEEK.code} for 20% OFF at checkout`}
+                </span>
+                <CopyCodeButton
+                  code={CYBER_WEEK.code}
+                  lang={lang}
+                  compact
+                  className="cart__cyber-copy-btn"
+                />
+              </div>
+            )}
 
             <div className="cart__trust-strip">
               <span className="cart__trust-item">

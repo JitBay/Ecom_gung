@@ -144,7 +144,7 @@ const bestSellersBase = [
 
 function BestSellerCard({ p, lang, t }) {
   const { search } = useLocation();
-  const { getPricing } = usePricing();
+  const { getPricing, cyberWeekActive } = usePricing();
   const [selectedColor, setSelectedColor] = useState(p.defaultColor);
   const [hoverColor, setHoverColor] = useState(null);
 

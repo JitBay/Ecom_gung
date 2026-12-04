@@ -21,6 +21,8 @@ import { price } from '../lib/format.js';
 import { SHOPIFY_PRODUCT_GIDS, trackShopifyProductView } from '../lib/shopifyAnalytics.js';
 import { resolveShopifyVariantId } from '../lib/shopify.js';
 import { lazyRetry } from '../lib/lazyRetry.js';
+import { CYBER_WEEK } from '../data/offer.js';
+import CyberWeekCountdown from '../components/ui/CyberWeekCountdown.jsx';
 import './ProductPage.css';
 
 const PackDecouverteLanding = lazyRetry(() => import('./PackDecouverteLanding.jsx'), 'pack_decouverte');
@@ -37,7 +39,7 @@ const CustomerReviews = lazyRetry(() => import('../components/sections/CustomerR
 function DedicatedProductPage({ product }) {
   const navigate = useNavigate();
   const { lang, t, dict } = useLanguage();
-  const { getPricing } = usePricing();
+  const { getPricing, cyberWeekActive } = usePricing();
   const trustItems = dict.home?.trust || [];
   const handle = product?.handle || 'vela-sculpt-sans-manches';
   const localized = getLocalizedProduct(product, lang);
@@ -117,12 +119,24 @@ function DedicatedProductPage({ product }) {
         }}
         aria-label={lang === 'fr' ? 'Accéder aux offres' : 'View bundle offer'}
       >
-        <strong>{lang === 'fr' ? '2 achetés = 1 OFFERT' : 'Buy 2, Get 1 FREE'}</strong>
-        <span className="product-page__thin-note">
-          {lang === 'fr'
-            ? '· Appliqué automatiquement au paiement · Livraison US gratuite'
-            : '· Applied automatically at checkout · Free tracked US shipping'}
-        </span>
+        {cyberWeekActive ? (
+          <>
+            <strong>{lang === 'fr' ? CYBER_WEEK.fr.bar : CYBER_WEEK.en.bar}</strong>
+            <span className="product-page__thin-note">
+              · {lang === 'fr' ? CYBER_WEEK.fr.endsIn : CYBER_WEEK.en.endsIn}{' '}
+              <CyberWeekCountdown lang={lang} />
+            </span>
+          </>
+        ) : (
+          <>
+            <strong>{lang === 'fr' ? '2 achetés = 1 OFFERT' : 'Buy 2, Get 1 FREE'}</strong>
+            <span className="product-page__thin-note">
+              {lang === 'fr'
+                ? '· Appliqué automatiquement au paiement · Livraison US gratuite'
+                : '· Applied automatically at checkout · Free tracked US shipping'}
+            </span>
+          </>
+        )}
       </div>
 
       {/* 1. MAIN PRODUCT CONFIGURATOR & BUNDLE BUILDER (ABOVE THE FOLD: PHOTO, PRICE, SIZE, ATC) */}

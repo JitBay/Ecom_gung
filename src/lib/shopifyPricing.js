@@ -7,6 +7,7 @@
 
 import { SHOPIFY_STORE_DOMAIN, SHOPIFY_STOREFRONT_TOKEN } from './shopify.js';
 import { SHOPIFY_PRODUCT_GIDS } from './shopifyAnalytics.js';
+import { getCyberCodePrice, isCyberWeekActive } from '../data/offer.js';
 
 const CACHE_KEY = 'zvar_shopify_pricing_v2';
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes (always revalidated in background on mount)
@@ -219,7 +220,7 @@ export async function fetchShopifyPricing() {
  * - 3-pack price (2 x single), 3-pack compareAt (3 x single compareAt), 3-pack per-unit price
  * - discovery pack per-piece price (price / 3) and savings percentage
  */
-export function computeProductPricing(pricingMap, handle, variantId = null) {
+export function computeProductPricing(pricingMap, handle, variantId = null, options = {}) {
   const safeHandle = handle && FALLBACK_PRICING[handle] ? handle : 'vela-sculpt-sans-manches';
   const entry = (pricingMap && pricingMap[safeHandle]) || FALLBACK_PRICING[safeHandle];
   const variantEntry =
@@ -227,23 +228,29 @@ export function computeProductPricing(pricingMap, handle, variantId = null) {
       ? entry.variants[String(variantId)]
       : null;
 
+  const cyberWeek =
+    typeof options.cyberWeekActive === 'boolean' ? options.cyberWeekActive : isCyberWeekActive();
+
+  // Keep normal Shopify prices everywhere; CYBER20 is shown as a promo-code preview price
   const singlePrice = roundMoney(variantEntry?.price ?? entry.price);
   const rawCompareAt = variantEntry ? variantEntry.compareAt : entry.compareAt;
   const singleCompareAt =
     rawCompareAt && Number(rawCompareAt) > singlePrice ? roundMoney(rawCompareAt) : null;
 
   const threePackPrice = roundMoney(singlePrice * 2);
-  // Honest 3-pack compare-at: 3 x single compareAtPrice if set in Shopify, otherwise 3 x single real price (Buy 2, Get 1 FREE)
+  // Honest 3-pack compare-at: 3 x single compareAtPrice if set in Shopify, otherwise 3 x single real price
   const threePackCompareAt = roundMoney((singleCompareAt || singlePrice) * 3);
   const threePackSavings = roundMoney(Math.max(0, threePackCompareAt - threePackPrice));
   const threePackPerUnit = (threePackPrice / 3).toFixed(2);
   const discoveryPerUnit = (singlePrice / 3).toFixed(2);
 
-  const singleSavings = singleCompareAt ? roundMoney(singleCompareAt - singlePrice) : 0;
+  const singleSavings = singleCompareAt ? roundMoney(Math.max(0, singleCompareAt - singlePrice)) : 0;
   const singleSavingsPct =
     singleCompareAt && singleCompareAt > singlePrice
       ? Math.round(((singleCompareAt - singlePrice) / singleCompareAt) * 100)
       : 0;
+
+  const cyberCodePrice = cyberWeek ? getCyberCodePrice(singlePrice) : null;
 
   return {
     handle: safeHandle,
@@ -256,6 +263,8 @@ export function computeProductPricing(pricingMap, handle, variantId = null) {
     discoveryPerUnit,
     singleSavings,
     singleSavingsPct,
+    cyberCodePrice,
+    cyberWeekActive: cyberWeek,
     currency: entry.currency || 'USD',
     isLive: Boolean(entry.isLive),
   };

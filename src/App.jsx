@@ -29,7 +29,6 @@ const ContactPage = lazyRetry(() => import('./pages/ContactPage.jsx'), 'contact'
 const SizeGuidePage = lazyRetry(() => import('./pages/SizeGuidePage.jsx'), 'sizeguide');
 const TrackOrderPage = lazyRetry(() => import('./pages/TrackOrderPage.jsx'), 'trackorder');
 const NotFound = lazyRetry(() => import('./pages/NotFound.jsx'), 'notfound');
-const WelcomeEmailModal = lazyRetry(() => import('./components/ui/WelcomeEmailModal.jsx'), 'welcome_modal');
 
 function getShopifyPageType(pathname = '') {
   if (pathname === '/' || pathname === '/landing') return AnalyticsPageType.home;
@@ -133,26 +132,10 @@ function ProductRoute() {
 function DeferredChrome() {
   const { open, count } = useCart();
   const [mountCart, setMountCart] = useState(false);
-  const [mountWelcome, setMountWelcome] = useState(false);
 
   useEffect(() => {
     if (open || count > 0) setMountCart(true);
   }, [open, count]);
-
-  useEffect(() => {
-    let loaded = false;
-    const trigger = () => {
-      if (loaded) return;
-      loaded = true;
-      setMountWelcome(true);
-    };
-    window.addEventListener('scroll', trigger, { passive: true, once: true });
-    const timer = setTimeout(trigger, 10000);
-    return () => {
-      window.removeEventListener('scroll', trigger);
-      clearTimeout(timer);
-    };
-  }, []);
 
   return (
     <>
@@ -164,11 +147,6 @@ function DeferredChrome() {
       {mountCart && (
         <Suspense fallback={null}>
           <CartDrawer />
-        </Suspense>
-      )}
-      {mountWelcome && (
-        <Suspense fallback={null}>
-          <WelcomeEmailModal />
         </Suspense>
       )}
     </>

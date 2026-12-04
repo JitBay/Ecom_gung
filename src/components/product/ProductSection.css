@@ -23,6 +23,77 @@
   letter-spacing: -0.01em;
 }
 
+/* Cyber Week promo badge with live countdown */
+.product__cyber-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 10px 0 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid rgba(31, 181, 201, 0.45);
+}
+
+.product__cyber-badge-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.product__cyber-badge-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.product__cyber-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--brand);
+  background: rgba(31, 181, 201, 0.16);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.product__cyber-copy-btn:hover {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.product__cyber-badge-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.product__top-cyber-line {
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-dark);
+}
+
 /* Top pricing & per-unit offer highlight */
 .product__top-pricing {
   margin: 10px 0 14px;

@@ -1,16 +1,19 @@
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { usePricing } from '../../context/PricingContext.jsx';
-import { getActiveOfferEndDate } from '../../data/offer.js';
+import { CYBER_WEEK, getActiveOfferEndDate } from '../../data/offer.js';
+import CyberWeekCountdown from '../ui/CyberWeekCountdown.jsx';
 import { price } from '../../lib/format.js';
 import './BlackFridayDeal.css';
 
 export default function BlackFridayDeal({ model, isDiscovery = false }) {
   const { lang } = useLanguage();
-  const { getPricing } = usePricing();
+  const { getPricing, cyberWeekActive } = usePricing();
   const handle = isDiscovery ? 'pack-decouverte' : (model?.handle || 'vela-sculpt-sans-manches');
   const live = getPricing(handle);
   const isPack = handle === 'pack-decouverte';
-  const badgeText = lang === 'fr' ? (isPack ? 'Pack 3 Coupes' : 'Offre 2+1') : (isPack ? '3-Fit Bundle' : 'Buy 2, Get 1 Free');
+  const badgeText = lang === 'fr'
+    ? (isPack ? 'Pack 3 Coupes' : 'Offre 2+1')
+    : (isPack ? '3-Fit Bundle' : 'Buy 2, Get 1 Free');
   const endDate = getActiveOfferEndDate();
 
   let tag = '';
@@ -107,11 +110,18 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
         <span className="ixbm-deal__sale">{badgeText}</span>
         <span className="ixbm-deal__tag">{tag}</span>
       </div>
-      {endDate && (
+      {cyberWeekActive ? (
         <p className="ixbm-deal__end-date">
-          {lang === 'fr' ? 'Offre valable jusqu’au ' : 'Offer ends '}
-          {endDate.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' })}
+          {lang === 'fr' ? 'Cyber Week : -20% avec le code CYBER20 · Fin dimanche · ' : 'CYBER WEEK: 20% OFF with code CYBER20 · Ends Sunday · '}
+          <CyberWeekCountdown lang={lang} />
         </p>
+      ) : (
+        endDate && (
+          <p className="ixbm-deal__end-date">
+            {lang === 'fr' ? 'Offre valable jusqu’au ' : 'Offer ends '}
+            {endDate.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' })}
+          </p>
+        )
       )}
       <div className="ixbm-deal__price-row">
         <p className="ixbm-deal__big">{headlinePrice}</p>
