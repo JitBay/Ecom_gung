@@ -279,7 +279,7 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const add = (line, options = {}) => {
       const lineQty = line.qty || 1;
-      const shouldReplace = options.replace ?? true;
+      const shouldReplace = options.replace ?? false;
 
       try {
         localStorage.removeItem(CHECKOUT_STARTED_KEY);

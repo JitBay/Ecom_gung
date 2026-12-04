@@ -444,7 +444,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         color: v.color,
         size: v.size,
       })),
-    }, { replace: true });
+    });
   };
 
   const currentLineItem = useMemo(() => {

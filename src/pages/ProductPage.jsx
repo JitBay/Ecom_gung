@@ -292,7 +292,7 @@ function ClassicProductPage({ product }) {
       unitCompareAt: livePricing.compareAt || null,
       freeShipping: true,
       qty,
-    }, { replace: true });
+    });
   };
 
   const details = [
