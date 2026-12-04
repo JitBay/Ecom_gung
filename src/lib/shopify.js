@@ -697,6 +697,28 @@ export function getInstantCheckoutUrl(lines, options = {}) {
 }
 
 let isRedirecting = false;
+let redirectGuardTimer = null;
+let fallbackRedirectTimer = null;
+
+export function resetCheckoutRedirectState() {
+  isRedirecting = false;
+  if (redirectGuardTimer) {
+    clearTimeout(redirectGuardTimer);
+    redirectGuardTimer = null;
+  }
+  if (fallbackRedirectTimer) {
+    clearTimeout(fallbackRedirectTimer);
+    fallbackRedirectTimer = null;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // Always cancel any pending checkout redirect timer and clear redirect lock
+  // when leaving the page or returning via browser Back (bfcache restore)
+  window.addEventListener('pagehide', resetCheckoutRedirectState);
+  window.addEventListener('beforeunload', resetCheckoutRedirectState);
+  window.addEventListener('pageshow', resetCheckoutRedirectState);
+}
 
 /**
  * Redirects the user directly to Shopify's secure checkout page.
@@ -716,8 +738,10 @@ export function redirectToShopifyCheckout(lines, options = {}) {
     return false;
   }
   isRedirecting = true;
-  setTimeout(() => {
+  if (redirectGuardTimer) clearTimeout(redirectGuardTimer);
+  redirectGuardTimer = setTimeout(() => {
     isRedirecting = false;
+    redirectGuardTimer = null;
   }, 4000);
 
   const total = lines.reduce((sum, l) => sum + (Number(l.price) || 0) * (Number(l.qty) || 1), 0);
@@ -731,6 +755,7 @@ export function redirectToShopifyCheckout(lines, options = {}) {
   const checkoutUrl = getInstantCheckoutUrl(lines, { ...options, customerData: customerProfile });
   if (!checkoutUrl) {
     console.error('[Shopify] Could not compute checkout URL');
+    resetCheckoutRedirectState();
     return false;
   }
 
@@ -750,16 +775,30 @@ export function redirectToShopifyCheckout(lines, options = {}) {
     } catch {
       window.location.href = checkoutUrl;
     }
-    // Fallback timer for WebKit webviews
-    setTimeout(() => {
-      try {
-        if (window.location.href !== checkoutUrl) {
-          window.location.href = checkoutUrl;
+
+    // Fallback timer ONLY for in-app social webviews (FB/IG/TikTok WebKit);
+    // cancelled automatically on pagehide/beforeunload/pageshow so browser Back never re-redirects.
+    const isInAppWebview =
+      typeof navigator !== 'undefined' &&
+      /FBAN|FBAV|Instagram|Line|Twitter|Snapchat|TikTok/i.test(navigator.userAgent || '');
+
+    if (isInAppWebview) {
+      if (fallbackRedirectTimer) clearTimeout(fallbackRedirectTimer);
+      fallbackRedirectTimer = setTimeout(() => {
+        fallbackRedirectTimer = null;
+        try {
+          if (
+            isRedirecting &&
+            document.visibilityState === 'visible' &&
+            window.location.href !== checkoutUrl
+          ) {
+            window.location.href = checkoutUrl;
+          }
+        } catch {
+          // Ignored
         }
-      } catch {
-        // Ignored
-      }
-    }, 2000);
+      }, 2000);
+    }
   }
   return true;
 }

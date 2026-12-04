@@ -215,6 +215,14 @@ ul {
   transform: translateY(-2px);
 }
 
+.btn:disabled,
+.btn.is-loading {
+  opacity: 0.7;
+  pointer-events: none;
+  cursor: wait;
+  transform: none;
+}
+
 .btn--dark {
   background: var(--ink);
   color: var(--white);

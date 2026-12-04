@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { redirectToShopifyCheckout } from '../../lib/shopify.js';
 import { trackAddToCart } from '../../lib/analytics.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -14,14 +14,19 @@ export default function ExpressPaymentButtons({ lineItem = null, className = '' 
   const { lines, checkout, isCheckingOut } = useCart();
   const [loadingMethod, setLoadingMethod] = useState(null);
 
+  useEffect(() => {
+    const reset = () => setLoadingMethod(null);
+    window.addEventListener('pageshow', reset);
+    window.addEventListener('pagehide', reset);
+    return () => {
+      window.removeEventListener('pageshow', reset);
+      window.removeEventListener('pagehide', reset);
+    };
+  }, []);
+
   const handleExpressClick = (method, e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (loadingMethod || isCheckingOut) return;
-    if (e && e.currentTarget) {
-      e.currentTarget.disabled = true;
-      e.currentTarget.style.pointerEvents = 'none';
-      e.currentTarget.style.opacity = '0.7';
-    }
 
     setLoadingMethod(method);
 

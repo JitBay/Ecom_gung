@@ -281,13 +281,11 @@ export default function CartDrawer() {
             )}
 
             <button
+              type="button"
               className={`btn btn--dark btn--block ${isCheckingOut ? 'is-loading' : ''}`}
               onClick={(e) => {
                 e.preventDefault();
                 if (isCheckingOut) return;
-                e.currentTarget.disabled = true;
-                e.currentTarget.style.pointerEvents = 'none';
-                e.currentTarget.style.opacity = '0.7';
                 checkout();
               }}
               disabled={isCheckingOut}

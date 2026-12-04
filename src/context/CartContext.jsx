@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   checkShopifyCartCompleted,
   redirectToShopifyCheckout,
+  resetCheckoutRedirectState,
   resolveShopifyVariantId,
   syncShopifyCart,
 } from '../lib/shopify.js';
@@ -142,6 +143,7 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [shopifyCart, setShopifyCart] = useState(null);
+  const checkoutTimerRef = useRef(null);
 
   // Handle ?cart=open or ?checkout=complete / ?cart=clear URL parameters cleanly
   useEffect(() => {
@@ -209,17 +211,41 @@ export function CartProvider({ children }) {
 
     verifyCheckoutCompletion();
 
+    const resetCheckoutUi = () => {
+      if (checkoutTimerRef.current) {
+        clearTimeout(checkoutTimerRef.current);
+        checkoutTimerRef.current = null;
+      }
+      resetCheckoutRedirectState();
+      if (active) {
+        setIsCheckingOut(false);
+      }
+    };
+
+    const onPageShow = () => {
+      resetCheckoutUi();
+      verifyCheckoutCompletion();
+    };
+
     const onReturn = () => {
       if (document.visibilityState === 'visible') {
+        resetCheckoutUi();
         verifyCheckoutCompletion();
       }
     };
-    window.addEventListener('pageshow', verifyCheckoutCompletion);
+
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('pagehide', resetCheckoutUi);
     document.addEventListener('visibilitychange', onReturn);
     return () => {
       active = false;
-      window.removeEventListener('pageshow', verifyCheckoutCompletion);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('pagehide', resetCheckoutUi);
       document.removeEventListener('visibilitychange', onReturn);
+      if (checkoutTimerRef.current) {
+        clearTimeout(checkoutTimerRef.current);
+        checkoutTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -337,7 +363,9 @@ export function CartProvider({ children }) {
           ...options,
         });
       } finally {
-        setTimeout(() => {
+        if (checkoutTimerRef.current) clearTimeout(checkoutTimerRef.current);
+        checkoutTimerRef.current = setTimeout(() => {
+          checkoutTimerRef.current = null;
           setIsCheckingOut(false);
         }, 3500);
       }
