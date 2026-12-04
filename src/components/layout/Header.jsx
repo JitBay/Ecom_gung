@@ -14,12 +14,13 @@ export function Logo() {
   return (
     <Link to="/" className="logo" aria-label={lang === 'fr' ? 'zvar. accueil' : 'zvar. home'}>
       <img
-        src="/images/logo.svg"
+        src="/images/logo.webp"
         alt="zvar."
         className="logo__img"
         width="66"
         height="24"
-        decoding="async"
+        loading="eager"
+        decoding="sync"
       />
     </Link>
   );
