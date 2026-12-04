@@ -17,10 +17,10 @@ export default function ExpressPaymentButtons({ lineItem = null, className = '' 
   useEffect(() => {
     const reset = () => setLoadingMethod(null);
     window.addEventListener('pageshow', reset);
-    window.addEventListener('pagehide', reset);
+    window.addEventListener('focus', reset);
     return () => {
       window.removeEventListener('pageshow', reset);
-      window.removeEventListener('pagehide', reset);
+      window.removeEventListener('focus', reset);
     };
   }, []);
 

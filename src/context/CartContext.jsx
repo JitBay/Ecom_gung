@@ -143,6 +143,7 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [shopifyCart, setShopifyCart] = useState(null);
+  const [returnVersion, setReturnVersion] = useState(0);
   const checkoutTimerRef = useRef(null);
 
   // Deterministic fingerprint of current cart contents so stale Shopify sync responses
@@ -250,8 +251,13 @@ export function CartProvider({ children }) {
       }
     };
 
-    const onPageShow = () => {
+    const onPageShow = (event) => {
       resetCheckoutUi();
+      // Force fresh footer/button DOM + fresh Shopify checkoutUrl when restored from
+      // browser bfcache (e.g. clicking Back from checkout.zvar-shop.com on Firefox/Safari)
+      if (event?.persisted && active) {
+        setReturnVersion((v) => v + 1);
+      }
       verifyCheckoutCompletion();
     };
 
@@ -296,7 +302,7 @@ export function CartProvider({ children }) {
     }
   }, [lines]);
 
-  // Synchronize cart with Shopify Storefront API on load and on any cart change
+  // Synchronize cart with Shopify Storefront API on load, on any cart change, or on bfcache return
   useEffect(() => {
     // Always invalidate previous shopifyCart immediately when cart contents change
     // so UI never displays stale subtotal/savings or redirects to a stale checkoutUrl.
@@ -321,7 +327,7 @@ export function CartProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [lines, activeLang, cartSignature]);
+  }, [lines, activeLang, cartSignature, returnVersion]);
 
   const value = useMemo(() => {
     const add = (line, options = {}) => {
@@ -476,13 +482,14 @@ export function CartProvider({ children }) {
       clearCart,
       checkout,
       isCheckingOut,
+      returnVersion,
       count,
       total: localTotal,
       displayTotal,
       shopifyCart: activeShopifyCart,
       shopifySubtotal: activeShopifyCart?.subtotal ?? null,
     };
-  }, [lines, open, isCheckingOut, activeLang, activeShopifyCart, getPricing]);
+  }, [lines, open, isCheckingOut, returnVersion, activeLang, activeShopifyCart, getPricing]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

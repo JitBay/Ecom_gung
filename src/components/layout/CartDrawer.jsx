@@ -12,7 +12,7 @@ import { getInstantCheckoutUrl } from '../../lib/shopify.js';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
-  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
+  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, returnVersion, shopifyCart } = useCart();
   const { t, lang } = useLanguage();
   const { getPricing, cyberWeekActive } = usePricing();
   const discoveryPrice = getPricing('pack-decouverte').price;
@@ -271,7 +271,7 @@ export default function CartDrawer() {
         )}
 
         {lines.length > 0 && (
-          <footer className="cart__foot">
+          <footer className="cart__foot" key={returnVersion}>
             {totalSavings > 0 && (
               <p className="cart__savings-row">
                 <span>{lang === 'fr' ? 'Vous économisez' : 'You save'}</span>
