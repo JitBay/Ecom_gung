@@ -25,14 +25,14 @@ export default function BlackFridayHero({
     ? {
         eyebrow: lang === 'fr' ? 'Cyber Week · Fin dimanche 7 déc. à 23h59 PT' : 'Cyber Week · Ends Sunday Dec 7, 11:59 PM PT',
         kicker: 'CYBER WEEK',
-        discount: lang === 'fr' ? '-20% avec le code CYBER20' : '20% OFF with code CYBER20',
+        discount: lang === 'fr' ? 'CYBER20 = -20% sur un article' : 'CYBER20 = 20% OFF single items',
         text:
           lang === 'fr'
-            ? `Utilisez le code CYBER20 pour -20% sur un article, ou profitez automatiquement de 2 achetés = 1 offert sur le pack de 3. Pack Découverte à ${discoveryPriceStr}.`
-            : `Use code CYBER20 for 20% OFF at checkout, or get Buy 2, Get 1 FREE automatically on any 3-pack. Or try all 3 fits in our ${discoveryPriceStr} Discovery Pack.`,
+            ? `${CYBER_WEEK.fr.bar}. Ou découvrez les 3 coupes dans notre Pack Découverte à ${discoveryPriceStr}.`
+            : `${CYBER_WEEK.en.bar}. Or try all 3 fits in our ${discoveryPriceStr} Discovery Pack.`,
         chips: [
-          lang === 'fr' ? 'Code CYBER20 (-20%)' : 'Code CYBER20 (20% OFF)',
-          lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
+          lang === 'fr' ? 'CYBER20 = -20% sur un article' : 'CYBER20 = 20% OFF single items',
+          lang === 'fr' ? 'Les packs incluent déjà 1 OFFERT' : 'Packs already include 1 FREE',
           lang === 'fr' ? `Pack Découverte à ${discoveryPriceStr}` : `Discovery Pack at ${discoveryPriceStr}`,
           lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
         ],

@@ -119,7 +119,6 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           price: livePricing.price,
           compareAt: livePricing.compareAt,
           savings: livePricing.singleSavings > 0 ? livePricing.singleSavings : null,
-          codeNote: cyberNote,
           badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,

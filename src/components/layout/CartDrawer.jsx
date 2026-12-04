@@ -237,12 +237,12 @@ export default function CartDrawer() {
               </span>
             </p>
 
-            {cyberWeekActive && (
+            {cyberWeekActive && !hasOnlyDiscovery && totalGarments < 3 && (
               <div className="cart__cyber-banner">
                 <span>
                   {lang === 'fr'
-                    ? `Code ${CYBER_WEEK.code} = -20% au paiement`
-                    : `Use code ${CYBER_WEEK.code} for 20% OFF at checkout`}
+                    ? CYBER_WEEK.fr.bar
+                    : CYBER_WEEK.en.bar}
                 </span>
                 <CopyCodeButton
                   code={CYBER_WEEK.code}

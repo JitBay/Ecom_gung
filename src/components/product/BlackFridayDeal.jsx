@@ -112,7 +112,7 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
       </div>
       {cyberWeekActive ? (
         <p className="ixbm-deal__end-date">
-          {lang === 'fr' ? 'Cyber Week : -20% avec le code CYBER20 · Fin dimanche · ' : 'CYBER WEEK: 20% OFF with code CYBER20 · Ends Sunday · '}
+          {lang === 'fr' ? `${CYBER_WEEK.fr.bar} · ` : `${CYBER_WEEK.en.bar} · `}
           <CyberWeekCountdown lang={lang} />
         </p>
       ) : (
