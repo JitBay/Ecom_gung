@@ -152,9 +152,9 @@ function DedicatedProductPage({ product }) {
 
       {/* 6. QUALITY & TECHNOLOGY BREAKDOWN */}
       {isSleeveless && (
-        <LazyMount minHeight={420}>
+        <LazyMount minHeight={420} id="why-vela-labs">
           <ErrorBoundary fallback={null}>
-            <Suspense fallback={<div style={{ minHeight: '420px' }} />}>
+            <Suspense fallback={<div id="why-vela-labs" style={{ minHeight: '420px' }} />}>
               <QualitySection />
             </Suspense>
           </ErrorBoundary>

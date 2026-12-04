@@ -2,11 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Defers mounting below-the-fold sections (and downloading their lazy JS chunks)
- * until the user scrolls near them, while reserving vertical space to prevent CLS.
+ * until the user scrolls near them or navigates to their anchor hash,
+ * while reserving vertical space to prevent CLS.
  */
 export default function LazyMount({ children, minHeight = 200, rootMargin = '300px', id, className }) {
   const hostRef = useRef(null);
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(() => {
+    if (id && typeof window !== 'undefined' && window.location.hash === `#${id}`) {
+      return true;
+    }
+    return false;
+  });
 
   useEffect(() => {
     if (mounted) return;
@@ -16,11 +22,17 @@ export default function LazyMount({ children, minHeight = 200, rootMargin = '300
       return;
     }
 
-    // If URL hash targets this section (e.g. #reviews, #faq), mount immediately
     if (id && typeof window !== 'undefined' && window.location.hash === `#${id}`) {
       setMounted(true);
       return;
     }
+
+    const onHashChange = () => {
+      if (id && window.location.hash === `#${id}`) {
+        setMounted(true);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
 
     const obs = new IntersectionObserver(
       ([entry]) => {
@@ -32,7 +44,10 @@ export default function LazyMount({ children, minHeight = 200, rootMargin = '300
       { rootMargin }
     );
     obs.observe(el);
-    return () => obs.disconnect();
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      obs.disconnect();
+    };
   }, [mounted, rootMargin, id]);
 
   if (mounted) {
@@ -44,7 +59,7 @@ export default function LazyMount({ children, minHeight = 200, rootMargin = '300
       ref={hostRef}
       id={id}
       className={className}
-      style={{ minHeight }}
+      style={{ minHeight, scrollMarginTop: '90px' }}
       aria-hidden="true"
     />
   );

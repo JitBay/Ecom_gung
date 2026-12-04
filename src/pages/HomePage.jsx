@@ -580,8 +580,8 @@ export default function HomePage() {
       </section>
 
       {/* 7. WHY VELA LABS? / TEXTILE & PERFORMANCE */}
-      <LazyMount minHeight={420}>
-        <Suspense fallback={<div style={{ minHeight: 420 }} aria-hidden="true" />}>
+      <LazyMount minHeight={420} id="why-vela-labs">
+        <Suspense fallback={<div id="why-vela-labs" style={{ minHeight: 420 }} aria-hidden="true" />}>
           <QualitySection />
         </Suspense>
       </LazyMount>
