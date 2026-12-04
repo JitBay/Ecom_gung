@@ -101,7 +101,7 @@ function DedicatedProductPage({ product }) {
       {/* 1. MAIN PRODUCT CONFIGURATOR & BUNDLE BUILDER (ABOVE THE FOLD: PHOTO, PRICE, SIZE, ATC) */}
       <ProductSection
         initialModelHandle={handle}
-        showModelSelector={true}
+        showModelSelector={false}
         onModelChange={(newHandle) => {
           if (newHandle && newHandle !== handle) {
             navigate(`/products/${newHandle}`);

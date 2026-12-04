@@ -31,7 +31,7 @@ import { SHOPIFY_PRODUCT_GIDS, trackShopifyProductView } from '../../lib/shopify
 import { price } from '../../lib/format.js';
 import './ProductSection.css';
 
-export default function ProductSection({ initialModelHandle, onModelChange, showModelSelector = true, isDiscoveryOffer = false }) {
+export default function ProductSection({ initialModelHandle, onModelChange, showModelSelector = false, isDiscoveryOffer = false }) {
   const { lang, t } = useLanguage();
   const { getPricing, cyberWeekActive } = usePricing();
   const isDiscovery = isDiscoveryOffer || initialModelHandle === 'pack-decouverte';
