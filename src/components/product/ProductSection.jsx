@@ -109,6 +109,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
               : `1 Tank Top + 1 Short Sleeve + 1 Long Sleeve ($${livePricing.discoveryPerUnit} each)`,
           price: livePricing.price,
           compareAt: livePricing.compareAt,
+          savings: livePricing.singleSavings > 0 ? livePricing.singleSavings : null,
           badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,
@@ -116,7 +117,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       ];
     }
 
-    const { single: p1, compareAt: c1, threePack: p3, threePackCompareAt: c3, perUnit } = getThreePackPricing(
+    const { single: p1, compareAt: c1, threePack: p3, threePackCompareAt: c3, perUnit, savings: s3 } = getThreePackPricing(
       livePricing.price,
       livePricing.compareAt
     );
@@ -148,10 +149,11 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           ? `3 ${nounPluralFr} pour ${price(p3)} — 2 Achetés, 1 OFFERT`
           : `3 for ${price(p3)} — Buy 2, Get 1 FREE`,
         subtitle: lang === 'fr'
-          ? `Seulement $${perUnit} chacun · Appliqué automatiquement au paiement`
-          : `$${perUnit} each · Applied automatically at checkout`,
+          ? `Économisez ${price(s3)} · $${perUnit} chacun · Appliqué au paiement`
+          : `You save ${price(s3)} · $${perUnit} each · Applied at checkout`,
         price: p3,
         compareAt: c3,
+        savings: s3,
         badge: lang === 'fr' ? 'Le plus populaire' : 'Most popular',
         freeShipping: true,
         highlight: true,
@@ -508,15 +510,15 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <p className="product__top-subtext">
             {isDiscovery
               ? (lang === 'fr'
-                ? `3 coupes incluses — $${livePricing.discoveryPerUnit} par pièce`
-                : `All 3 fits included — $${livePricing.discoveryPerUnit} each`)
+                ? `3 coupes incluses${livePricing.singleSavings > 0 ? ` — Économisez ${price(livePricing.singleSavings)}` : ''} ($${livePricing.discoveryPerUnit} par pièce)`
+                : `All 3 fits included${livePricing.singleSavings > 0 ? ` — You save ${price(livePricing.singleSavings)}` : ''} ($${livePricing.discoveryPerUnit} each)`)
               : bundle.isTwoPlusOne
                 ? (lang === 'fr'
-                  ? `3 pour ${price(bundle.price)} — seulement $${bundle.perUnit} chacun`
-                  : `3 for ${price(bundle.price)} — just $${bundle.perUnit} each`)
+                  ? `Économisez ${price(bundle.savings)} — seulement $${bundle.perUnit} chacun`
+                  : `You save ${price(bundle.savings)} — just $${bundle.perUnit} each`)
                 : (lang === 'fr'
-                  ? `Ou prenez le pack de 3 pour ${price(livePricing.threePackPrice)} ($${livePricing.threePackPerUnit} chacun)`
-                  : `Or 3 for ${price(livePricing.threePackPrice)} — just $${livePricing.threePackPerUnit} each`)}
+                  ? `Ou prenez le pack de 3 pour ${price(livePricing.threePackPrice)} (économisez ${price(livePricing.threePackSavings)} · $${livePricing.threePackPerUnit} chacun)`
+                  : `Or 3 for ${price(livePricing.threePackPrice)} — You save ${price(livePricing.threePackSavings)} ($${livePricing.threePackPerUnit} each)`)}
           </p>
         </div>
 

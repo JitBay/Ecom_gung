@@ -49,11 +49,10 @@ export function getThreePackPricing(unitPrice, unitCompareAt = null) {
       ? Math.round(Number(unitCompareAt) * 100) / 100
       : null;
   const threePack = Math.round(single * 2 * 100) / 100;
-  const threePackCompareAt = compareAt ? Math.round(compareAt * 3 * 100) / 100 : null;
+  // Honest 3-pack compare-at: 3 x single compare-at if set, otherwise 3 x single real price
+  const threePackCompareAt = Math.round((compareAt || single) * 3 * 100) / 100;
   const perUnit = (threePack / 3).toFixed(2);
-  const savings = threePackCompareAt
-    ? Math.round((threePackCompareAt - threePack) * 100) / 100
-    : single;
+  const savings = Math.round((threePackCompareAt - threePack) * 100) / 100;
   return {
     single,
     compareAt,

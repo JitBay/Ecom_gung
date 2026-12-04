@@ -24,28 +24,28 @@ const GID_TO_HANDLE = Object.entries(SHOPIFY_PRODUCT_GIDS).reduce((acc, [handle,
 export const FALLBACK_PRICING = {
   'vela-sculpt-sans-manches': {
     price: 24.99,
-    compareAt: 39.99,
+    compareAt: null,
     currency: 'USD',
     variants: {},
     isLive: false,
   },
   'vela-sculpt-demi-manches': {
     price: 27.99,
-    compareAt: 44.99,
+    compareAt: null,
     currency: 'USD',
     variants: {},
     isLive: false,
   },
   'vela-sculpt-manches-longues': {
     price: 29.99,
-    compareAt: 49.99,
+    compareAt: null,
     currency: 'USD',
     variants: {},
     isLive: false,
   },
   'pack-decouverte': {
     price: 54.99,
-    compareAt: 79.99,
+    compareAt: 82.97,
     currency: 'USD',
     variants: {},
     isLive: false,
@@ -233,7 +233,9 @@ export function computeProductPricing(pricingMap, handle, variantId = null) {
     rawCompareAt && Number(rawCompareAt) > singlePrice ? roundMoney(rawCompareAt) : null;
 
   const threePackPrice = roundMoney(singlePrice * 2);
-  const threePackCompareAt = singleCompareAt ? roundMoney(singleCompareAt * 3) : null;
+  // Honest 3-pack compare-at: 3 x single compareAtPrice if set in Shopify, otherwise 3 x single real price (Buy 2, Get 1 FREE)
+  const threePackCompareAt = roundMoney((singleCompareAt || singlePrice) * 3);
+  const threePackSavings = roundMoney(Math.max(0, threePackCompareAt - threePackPrice));
   const threePackPerUnit = (threePackPrice / 3).toFixed(2);
   const discoveryPerUnit = (singlePrice / 3).toFixed(2);
 
@@ -249,6 +251,7 @@ export function computeProductPricing(pricingMap, handle, variantId = null) {
     compareAt: singleCompareAt,
     threePackPrice,
     threePackCompareAt,
+    threePackSavings,
     threePackPerUnit,
     discoveryPerUnit,
     singleSavings,

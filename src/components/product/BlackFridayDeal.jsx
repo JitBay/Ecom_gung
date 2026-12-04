@@ -74,8 +74,8 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
           lead: lang === 'fr' ? '2 achetés = 1 offert :' : 'Buy 2, Get 1 FREE:',
           text:
             lang === 'fr'
-              ? `3 ${nounPluralFr} pour ${price(live.threePackPrice)} — soit $${live.threePackPerUnit} chacun`
-              : `3 ${nounPluralEn} for ${price(live.threePackPrice)} — just $${live.threePackPerUnit} each`,
+              ? `3 ${nounPluralFr} pour ${price(live.threePackPrice)} au lieu de ${price(live.threePackCompareAt)} — économisez ${price(live.threePackSavings)} ($${live.threePackPerUnit} chacun)`
+              : `3 ${nounPluralEn} for ${price(live.threePackPrice)} instead of ${price(live.threePackCompareAt)} — You save ${price(live.threePackSavings)} ($${live.threePackPerUnit} each)`,
         },
         {
           lead: lang === 'fr' ? "À l'unité :" : 'Single item:',

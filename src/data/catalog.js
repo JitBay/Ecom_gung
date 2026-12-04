@@ -43,7 +43,6 @@ export const products = [
     badge: 'Ultra discret',
     modelType: 'sans-manches',
     price: 24.99,
-    compareAt: 39.99,
     colors: ['Noir', 'Blanc', 'Gris', 'Black Or'],
     colorImages: {
       Noir: [
@@ -125,7 +124,6 @@ export const products = [
     badge: 'Plus populaire',
     modelType: 'demi-manches',
     price: 27.99,
-    compareAt: 44.99,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [
@@ -193,7 +191,6 @@ export const products = [
     badge: 'Maintien renforcé',
     modelType: 'manches-longues',
     price: 29.99,
-    compareAt: 49.99,
     colors: ['Noir', 'Gris chiné', 'Blanc'],
     colorImages: {
       Noir: [
@@ -261,7 +258,7 @@ export const products = [
     badge: 'Offre Découverte',
     modelType: 'pack-decouverte',
     price: 54.99,
-    compareAt: 79.99,
+    compareAt: 82.97,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [

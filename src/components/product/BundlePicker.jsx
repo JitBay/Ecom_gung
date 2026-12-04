@@ -325,6 +325,11 @@ function BundleCard({
           {bundle.compareAt && bundle.compareAt > bundle.price && (
             <s className="bundle__compare">{price(bundle.compareAt)}</s>
           )}
+          {bundle.savings > 0 && (
+            <small className="bundle__save">
+              {lang === 'fr' ? `−${price(bundle.savings)}` : `Save ${price(bundle.savings)}`}
+            </small>
+          )}
           {bundle.perUnit && (
             <small className="bundle__per-unit">${bundle.perUnit}/{lang === 'fr' ? 'pc' : 'ea'}</small>
           )}
