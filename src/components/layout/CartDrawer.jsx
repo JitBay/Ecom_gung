@@ -237,7 +237,7 @@ export default function CartDrawer() {
               </span>
             </p>
 
-            {cyberWeekActive && !hasOnlyDiscovery && totalGarments < 3 && (
+            {cyberWeekActive && (
               <div className="cart__cyber-banner">
                 <span>
                   {lang === 'fr'

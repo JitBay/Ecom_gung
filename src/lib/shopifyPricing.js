@@ -251,6 +251,7 @@ export function computeProductPricing(pricingMap, handle, variantId = null, opti
       : 0;
 
   const cyberCodePrice = cyberWeek ? getCyberCodePrice(singlePrice) : null;
+  const threePackCyberCodePrice = cyberWeek ? getCyberCodePrice(threePackPrice) : null;
 
   return {
     handle: safeHandle,
@@ -264,6 +265,7 @@ export function computeProductPricing(pricingMap, handle, variantId = null, opti
     singleSavings,
     singleSavingsPct,
     cyberCodePrice,
+    threePackCyberCodePrice,
     cyberWeekActive: cyberWeek,
     currency: entry.currency || 'USD',
     isLive: Boolean(entry.isLive),

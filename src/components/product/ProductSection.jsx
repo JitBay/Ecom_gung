@@ -97,11 +97,17 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
 
 
   const modelBundles = useMemo(() => {
-    const cyberNote =
+    const singleCyberNote =
       cyberWeekActive && livePricing.cyberCodePrice
         ? (lang === 'fr'
-          ? `${price(livePricing.cyberCodePrice)} avec le code ${CYBER_WEEK.code}`
-          : `${price(livePricing.cyberCodePrice)} with code ${CYBER_WEEK.code}`)
+          ? `${price(livePricing.cyberCodePrice)} avec ${CYBER_WEEK.code}`
+          : `${price(livePricing.cyberCodePrice)} with ${CYBER_WEEK.code}`)
+        : null;
+    const threePackCyberNote =
+      cyberWeekActive && livePricing.threePackCyberCodePrice
+        ? (lang === 'fr'
+          ? `${price(livePricing.threePackCyberCodePrice)} avec ${CYBER_WEEK.code}`
+          : `${price(livePricing.threePackCyberCodePrice)} with ${CYBER_WEEK.code}`)
         : null;
 
     if (isDiscovery) {
@@ -119,6 +125,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           price: livePricing.price,
           compareAt: livePricing.compareAt,
           savings: livePricing.singleSavings > 0 ? livePricing.singleSavings : null,
+          codeNote: singleCyberNote,
           badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,
@@ -166,6 +173,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         price: p3,
         compareAt: c3,
         savings: s3,
+        codeNote: threePackCyberNote,
         badge: lang === 'fr' ? 'Le plus populaire' : 'Most popular',
         freeShipping: true,
         highlight: true,
@@ -180,7 +188,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         price: p1,
         compareAt: c1,
         savings: s1,
-        codeNote: cyberNote,
+        codeNote: singleCyberNote,
         badge: '',
         freeShipping: true,
       },
@@ -196,6 +204,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     livePricing.threePackSavings,
     livePricing.discoveryPerUnit,
     livePricing.cyberCodePrice,
+    livePricing.threePackCyberCodePrice,
     cyberWeekActive,
     isDiscovery,
     lang,

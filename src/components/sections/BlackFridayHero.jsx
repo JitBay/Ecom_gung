@@ -25,15 +25,15 @@ export default function BlackFridayHero({
     ? {
         eyebrow: lang === 'fr' ? 'Cyber Week · Fin dimanche 7 déc. à 23h59 PT' : 'Cyber Week · Ends Sunday Dec 7, 11:59 PM PT',
         kicker: 'CYBER WEEK',
-        discount: lang === 'fr' ? 'CYBER20 = -20% sur un article' : 'CYBER20 = 20% OFF single items',
+        discount: lang === 'fr' ? '-20% avec CYBER20 · même sur les packs' : 'Extra 20% OFF with code CYBER20',
         text:
           lang === 'fr'
-            ? `${CYBER_WEEK.fr.bar}. Ou découvrez les 3 coupes dans notre Pack Découverte à ${discoveryPriceStr}.`
-            : `${CYBER_WEEK.en.bar}. Or try all 3 fits in our ${discoveryPriceStr} Discovery Pack.`,
+            ? `${CYBER_WEEK.fr.bar}. Cumulable avec 2 achetés = 1 offert et le Pack Découverte à ${discoveryPriceStr}.`
+            : `${CYBER_WEEK.en.bar}. Stacks with Buy 2, Get 1 FREE and our ${discoveryPriceStr} Discovery Pack.`,
         chips: [
-          lang === 'fr' ? 'CYBER20 = -20% sur un article' : 'CYBER20 = 20% OFF single items',
-          lang === 'fr' ? 'Les packs incluent déjà 1 OFFERT' : 'Packs already include 1 FREE',
-          lang === 'fr' ? `Pack Découverte à ${discoveryPriceStr}` : `Discovery Pack at ${discoveryPriceStr}`,
+          lang === 'fr' ? 'Code CYBER20 (-20%)' : 'Extra 20% OFF · CYBER20',
+          lang === 'fr' ? 'Valable aussi sur les packs' : 'Works on packs too',
+          lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
           lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
         ],
         cta: baseOffer.cta || (lang === 'fr' ? 'Voir nos modèles' : 'Shop the Collection'),
