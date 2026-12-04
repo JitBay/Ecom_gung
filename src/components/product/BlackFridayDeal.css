@@ -66,6 +66,13 @@
   color: var(--ink);
 }
 
+.ixbm-deal__compare {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted-2);
+  text-decoration: line-through;
+}
+
 .ixbm-deal__rows {
   list-style: none;
   margin: 0;

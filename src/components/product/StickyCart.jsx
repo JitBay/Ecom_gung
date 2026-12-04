@@ -24,6 +24,7 @@ export default function StickyCart({ visible, bundle, onAdd, productImage, title
         <strong>{title || 'Vela Sculpt™'}</strong>
         <span>
           {price(bundle.price)}
+          {bundle.compareAt && bundle.compareAt > bundle.price && <s>{price(bundle.compareAt)}</s>}
           {bundle.perUnit ? ` · $${bundle.perUnit} ${lang === 'fr' ? 'chacun' : 'each'}` : ''}
         </span>
       </div>

@@ -4,6 +4,7 @@ import ShopifyPaymentBadges from '../shopify/ShopifyPaymentBadges.jsx';
 import ExpressPaymentButtons from '../shopify/ExpressPaymentButtons.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePricing } from '../../context/PricingContext.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import { price } from '../../lib/format.js';
 import { getInstantCheckoutUrl } from '../../lib/shopify.js';
@@ -12,6 +13,8 @@ import './CartDrawer.css';
 export default function CartDrawer() {
   const { lines, open, setOpen, setQty, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
   const { t, lang } = useLanguage();
+  const { getPricing } = usePricing();
+  const discoveryPrice = getPricing('pack-decouverte').price;
   useLockScroll(open);
 
   // Total individual garments in cart (a 3-pack counts as 3 items)
@@ -27,37 +30,7 @@ export default function CartDrawer() {
     }, 0);
   }, [lines]);
 
-  // Honest savings ONLY from the real Buy 2, Get 1 FREE offer (never from fake compare-at prices)
-  const freeItemSavings = useMemo(() => {
-    let saved = 0;
-    let singleUnits = [];
-
-    lines.forEach((l) => {
-      const qty = l.qty || 1;
-      if (l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3') {
-        const unit = l.unitPrice || Math.round((l.price / 2) * 100) / 100;
-        saved += unit * qty;
-      } else if (!l.isDiscoveryPack) {
-        const unit = l.unitPrice || l.price;
-        for (let i = 0; i < qty; i += 1) {
-          singleUnits.push(unit);
-        }
-      }
-    });
-
-    // If user added 3+ single items separately, Shopify "2+1" automatic discount makes the cheapest 1 of every 3 free
-    if (singleUnits.length >= 3) {
-      singleUnits.sort((a, b) => a - b);
-      const freeCount = Math.floor(singleUnits.length / 3);
-      for (let i = 0; i < freeCount; i += 1) {
-        saved += singleUnits[i];
-      }
-    }
-
-    return Math.round(saved * 100) / 100;
-  }, [lines]);
-
-  // Calculate honest subtotal that matches Shopify Checkout's automatic 2+1 discount
+  // Calculate subtotal that matches Shopify Checkout's automatic 2+1 discount
   const estimatedSubtotal = useMemo(() => {
     if (shopifyCart && typeof shopifyCart.subtotal === 'number' && shopifyCart.subtotal > 0) {
       return shopifyCart.subtotal;
@@ -83,6 +56,31 @@ export default function CartDrawer() {
     return displayTotal ?? total;
   }, [lines, shopifyCart, displayTotal, total]);
 
+  // Total compare-at value across all cart items: compareAt x quantity
+  const totalCompareAt = useMemo(() => {
+    const sum = lines.reduce((acc, l) => {
+      const qty = l.qty || 1;
+      const isTwoPlusOne = Boolean(l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3');
+      let lineCompare = l.compareAt;
+      if (!lineCompare || lineCompare <= l.price) {
+        if (isTwoPlusOne) {
+          const singleBase = l.unitCompareAt || l.unitPrice || l.price / 2;
+          lineCompare = singleBase * 3;
+        } else {
+          lineCompare = l.price;
+        }
+      }
+      return acc + lineCompare * qty;
+    }, 0);
+    return Math.round(sum * 100) / 100;
+  }, [lines]);
+
+  // "You save" = (compare-at x quantity) - amount paid
+  const totalSavings = useMemo(() => {
+    if (totalCompareAt <= estimatedSubtotal) return 0;
+    return Math.round((totalCompareAt - estimatedSubtotal) * 100) / 100;
+  }, [totalCompareAt, estimatedSubtotal]);
+
   const hasOnlyDiscovery = lines.length > 0 && lines.every((l) => l.isDiscoveryPack);
 
   let progress = 0;
@@ -96,8 +94,8 @@ export default function CartDrawer() {
   } else if (hasOnlyDiscovery) {
     progress = 100;
     progressText = lang === 'fr'
-      ? 'Pack Découverte (3 coupes) inclus — $44.99'
-      : 'Discovery Pack (3 fits) included — $44.99';
+      ? `Pack Découverte (3 coupes) inclus — ${price(discoveryPrice)}`
+      : `Discovery Pack (3 fits) included — ${price(discoveryPrice)}`;
   } else if (totalGarments === 1) {
     progress = 34;
     progressText = lang === 'fr'
@@ -206,6 +204,9 @@ export default function CartDrawer() {
                 </div>
                 <div className="cart__price">
                   <strong>{price(l.price * l.qty)}</strong>
+                  {l.compareAt && l.compareAt > l.price && (
+                    <s>{price(l.compareAt * l.qty)}</s>
+                  )}
                 </div>
               </li>
             ))}
@@ -218,15 +219,18 @@ export default function CartDrawer() {
               <span>{lang === 'fr' ? 'Livraison US :' : 'US Shipping:'}</span>
               <strong className="cart__shipping-free">{lang === 'fr' ? 'GRATUITE' : 'FREE'}</strong>
             </p>
-            {freeItemSavings > 0 && (
+            {totalSavings > 0 && (
               <p className="cart__savings-row">
-                <span>{lang === 'fr' ? 'Offre 2 Achetés = 1 Offert :' : 'Buy 2, Get 1 FREE:'}</span>
-                <strong className="cart__savings-amount">−{price(freeItemSavings)}</strong>
+                <span>{lang === 'fr' ? 'Vous économisez :' : 'You save:'}</span>
+                <strong className="cart__savings-amount">−{price(totalSavings)}</strong>
               </p>
             )}
             <p className="cart__subtotal-row">
               <span>{t('cart.subtotal')}</span>
               <span className="cart__subtotal-values">
+                {totalCompareAt > estimatedSubtotal && (
+                  <s className="cart__subtotal-compare">{price(totalCompareAt)}</s>
+                )}
                 <strong>{price(estimatedSubtotal)}</strong>
               </span>
             </p>

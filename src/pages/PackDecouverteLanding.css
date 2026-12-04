@@ -151,14 +151,14 @@
   position: absolute;
   top: 18px;
   right: 18px;
-  background: #c22d2d;
-  color: var(--white);
+  background: var(--brand);
+  color: var(--brand-ink);
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  box-shadow: 0 4px 12px rgba(194, 45, 45, 0.3);
+  box-shadow: 0 4px 12px rgba(31, 181, 201, 0.28);
 }
 
 .pdl-hero__img-wrap {

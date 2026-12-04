@@ -7,6 +7,7 @@ import NotFound from './NotFound.jsx';
 import { getCollection, getLocalizedCollection, getProduct } from '../data/catalog.js';
 import { brand } from '../data/site.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePricing } from '../context/PricingContext.jsx';
 import { filterAndSort, sortOptions } from '../lib/sortProducts.js';
 import './CollectionPage.css';
 
@@ -15,6 +16,7 @@ const DEFAULT_VIEW = { sort: 'featured', inStockOnly: false };
 export default function CollectionPage() {
   const { handle } = useParams();
   const { lang, t } = useLanguage();
+  const { getPricing } = usePricing();
   const rawCollection = getCollection(handle);
   const collection = getLocalizedCollection(rawCollection, lang);
   const [view, setView] = useState(DEFAULT_VIEW);
@@ -27,7 +29,11 @@ export default function CollectionPage() {
 
   if (!rawCollection) return <NotFound />;
 
-  const items = rawCollection.items.map(getProduct);
+  const items = rawCollection.items.map((h) => {
+    const p = getProduct(h);
+    const live = getPricing(p.handle);
+    return { ...p, price: live.price, compareAt: live.compareAt };
+  });
   const shown = filterAndSort(items, view);
 
   return (

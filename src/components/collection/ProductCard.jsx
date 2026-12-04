@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import ProductThumb from '../ui/ProductThumb.jsx';
 import { colorHex, getColorImages, getLocalizedProduct, productUrl } from '../../data/catalog.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePricing } from '../../context/PricingContext.jsx';
 import { price } from '../../lib/format.js';
 import './ProductCard.css';
 
@@ -11,8 +12,10 @@ const MAX_SWATCHES = 5;
 export default function ProductCard({ product }) {
   if (!product) return null;
   const { lang, t } = useLanguage();
+  const { getPricing } = usePricing();
   const { search } = useLocation();
   const localized = getLocalizedProduct(product, lang);
+  const livePricing = getPricing(product.handle);
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [hoverColor, setHoverColor] = useState(null);
 
@@ -40,7 +43,10 @@ export default function ProductCard({ product }) {
       {localized.tagline && <p className="card__tagline">{localized.tagline}</p>}
 
       <p className="card__price">
-        <strong>{price(product.price)}</strong>
+        <strong>{price(livePricing.price)}</strong>
+        {livePricing.compareAt && livePricing.compareAt > livePricing.price && (
+          <s>{price(livePricing.compareAt)}</s>
+        )}
       </p>
 
       {product.colors && product.colors.length > 0 && (

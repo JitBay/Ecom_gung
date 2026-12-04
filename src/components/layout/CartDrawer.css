@@ -222,6 +222,13 @@
   gap: 8px;
 }
 
+.cart__subtotal-compare {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted-2);
+  text-decoration: line-through;
+}
+
 .cart__trust-strip {
   display: flex;
   align-items: center;

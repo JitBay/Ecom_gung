@@ -72,17 +72,18 @@
 }
 
 .card__price strong {
-  font-weight: 400;
-  color: rgba(26, 26, 24, 0.7);
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .card__price strong.is-sale {
-  color: #b5462f;
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .card__price s {
   color: var(--muted-2);
+  text-decoration: line-through;
 }
 
 .card__swatches-wrapper {

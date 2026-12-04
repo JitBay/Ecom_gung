@@ -145,13 +145,13 @@ export default function WelcomeEmailModal() {
         </div>
 
         <h2 className="welcome-modal-title" id="welcome-modal-title">
-          {lang === 'fr' ? '2 $ de réduction sur votre 1er débardeur — code WELCOME10' : '$2 off your first tank — code WELCOME10'}
+          {lang === 'fr' ? '2 $ offerts sur votre 1er article — code WELCOME10' : '$2 off your first item — code WELCOME10'}
         </h2>
 
         <p className="welcome-modal-desc">
           {lang === 'fr'
-            ? 'Inscrivez-vous pour recevoir votre réduction immédiate et nos offres exclusives.'
-            : 'Sign up to claim your instant discount and access exclusive deals.'}
+            ? 'Inscrivez-vous pour recevoir 2 $ de réduction immédiate sur un article à l’unité (non cumulable avec le pack de 3).'
+            : 'Sign up for $2 off a single item (not combinable with the 3-pack Buy 2, Get 1 FREE offer).'}
         </p>
 
         {status !== 'success' ? (
@@ -174,7 +174,7 @@ export default function WelcomeEmailModal() {
               >
                 {status === 'loading'
                   ? (lang === 'fr' ? 'Validation...' : 'Joining...')
-                  : (lang === 'fr' ? 'Obtenir mes -10%' : 'Get My 10% Off')}
+                  : (lang === 'fr' ? 'Obtenir mes 2 $ offerts' : 'Get My $2 Off')}
               </button>
             </div>
 
@@ -194,7 +194,9 @@ export default function WelcomeEmailModal() {
               </span>
               <strong className="welcome-modal-code">WELCOME10</strong>
               <span className="welcome-modal-condition">
-                {lang === 'fr' ? '— -10% dès 39$ d’achat' : '— 10% off orders $39+'}
+                {lang === 'fr'
+                  ? '— 2 $ offerts sur un article à l’unité (non cumulable avec le pack de 3)'
+                  : '— $2 off single items (not combinable with the 3-pack)'}
               </span>
             </div>
 

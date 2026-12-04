@@ -42,7 +42,8 @@ export const products = [
     tagline: 'Discrétion absolue sous les chemises légères, T-shirts d’été et séances de sport.',
     badge: 'Ultra discret',
     modelType: 'sans-manches',
-    price: 19.99,
+    price: 24.99,
+    compareAt: 39.99,
     colors: ['Noir', 'Blanc', 'Gris', 'Black Or'],
     colorImages: {
       Noir: [
@@ -123,7 +124,8 @@ export const products = [
     tagline: 'Le basique indispensable sous les tenues de bureau, polos et chemises de tous les jours.',
     badge: 'Plus populaire',
     modelType: 'demi-manches',
-    price: 24.99,
+    price: 27.99,
+    compareAt: 44.99,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [
@@ -191,6 +193,7 @@ export const products = [
     badge: 'Maintien renforcé',
     modelType: 'manches-longues',
     price: 29.99,
+    compareAt: 49.99,
     colors: ['Noir', 'Gris chiné', 'Blanc'],
     colorImages: {
       Noir: [
@@ -257,7 +260,8 @@ export const products = [
     tagline: 'Testez l’ensemble de nos 3 coupes ergonomiques en un seul pack à tarif avantageux.',
     badge: 'Offre Découverte',
     modelType: 'pack-decouverte',
-    price: 44.99,
+    price: 54.99,
+    compareAt: 79.99,
     colors: ['Noir', 'Blanc', 'Gris'],
     colorImages: {
       Noir: [

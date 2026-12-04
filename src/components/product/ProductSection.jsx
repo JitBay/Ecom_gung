@@ -21,6 +21,7 @@ import { badges, badgesEn, benefits, benefitsEn, colors, discoveryCategories, st
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePricing } from '../../context/PricingContext.jsx';
 import { useScrolledPast } from '../../lib/hooks.js';
 import { trackViewContent } from '../../lib/analytics.js';
 import { resolveShopifyVariantId } from '../../lib/shopify.js';
@@ -30,6 +31,7 @@ import './ProductSection.css';
 
 export default function ProductSection({ initialModelHandle, onModelChange, showModelSelector = true, isDiscoveryOffer = false }) {
   const { lang, t } = useLanguage();
+  const { getPricing } = usePricing();
   const isDiscovery = isDiscoveryOffer || initialModelHandle === 'pack-decouverte';
   const cutsList = useMemo(() => products.slice(0, 3), []);
   const [selectedHandle, setSelectedHandle] = useState(
@@ -48,30 +50,34 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
   const localizedModel = getLocalizedProduct(currentModel, lang);
   const [selectedColor, setSelectedColor] = useState(currentModel.colors[0] || 'Noir');
 
+  const activeHandle = isDiscovery ? 'pack-decouverte' : currentModel.handle;
+  const activeVariantId = resolveShopifyVariantId({
+    handle: activeHandle,
+    color: selectedColor,
+    size: 'L',
+  });
+  const livePricing = getPricing(activeHandle, activeVariantId);
+
   useEffect(() => {
     trackViewContent({
-      id: currentModel.handle,
+      id: activeHandle,
       title: localizedModel.title,
-      price: currentModel.price,
+      price: livePricing.price,
     });
     // FIX #4 — Wait one frame so <title> is updated before reading document.title
     const raf = requestAnimationFrame(() => {
       trackShopifyProductView({
-        handle: isDiscovery ? 'pack-decouverte' : currentModel.handle,
-        productGid: SHOPIFY_PRODUCT_GIDS[isDiscovery ? 'pack-decouverte' : currentModel.handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
-        variantGid: resolveShopifyVariantId({
-          handle: isDiscovery ? 'pack-decouverte' : currentModel.handle,
-          color: selectedColor,
-          size: 'M',
-        }),
+        handle: activeHandle,
+        productGid: SHOPIFY_PRODUCT_GIDS[activeHandle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
+        variantGid: activeVariantId,
         name: localizedModel.title || currentModel.title,
         variantName: selectedColor || 'Standard',
-        price: String(currentModel.price || '19.99'),
+        price: String(livePricing.price),
         quantity: 1,
       });
     });
     return () => cancelAnimationFrame(raf);
-  }, [currentModel.handle, currentModel.price, localizedModel.title, selectedColor, isDiscovery]);
+  }, [activeHandle, activeVariantId, livePricing.price, localizedModel.title, currentModel.title, selectedColor]);
 
   const availableColors = useMemo(() => {
     return currentModel.colors.map((c) => {
@@ -95,12 +101,14 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           id: 1,
           qty: 3,
           isDiscoveryPack: true,
+          perUnit: livePricing.discoveryPerUnit,
           title: lang === 'fr' ? 'Pack Découverte — 3 Coupes' : 'Discovery Pack — 3 Fits',
           subtitle:
             lang === 'fr'
-              ? '1 Débardeur + 1 Demi-manches + 1 Manches longues inclus ($15.00 pièce)'
-              : '1 Tank Top + 1 Short Sleeve + 1 Long Sleeve ($15.00 each)',
-          price: 44.99,
+              ? `1 Débardeur + 1 Demi-manches + 1 Manches longues inclus ($${livePricing.discoveryPerUnit} pièce)`
+              : `1 Tank Top + 1 Short Sleeve + 1 Long Sleeve ($${livePricing.discoveryPerUnit} each)`,
+          price: livePricing.price,
+          compareAt: livePricing.compareAt,
           badge: lang === 'fr' ? 'Pack 3 Coupes' : '3-Fit Bundle',
           freeShipping: true,
           highlight: true,
@@ -108,7 +116,10 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       ];
     }
 
-    const { single: p1, threePack: p3, perUnit } = getThreePackPricing(currentModel.price);
+    const { single: p1, compareAt: c1, threePack: p3, threePackCompareAt: c3, perUnit } = getThreePackPricing(
+      livePricing.price,
+      livePricing.compareAt
+    );
 
     let nounEn = 'Tank';
     let nounPluralEn = 'Tanks';
@@ -140,6 +151,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           ? `Seulement $${perUnit} chacun · Appliqué automatiquement au paiement`
           : `$${perUnit} each · Applied automatically at checkout`,
         price: p3,
+        compareAt: c3,
         badge: lang === 'fr' ? 'Le plus populaire' : 'Most popular',
         freeShipping: true,
         highlight: true,
@@ -152,11 +164,12 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           ? `1 ${nounFr.toLowerCase()} · Livraison suivie gratuite`
           : `Single ${nounEn.toLowerCase()} · Free tracked US shipping`,
         price: p1,
+        compareAt: c1,
         badge: '',
         freeShipping: true,
       },
     ];
-  }, [currentModel.handle, currentModel.price, isDiscovery, lang]);
+  }, [currentModel.handle, livePricing.price, livePricing.compareAt, livePricing.discoveryPerUnit, isDiscovery, lang]);
 
   const [bundleId, setBundleId] = useState(isDiscovery ? 1 : 3);
   const bundle = modelBundles.find((b) => b.id === bundleId) || modelBundles[0];
@@ -377,7 +390,9 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       image: itemImage,
       color: colorHex[selectedColor] || '#1a1a1a',
       price: bundle.price,
-      unitPrice: currentModel.price,
+      compareAt: bundle.compareAt || null,
+      unitPrice: livePricing.price,
+      unitCompareAt: livePricing.compareAt || null,
       freeShipping: Boolean(bundle.freeShipping),
       bundleId: bundle.id,
       isTwoPlusOne: Boolean(bundle.isTwoPlusOne),
@@ -425,7 +440,9 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       detail,
       image: itemImage,
       price: bundle.price,
-      unitPrice: currentModel.price,
+      compareAt: bundle.compareAt || null,
+      unitPrice: livePricing.price,
+      unitCompareAt: livePricing.compareAt || null,
       qty: 1,
       freeShipping: Boolean(bundle.freeShipping),
       bundleId: bundle.id,
@@ -440,7 +457,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         size: v.size,
       })),
     };
-  }, [chosen, currentModel.handle, bundle, localizedModel.title, currentImages, availableColors, t, lang]);
+  }, [chosen, currentModel.handle, bundle, livePricing.price, livePricing.compareAt, localizedModel.title, currentImages, availableColors, t, lang]);
 
   const shipDate = new Date(Date.now() + 2 * 864e5).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', {
     month: 'long',
@@ -475,10 +492,13 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <JudgeMeBadge handle={isDiscovery ? 'pack-decouverte' : currentModel.handle} />
         </div>
 
-        {/* 3. Honest pricing — no fake compare-at prices */}
+        {/* 3. Live Shopify pricing & compare-at price */}
         <div className="product__top-pricing">
           <div className="product__top-price-row">
             <span className="product__top-price">{price(bundle.price)}</span>
+            {bundle.compareAt && bundle.compareAt > bundle.price && (
+              <s className="product__top-compare">{price(bundle.compareAt)}</s>
+            )}
             {bundle.isTwoPlusOne && (
               <span className="product__top-badge">
                 {lang === 'fr' ? '2 Achetés, 1 OFFERT' : 'Buy 2, Get 1 FREE'}
@@ -488,15 +508,15 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <p className="product__top-subtext">
             {isDiscovery
               ? (lang === 'fr'
-                ? '3 coupes incluses — $15.00 par pièce'
-                : 'All 3 fits included — $15.00 each')
+                ? `3 coupes incluses — $${livePricing.discoveryPerUnit} par pièce`
+                : `All 3 fits included — $${livePricing.discoveryPerUnit} each`)
               : bundle.isTwoPlusOne
                 ? (lang === 'fr'
                   ? `3 pour ${price(bundle.price)} — seulement $${bundle.perUnit} chacun`
                   : `3 for ${price(bundle.price)} — just $${bundle.perUnit} each`)
                 : (lang === 'fr'
-                  ? `Ou prenez le pack de 3 pour ${price(getThreePackPricing(currentModel.price).threePack)} ($${getThreePackPricing(currentModel.price).perUnit} chacun)`
-                  : `Or 3 for ${price(getThreePackPricing(currentModel.price).threePack)} — just $${getThreePackPricing(currentModel.price).perUnit} each`)}
+                  ? `Ou prenez le pack de 3 pour ${price(livePricing.threePackPrice)} ($${livePricing.threePackPerUnit} chacun)`
+                  : `Or 3 for ${price(livePricing.threePackPrice)} — just $${livePricing.threePackPerUnit} each`)}
           </p>
         </div>
 

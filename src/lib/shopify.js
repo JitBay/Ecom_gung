@@ -391,13 +391,12 @@ function resolveCartVariantEntries(lines = []) {
     const lineQty = Math.max(1, parseInt(line.qty, 10) || 1);
     const detailText = typeof line.detail === 'string' ? line.detail.trim() : '';
 
-    // 1. Pack Découverte (Single dedicated Shopify product at 44.99 $ USD)
+    // 1. Pack Découverte (Single dedicated Shopify product)
     const isDiscovery =
       line.handle === 'pack-decouverte' ||
       Boolean(line.isDiscoveryPack) ||
       (typeof line.id === 'string' && line.id.includes('pack-decouverte')) ||
-      (typeof line.title === 'string' && /pack.*d[eé]couverte|discovery/i.test(line.title)) ||
-      (Number(line.price) === 44.99 && line.bundleId !== 1);
+      (typeof line.title === 'string' && /pack.*d[eé]couverte|discovery/i.test(line.title));
 
     if (isDiscovery) {
       addEntry(resolveShopifyVariantId({ ...line, handle: 'pack-decouverte', isDiscoveryPack: true }), lineQty, detailText);

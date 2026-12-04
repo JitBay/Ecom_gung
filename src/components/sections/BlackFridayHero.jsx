@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePricing } from '../../context/PricingContext.jsx';
+import { price } from '../../lib/format.js';
 import './BlackFridayHero.css';
 
 export default function BlackFridayHero({
@@ -9,27 +11,31 @@ export default function BlackFridayHero({
   showChips = true,
 }) {
   const { dict, lang } = useLanguage();
+  const { getPricing } = usePricing();
   const navigate = useNavigate();
+  const discoveryPriceStr = price(getPricing('pack-decouverte').price);
 
   const renderText = slim ? false : showText;
   const renderChips = slim ? false : showChips;
 
-  const offer = dict.black_friday?.hero || {
-    eyebrow: lang === 'fr' ? 'Offre Pack 3 · Collection Vela Sculpt™' : 'Bundle & Save · Vela Sculpt™ Collection',
-    kicker: lang === 'fr' ? 'Offre permanente' : '3-Pack Value',
-    discount: lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
-    regularPrice: '',
+  const baseOffer = dict.black_friday?.hero || {};
+  const offer = {
+    eyebrow:
+      baseOffer.eyebrow ||
+      (lang === 'fr' ? 'Offre Pack 3 · Collection Vela Sculpt™' : 'Bundle & Save · Vela Sculpt™ Collection'),
+    kicker: baseOffer.kicker || (lang === 'fr' ? 'Offre Pack 3' : '3-Pack Value'),
+    discount: baseOffer.discount || (lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE'),
     text:
       lang === 'fr'
-        ? 'Ajoutez 3 pièces à votre panier et ne payez que 2 — appliqué automatiquement au paiement sur toutes nos coupes.'
-        : 'Get 3 items for the price of 2 across every Vela Sculpt™ cut — applied automatically at checkout.',
+        ? `Ajoutez 3 pièces à votre panier et ne payez que 2 — appliqué automatiquement au paiement sur toutes nos coupes. Ou découvrez les 3 coupes dans notre Pack Découverte à ${discoveryPriceStr}.`
+        : `Get 3 items for the price of 2 across every Vela Sculpt™ cut — applied automatically at checkout. Or try all 3 fits in our ${discoveryPriceStr} Discovery Pack.`,
     chips: [
       lang === 'fr' ? '2 achetés = 1 offert' : 'Buy 2, Get 1 FREE',
-      lang === 'fr' ? 'Pack Découverte à 44,99 $' : 'Discovery Pack at $44.99',
+      lang === 'fr' ? `Pack Découverte à ${discoveryPriceStr}` : `Discovery Pack at ${discoveryPriceStr}`,
       lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
       lang === 'fr' ? 'Échange de taille gratuit' : 'Free size exchange',
     ],
-    cta: lang === 'fr' ? 'Voir nos modèles' : 'Shop the Collection',
+    cta: baseOffer.cta || (lang === 'fr' ? 'Voir nos modèles' : 'Shop the Collection'),
   };
 
   const handleScrollToDeal = (e) => {

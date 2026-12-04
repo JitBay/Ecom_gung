@@ -9,6 +9,7 @@ import BlackFridayStrip from '../components/sections/BlackFridayStrip.jsx';
 import { brand } from '../data/site.js';
 import { discoveryCategories } from '../data/product.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePricing } from '../context/PricingContext.jsx';
 import { price } from '../lib/format.js';
 import { lazyRetry } from '../lib/lazyRetry.js';
 import './PackDecouverteLanding.css';
@@ -21,6 +22,8 @@ const CustomerReviews = lazyRetry(() => import('../components/sections/CustomerR
 
 export default function PackDecouverteLanding() {
   const { lang, t, dict } = useLanguage();
+  const { getPricing } = usePricing();
+  const discovery = getPricing('pack-decouverte');
   const trustItems = dict.home?.trust || [];
 
   useEffect(() => {
@@ -87,7 +90,9 @@ export default function PackDecouverteLanding() {
         <div className="container pdl-hero__grid">
           <div className="pdl-hero__content">
             <span className="pdl-hero__badge">
-              {lang === 'fr' ? 'Pack Découverte · 3 coupes · 44,99 $' : 'Discovery Pack · 3 Fits · $44.99'}
+              {lang === 'fr'
+                ? `Pack Découverte · 3 coupes · ${price(discovery.price)}`
+                : `Discovery Pack · 3 Fits · ${price(discovery.price)}`}
             </span>
 
             <div className="pdl-hero__rating">
@@ -140,7 +145,11 @@ export default function PackDecouverteLanding() {
                   <Icon name="check" size={14} strokeWidth={3} />
                 </span>
                 <span>
-                  <strong>{lang === 'fr' ? '3 coupes pour 44,99 $ ($15 pièce) :' : '3 fits for $44.99 ($15.00 each):'}</strong>{' '}
+                  <strong>
+                    {lang === 'fr'
+                      ? `3 coupes pour ${price(discovery.price)} ($${discovery.discoveryPerUnit} pièce) :`
+                      : `3 fits for ${price(discovery.price)} ($${discovery.discoveryPerUnit} each):`}
+                  </strong>{' '}
                   {lang === 'fr'
                     ? 'livraison suivie gratuite aux États-Unis et échange de taille gratuit.'
                     : 'includes free tracked US shipping and free size exchange.'}
@@ -150,7 +159,9 @@ export default function PackDecouverteLanding() {
 
             <div className="pdl-hero__cta-group">
               <a href="#product" className="btn btn--dark pdl-hero__cta">
-                {lang === 'fr' ? 'Offre Pack Découverte 3 coupes à 44,99 $' : 'Discovery Pack Offer 3 Fits at $44.99'}{' '}
+                {lang === 'fr'
+                  ? `Offre Pack Découverte 3 coupes à ${price(discovery.price)}`
+                  : `Discovery Pack Offer 3 Fits at ${price(discovery.price)}`}{' '}
                 <Icon name="arrow" size={16} />
               </a>
             </div>
@@ -167,9 +178,11 @@ export default function PackDecouverteLanding() {
 
           <div className="pdl-hero__visual">
             <div className="pdl-hero__card">
-              <span className="pdl-hero__card-save">
-                {lang === 'fr' ? '-40% de réduction' : '-40% SAVINGS'}
-              </span>
+              {discovery.singleSavingsPct > 0 && (
+                <span className="pdl-hero__card-save">
+                  {lang === 'fr' ? `-${discovery.singleSavingsPct}%` : `SAVE ${discovery.singleSavingsPct}%`}
+                </span>
+              )}
               <div className="pdl-hero__img-wrap">
                 <img
                   src="/images/products/image-decouverte.webp"
@@ -202,8 +215,10 @@ export default function PackDecouverteLanding() {
                   </div>
                 </div>
                 <div className="pdl-hero__card-price">
-                  <strong>44,99 $</strong>
-                  <s>104,97 $</s>
+                  <strong>{price(discovery.price)}</strong>
+                  {discovery.compareAt && discovery.compareAt > discovery.price && (
+                    <s>{price(discovery.compareAt)}</s>
+                  )}
                 </div>
               </div>
             </div>
@@ -258,8 +273,8 @@ export default function PackDecouverteLanding() {
             <div className="pdl-value-strip__content">
               <h3>
                 {lang === 'fr'
-                  ? 'Pack Découverte 3 Coupes — 44,99 $ (soit 15,00 $ par pièce)'
-                  : '3-Fit Discovery Pack — $44.99 ($15.00 per shirt)'}
+                  ? `Pack Découverte 3 Coupes — ${price(discovery.price)} (soit $${discovery.discoveryPerUnit} par pièce)`
+                  : `3-Fit Discovery Pack — ${price(discovery.price)} ($${discovery.discoveryPerUnit} each)`}
               </h3>
               <p>
                 {lang === 'fr'
@@ -269,7 +284,10 @@ export default function PackDecouverteLanding() {
             </div>
             <div className="pdl-value-strip__action">
               <div className="pdl-value-strip__price">
-                <strong>$44.99</strong>
+                <strong>{price(discovery.price)}</strong>
+                {discovery.compareAt && discovery.compareAt > discovery.price && (
+                  <s>{price(discovery.compareAt)}</s>
+                )}
               </div>
               <a href="#product" className="btn btn--gold">
                 {lang === 'fr' ? 'Personnaliser mon pack' : 'Customize My Pack'}

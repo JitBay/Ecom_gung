@@ -8,6 +8,7 @@ import { price } from '../lib/format.js';
 import { getResponsiveSrcSet } from '../lib/responsiveImage.js';
 import { lazyRetry } from '../lib/lazyRetry.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePricing } from '../context/PricingContext.jsx';
 import './HomePage.css';
 
 const QualitySection = lazyRetry(() => import('../components/sections/QualitySection.jsx'), 'home_quality');
@@ -21,11 +22,8 @@ const bestSellersBase = [
     defaultColor: 'Noir',
     titleFr: 'Pack Découverte — 3 coupes',
     titleEn: 'Discovery Pack — 3 Fits',
-    taglineFr: '1 débardeur + 1 demi-manches + 1 manches longues inclus · $15.00 pièce',
-    taglineEn: '1 Tank Top + 1 Short Sleeve + 1 Long Sleeve included · $15.00 each',
     badgeFr: 'Pack 3 Coupes',
     badgeEn: '3-Fit Bundle',
-    price: 44.99,
     urlBase: '/products/pack-decouverte',
     offerBadge: true,
     colorData: {
@@ -56,7 +54,6 @@ const bestSellersBase = [
     taglineEn: 'Discreet and breathable core support under shirts & tees',
     badgeFr: 'Débardeur invisible',
     badgeEn: 'Invisible Tank Top',
-    price: 19.99,
     urlBase: '/products/vela-sculpt-sans-manches',
     offerBadge: true,
     colorData: {
@@ -92,7 +89,6 @@ const bestSellersBase = [
     taglineEn: '100% invisible under office shirts & polos',
     badgeFr: 'Plus populaire',
     badgeEn: 'Most Popular',
-    price: 24.99,
     urlBase: '/products/vela-sculpt-demi-manches',
     offerBadge: true,
     colorData: {
@@ -123,7 +119,6 @@ const bestSellersBase = [
     taglineEn: 'Full upper-body sculpting & reinforced back support',
     badgeFr: 'Maintien intégral',
     badgeEn: 'Full Body Support',
-    price: 29.99,
     urlBase: '/products/vela-sculpt-manches-longues',
     offerBadge: true,
     colorData: {
@@ -149,15 +144,23 @@ const bestSellersBase = [
 
 function BestSellerCard({ p, lang, t }) {
   const { search } = useLocation();
+  const { getPricing } = usePricing();
   const [selectedColor, setSelectedColor] = useState(p.defaultColor);
   const [hoverColor, setHoverColor] = useState(null);
 
+  const live = getPricing(p.handle);
   const activeColorKey = hoverColor || selectedColor;
   const colorInfo = p.colorData[activeColorKey] || p.colorData[p.defaultColor] || Object.values(p.colorData)[0];
 
   const title = lang === 'fr' ? p.titleFr : p.titleEn;
-  const badge = lang === 'fr' ? p.badgeFr : p.badgeEn;
-  const tagline = lang === 'fr' ? p.taglineFr : p.taglineEn;
+  const tagline =
+    p.handle === 'pack-decouverte'
+      ? lang === 'fr'
+        ? `1 débardeur + 1 demi-manches + 1 manches longues · $${live.discoveryPerUnit} pièce`
+        : `1 Tank Top + 1 Short Sleeve + 1 Long Sleeve · $${live.discoveryPerUnit} each`
+      : lang === 'fr'
+        ? p.taglineFr
+        : p.taglineEn;
 
   const targetUrl = p.urlBase.includes('#')
     ? productUrl(p.urlBase, null, search)
@@ -216,7 +219,7 @@ function BestSellerCard({ p, lang, t }) {
             </span>
             <strong className="ixh-card__stamp-main">
               {p.handle === 'pack-decouverte'
-                ? (lang === 'fr' ? '44,99 $' : '$44.99')
+                ? price(live.price)
                 : (lang === 'fr' ? '1 OFFERT' : 'GET 1 FREE')}
             </strong>
           </Link>
@@ -231,7 +234,10 @@ function BestSellerCard({ p, lang, t }) {
         {tagline && <p className="ixh-card__tagline">{tagline}</p>}
 
         <div className="ixh-card__price-row">
-          <span className="ixh-card__price">{price(p.price)}</span>
+          <span className="ixh-card__price">{price(live.price)}</span>
+          {live.compareAt && live.compareAt > live.price && (
+            <s className="ixh-card__compare">{price(live.compareAt)}</s>
+          )}
         </div>
 
         <div className="ixh-card__sw-wrap">
@@ -296,6 +302,8 @@ const lifestyleItems = [
 
 export default function HomePage() {
   const { lang, t, dict } = useLanguage();
+  const { getPricing } = usePricing();
+  const discoveryPricing = getPricing('pack-decouverte');
   const { search } = useLocation();
   const railRef = useRef(null);
   const thumbRef = useRef(null);
@@ -384,7 +392,9 @@ export default function HomePage() {
             <p className="ixh-hero__text">{t('home.hero_text')}</p>
             <div className="ixh-hero__btns">
               <Link to={productUrl('/products/pack-decouverte', null, search)} className="ixh-btn ixh-btn--gold">
-                {lang === 'fr' ? 'Offre Pack Découverte 3 coupes à 44,99 $' : 'Discovery Pack Offer 3 Fits at $44.99'}
+                {lang === 'fr'
+                  ? `Offre Pack Découverte 3 coupes à ${price(discoveryPricing.price)}`
+                  : `Discovery Pack Offer 3 Fits at ${price(discoveryPricing.price)}`}
               </Link>
               <a
                 href="#bestsellers"

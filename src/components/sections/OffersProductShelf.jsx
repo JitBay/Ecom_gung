@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { price } from '../../lib/format.js';
 import { getResponsiveSrcSet } from '../../lib/responsiveImage.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePricing } from '../../context/PricingContext.jsx';
 import '../../pages/HomePage.css';
 import './OffersProductShelf.css';
 
@@ -13,10 +14,9 @@ const offersCardsData = [
     defaultColor: 'Noir',
     titleFr: 'Vela Sculpt™ sans manches',
     titleEn: 'Vela Sculpt™ Sleeveless',
-    taglineFr: 'Pack 3 débardeurs · 2 achetés + 1 offert · Soit 13,33 $ / unité',
-    taglineEn: 'Pack of 3 tank tops · Buy 2 Get 1 Free · $13.33 each',
+    nounPluralFr: 'débardeurs',
+    nounPluralEn: 'tank tops',
     badge: '2+1',
-    price: 39.98,
     urlBase: '/products/vela-sculpt-sans-manches',
     colorData: {
       Noir: {
@@ -47,10 +47,9 @@ const offersCardsData = [
     defaultColor: 'Blanc',
     titleFr: 'Vela Sculpt™ demi-manches',
     titleEn: 'Vela Sculpt™ Short Sleeves',
-    taglineFr: 'Pack 3 T-shirts · 2 achetés + 1 offert · Soit 16,66 $ / unité',
-    taglineEn: 'Pack of 3 T-shirts · Buy 2 Get 1 Free · $16.66 each',
+    nounPluralFr: 'T-shirts',
+    nounPluralEn: 'shirts',
     badge: '2+1',
-    price: 49.98,
     urlBase: '/products/vela-sculpt-demi-manches',
     colorData: {
       Blanc: {
@@ -76,10 +75,9 @@ const offersCardsData = [
     defaultColor: 'Gris chiné',
     titleFr: 'Vela Sculpt™ manches longues',
     titleEn: 'Vela Sculpt™ Long Sleeves',
-    taglineFr: 'Pack 3 T-shirts · 2 achetés + 1 offert · Soit 19,99 $ / unité',
-    taglineEn: 'Pack of 3 long sleeves · Buy 2 Get 1 Free · $19.99 each',
+    nounPluralFr: 'manches longues',
+    nounPluralEn: 'long sleeves',
     badge: '2+1',
-    price: 59.98,
     urlBase: '/products/vela-sculpt-manches-longues',
     colorData: {
       'Gris chiné': {
@@ -102,6 +100,8 @@ const offersCardsData = [
 ];
 
 function OfferProductCard({ p, lang, t }) {
+  const { getPricing } = usePricing();
+  const live = getPricing(p.handle);
   const [selectedColor, setSelectedColor] = useState(p.defaultColor);
   const [hoverColor, setHoverColor] = useState(null);
 
@@ -109,7 +109,10 @@ function OfferProductCard({ p, lang, t }) {
   const colorInfo = p.colorData[activeColorKey] || p.colorData[p.defaultColor] || Object.values(p.colorData)[0];
 
   const title = lang === 'fr' ? p.titleFr : p.titleEn;
-  const tagline = lang === 'fr' ? p.taglineFr : p.taglineEn;
+  const tagline =
+    lang === 'fr'
+      ? `Pack 3 ${p.nounPluralFr} · 2 achetés + 1 offert · $${live.threePackPerUnit} chacun`
+      : `Pack of 3 ${p.nounPluralEn} · Buy 2 Get 1 Free · $${live.threePackPerUnit} each`;
   const activeColorName = t('color_names.' + activeColorKey, activeColorKey);
 
   const targetUrl = `${p.urlBase}?color=${encodeURIComponent(activeColorKey)}`;
@@ -153,7 +156,10 @@ function OfferProductCard({ p, lang, t }) {
         {tagline && <p className="ixh-card__tagline">{tagline}</p>}
 
         <div className="ixh-card__price-row">
-          <span className="ixh-card__price">{price(p.price)}</span>
+          <span className="ixh-card__price">{price(live.threePackPrice)}</span>
+          {live.threePackCompareAt && live.threePackCompareAt > live.threePackPrice && (
+            <s className="ixh-card__compare">{price(live.threePackCompareAt)}</s>
+          )}
         </div>
 
         <div className="ixh-card__sw-wrap">

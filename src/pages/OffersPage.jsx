@@ -5,9 +5,13 @@ import OffersProductShelf from '../components/sections/OffersProductShelf.jsx';
 import ProductSection from '../components/product/ProductSection.jsx';
 import { brand } from '../data/site.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePricing } from '../context/PricingContext.jsx';
+import { price } from '../lib/format.js';
 
 export default function OffersPage() {
   const { lang } = useLanguage();
+  const { getPricing } = usePricing();
+  const discoveryPrice = price(getPricing('pack-decouverte').price);
 
   useEffect(() => {
     document.title =
@@ -30,17 +34,17 @@ export default function OffersPage() {
             gap: 8,
             padding: '10px 20px',
             borderRadius: 999,
-            background: 'rgba(184, 147, 86, 0.12)',
-            border: '1px solid rgba(184, 147, 86, 0.35)',
-            color: '#8c6827',
+            background: 'var(--brand-tint)',
+            border: '1px solid var(--brand-border)',
+            color: 'var(--brand-dark)',
             fontSize: 13,
             fontWeight: 600,
             textDecoration: 'none',
           }}
         >
           {lang === 'fr'
-            ? '✨ Découvrir l\'offre Pack Découverte 3 coupes à 44,99 $ →'
-            : '✨ Explore the Discovery Pack 3 Fits at $44.99 offer →'}
+            ? `✨ Découvrir l'offre Pack Découverte 3 coupes à ${discoveryPrice} →`
+            : `✨ Explore the Discovery Pack 3 Fits at ${discoveryPrice} offer →`}
         </Link>
       </div>
 

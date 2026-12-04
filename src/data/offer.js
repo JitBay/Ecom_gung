@@ -39,16 +39,27 @@ export function getActiveOfferEndDate() {
 }
 
 /**
- * Computes the honest 3-pack price (price of 2 units) and per-unit price.
+ * Computes the 3-pack price (price of 2 units), 3-pack compare-at (3 x single compare-at),
+ * and per-unit price rounded to 2 decimals.
  */
-export function getThreePackPricing(unitPrice) {
-  const single = Number(unitPrice) || 19.99;
+export function getThreePackPricing(unitPrice, unitCompareAt = null) {
+  const single = Number(unitPrice) || 24.99;
+  const compareAt =
+    unitCompareAt && Number(unitCompareAt) > single
+      ? Math.round(Number(unitCompareAt) * 100) / 100
+      : null;
   const threePack = Math.round(single * 2 * 100) / 100;
-  const perUnit = Math.round((threePack / 3) * 100) / 100;
+  const threePackCompareAt = compareAt ? Math.round(compareAt * 3 * 100) / 100 : null;
+  const perUnit = (threePack / 3).toFixed(2);
+  const savings = threePackCompareAt
+    ? Math.round((threePackCompareAt - threePack) * 100) / 100
+    : single;
   return {
     single,
+    compareAt,
     threePack,
-    perUnit: perUnit.toFixed(2),
-    savings: single,
+    threePackCompareAt,
+    perUnit,
+    savings,
   };
 }

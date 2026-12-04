@@ -3,6 +3,7 @@ import { redirectToShopifyCheckout, resolveShopifyVariantId, syncShopifyCart } f
 import { trackAddToCart } from '../lib/analytics.js';
 import { SHOPIFY_PRODUCT_GIDS, trackShopifyAddToCart } from '../lib/shopifyAnalytics.js';
 import { useLanguage } from './LanguageContext.jsx';
+import { usePricing } from './PricingContext.jsx';
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = 'vela_labs_cart_v1';
@@ -82,6 +83,7 @@ function getInitialCartLines() {
 export function CartProvider({ children }) {
   const languageCtx = useLanguage();
   const activeLang = languageCtx?.lang;
+  const { getPricing } = usePricing();
   const [lines, setLines] = useState(getInitialCartLines);
 
   const [open, setOpen] = useState(false);
@@ -168,7 +170,7 @@ export function CartProvider({ children }) {
             variantGid: `gid://shopify/ProductVariant/${vId}`,
             name: line.title || 'Vela Sculpt™',
             variantName: line.detail || 'Standard',
-            price: String(line.price || '19.99'),
+            price: String(line.price || '24.99'),
             quantity: lineQty,
           },
         ]);
@@ -206,7 +208,46 @@ export function CartProvider({ children }) {
       }
     };
 
-    const count = lines.reduce((n, l) => {
+    // Hydrate every cart line with live Shopify variant price & compareAtPrice
+    const resolvedLines = lines.map((l) => {
+      const handle = l.isDiscoveryPack ? 'pack-decouverte' : (l.handle || getProductCategory(l));
+      const vId = resolveShopifyVariantId(l);
+      const live = getPricing(handle, vId);
+      const isTwoPlusOne = Boolean(l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3');
+
+      if (l.isDiscoveryPack || handle === 'pack-decouverte') {
+        return {
+          ...l,
+          handle: 'pack-decouverte',
+          isDiscoveryPack: true,
+          price: live.price,
+          unitPrice: live.price,
+          compareAt: live.compareAt,
+          unitCompareAt: live.compareAt,
+        };
+      }
+      if (isTwoPlusOne) {
+        return {
+          ...l,
+          handle,
+          isTwoPlusOne: true,
+          price: live.threePackPrice,
+          unitPrice: live.price,
+          compareAt: live.threePackCompareAt,
+          unitCompareAt: live.compareAt,
+        };
+      }
+      return {
+        ...l,
+        handle,
+        price: live.price,
+        unitPrice: live.price,
+        compareAt: live.compareAt,
+        unitCompareAt: live.compareAt,
+      };
+    });
+
+    const count = resolvedLines.reduce((n, l) => {
       let multiplier = 1;
       if (l.isDiscoveryPack || l.isTwoPlusOne || l.bundleId === 3 || String(l.bundleId) === '3') {
         multiplier = 3;
@@ -219,14 +260,14 @@ export function CartProvider({ children }) {
       }
       return n + multiplier * (l.qty || 1);
     }, 0);
-    const localTotal = lines.reduce((n, l) => n + l.qty * l.price, 0);
+    const localTotal = Math.round(resolvedLines.reduce((n, l) => n + l.qty * l.price, 0) * 100) / 100;
     const displayTotal =
       shopifyCart && typeof shopifyCart.subtotal === 'number' && shopifyCart.subtotal > 0
         ? shopifyCart.subtotal
         : localTotal;
 
     return {
-      lines,
+      lines: resolvedLines,
       open,
       setOpen,
       add,
@@ -240,7 +281,7 @@ export function CartProvider({ children }) {
       shopifyCart,
       shopifySubtotal: shopifyCart?.subtotal ?? null,
     };
-  }, [lines, open, isCheckingOut, activeLang, shopifyCart]);
+  }, [lines, open, isCheckingOut, activeLang, shopifyCart, getPricing]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

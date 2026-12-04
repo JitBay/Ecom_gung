@@ -322,7 +322,7 @@ export function trackShopifyProductView(product, hasUserConsent = true) {
       name: product.name || product.title || 'Vela Sculpt™',
       variantName: product.variantName || product.variantTitle || 'Standard',
       brand: product.brand ?? 'ZVAR',
-      price: String(product.price || '19.99'),
+      price: String(product.price || '24.99'),
       quantity: product.quantity ?? 1,
     };
 
@@ -374,7 +374,7 @@ export function trackShopifyAddToCart(cartId, products = [], hasUserConsent = tr
             name: p.name || p.title || 'Vela Sculpt™',
             variantName: p.variantName || p.variantTitle || 'Standard',
             brand: p.brand ?? 'ZVAR',
-            price: String(p.price || '19.99'),
+            price: String(p.price || '24.99'),
             quantity: p.quantity ?? 1,
           };
         }),

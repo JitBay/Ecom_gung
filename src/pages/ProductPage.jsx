@@ -16,6 +16,7 @@ import { brand } from '../data/site.js';
 import { fabric, shipping } from '../data/product.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePricing } from '../context/PricingContext.jsx';
 import { price } from '../lib/format.js';
 import { SHOPIFY_PRODUCT_GIDS, trackShopifyProductView } from '../lib/shopifyAnalytics.js';
 import { resolveShopifyVariantId } from '../lib/shopify.js';
@@ -36,9 +37,11 @@ const CustomerReviews = lazyRetry(() => import('../components/sections/CustomerR
 function DedicatedProductPage({ product }) {
   const navigate = useNavigate();
   const { lang, t, dict } = useLanguage();
+  const { getPricing } = usePricing();
   const trustItems = dict.home?.trust || [];
   const handle = product?.handle || 'vela-sculpt-sans-manches';
   const localized = getLocalizedProduct(product, lang);
+  const livePricing = getPricing(handle);
   const isSleeveless = handle === 'vela-sculpt-sans-manches';
 
   useEffect(() => {
@@ -82,7 +85,7 @@ function DedicatedProductPage({ product }) {
         '@type': 'Offer',
         url: `https://www.zvar-shop.com/products/${handle}`,
         priceCurrency: 'USD',
-        price: String(product?.price || '19.99'),
+        price: String(livePricing.price),
         priceValidUntil: '2026-12-31',
         availability: 'https://schema.org/InStock',
         seller: {
@@ -91,7 +94,7 @@ function DedicatedProductPage({ product }) {
         },
       },
     });
-  }, [lang, localized.title, handle, product?.price]);
+  }, [lang, localized.title, handle, livePricing.price]);
 
   return (
     <div className={`product-page-wrap ${handle}-product ${isSleeveless ? 'sleeveless-product' : ''}`}>
@@ -253,9 +256,11 @@ function DedicatedProductPage({ product }) {
  */
 function ClassicProductPage({ product }) {
   const { lang, t } = useLanguage();
+  const { getPricing } = usePricing();
   const [searchParams] = useSearchParams();
   const paramColor = searchParams.get('color');
   const localized = getLocalizedProduct(product, lang);
+  const livePricing = getPricing(product?.handle);
   const [color, setColor] = useState(product?.colors?.[0] || 'Noir');
   const [size, setSize] = useState('L');
   const [qty, setQty] = useState(1);
@@ -277,12 +282,12 @@ function ClassicProductPage({ product }) {
         variantGid: resolveShopifyVariantId({ handle: product.handle, color: finalColor, size: 'L' }),
         name: localized.title || product.title,
         variantName: finalColor,
-        price: String(product.price || '19.99'),
+        price: String(livePricing.price),
         quantity: 1,
       });
     });
     return () => cancelAnimationFrame(raf);
-  }, [product?.handle, paramColor]);
+  }, [product?.handle, paramColor, livePricing.price]);
 
   const handleSelectColor = (c) => {
     setColor(c);
@@ -308,8 +313,10 @@ function ClassicProductPage({ product }) {
       detail,
       image: currentImages[0] || product.images[0],
       color: colorHex[color] || '#1a1a1a',
-      price: product.price,
-      unitPrice: product.price,
+      price: livePricing.price,
+      compareAt: livePricing.compareAt || null,
+      unitPrice: livePricing.price,
+      unitCompareAt: livePricing.compareAt || null,
       freeShipping: true,
       qty,
     }, { replace: true });
@@ -390,7 +397,10 @@ function ClassicProductPage({ product }) {
           </p>
 
           <p className="pp__price">
-            <strong>{price(product.price)}</strong>
+            <strong>{price(livePricing.price)}</strong>
+            {livePricing.compareAt && livePricing.compareAt > livePricing.price && (
+              <s>{price(livePricing.compareAt)}</s>
+            )}
           </p>
 
           {product.colors && product.colors.length > 0 && (
