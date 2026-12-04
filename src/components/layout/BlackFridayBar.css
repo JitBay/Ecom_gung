@@ -1,63 +1,87 @@
-/* Clean static announcement offer bar — reserved 34px height (zero CLS, zero mobile marquee jank) */
+/* Scrolling marquee top announcement bar with optional docked Cyber Week copy + countdown */
 .ixbm-bar {
   position: relative;
   overflow: hidden;
   width: 100%;
   max-width: 100%;
-  min-height: 34px;
-  background: #111111;
-  color: #f5f5f4;
+  min-height: 36px;
+  contain: paint;
+  background: var(--ixbm-bg, #111111);
+  color: var(--ixbm-fg, #f5f5f4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   user-select: none;
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
 .ixbm-bar__link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.ixbm-bar__track {
+  display: flex;
+  width: max-content;
+  animation: ixbmScroll var(--ixbm-speed, 30s) linear infinite;
+  will-change: transform;
+}
+
+.ixbm-bar:hover .ixbm-bar__track {
+  animation-play-state: paused;
+}
+
+.ixbm-bar__run {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  width: 100%;
-  padding: 7px 14px;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-  text-align: center;
+  flex: none;
+}
+
+.ixbm-bar__segment {
+  display: inline-flex;
+  align-items: center;
 }
 
 .ixbm-bar__item {
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-family: 'Montserrat', var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.84);
+  padding: 11px 0;
   white-space: nowrap;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .ixbm-bar__item--hl {
   color: var(--brand);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-.ixbm-bar__sep {
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 12px;
+.ixbm-bar__star {
+  color: var(--brand);
+  font-size: 11px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.85;
 }
 
-.ixbm-bar__link--cyber {
-  cursor: default;
-}
-
-.ixbm-bar__text-link {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
+/* Right-pinned Cyber Week copy + countdown dock (auto-hidden after Dec 7 PT) */
+.ixbm-bar__cyber-dock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 28px;
+  background: linear-gradient(90deg, rgba(17, 17, 17, 0) 0%, #111111 22px, #111111 100%);
 }
 
 .ixbm-bar__copy-btn {
@@ -71,7 +95,7 @@
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -85,32 +109,60 @@
 .ixbm-bar__timer-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 4px;
   background: var(--brand);
   color: var(--brand-ink);
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
-  .ixbm-bar__extra {
-    display: none;
-  }
-  .ixbm-bar__link {
-    gap: 4px 8px;
-    padding: 6px 10px;
-  }
+@media (min-width: 1000px) {
   .ixbm-bar__item {
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    white-space: normal;
+    font-size: 13px;
+    padding: 11px 0;
+  }
+  .ixbm-bar__star {
+    padding: 0 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ixbm-bar__item {
+    font-size: 11.5px;
+    padding: 10px 0;
+  }
+  .ixbm-bar__star {
+    padding: 0 14px;
+  }
+  .ixbm-bar__cyber-dock {
+    padding: 0 8px 0 20px;
+    gap: 5px;
+  }
+  .ixbm-bar__copy-btn {
+    padding: 2px 7px;
+    font-size: 10.5px;
   }
   .ixbm-bar__timer-pill {
+    padding: 2px 6px;
     font-size: 10.5px;
-    padding: 2px 7px;
+  }
+}
+
+@keyframes ixbmScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ixbm-bar__track {
+    animation: none;
   }
 }
