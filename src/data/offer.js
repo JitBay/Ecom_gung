@@ -17,13 +17,13 @@ export const OFFER = {
   en: {
     short: 'Buy 2, Get 1 FREE',
     detail: 'Buy 2, Get 1 FREE — Applied automatically at checkout',
-    trustLine: 'Free tracked US shipping · Free size exchange · 30-day money-back guarantee',
+    trustLine: 'Free tracked US shipping · Free size exchange · 90-day money-back guarantee',
     shippingLine: 'Free tracked US shipping',
   },
   fr: {
     short: '2 Achetés = 1 OFFERT',
     detail: '2 Achetés = 1 OFFERT — Appliqué automatiquement au paiement',
-    trustLine: 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 30 jours',
+    trustLine: 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 90 jours',
     shippingLine: 'Livraison suivie gratuite',
   },
 };

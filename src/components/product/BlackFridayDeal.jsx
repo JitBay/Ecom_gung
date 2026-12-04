@@ -95,11 +95,11 @@ export default function BlackFridayDeal({ model, isDiscovery = false }) {
 
   const foot = isPack
     ? lang === 'fr'
-      ? 'Personnalisez vos 3 coupes ci-dessous · Garantie 30 jours'
-      : 'Customize your 3 fits below · 30-day money-back guarantee'
+      ? 'Personnalisez vos 3 coupes ci-dessous · Garantie 90 jours'
+      : 'Customize your 3 fits below · 90-day money-back guarantee'
     : lang === 'fr'
-      ? 'Remise appliquée automatiquement au paiement · Garantie 30 jours'
-      : 'Applied automatically at checkout · 30-day money-back guarantee';
+      ? 'Remise appliquée automatiquement au paiement · Garantie 90 jours'
+      : 'Applied automatically at checkout · 90-day money-back guarantee';
 
   return (
     <div className="ixbm-deal" id="bm-deal" role="note" aria-label={lang === 'fr' ? 'Offre Pack 3' : '3-Pack Bundle Offer'}>

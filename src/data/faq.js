@@ -21,9 +21,9 @@ export const faq = [
     a: 'La conception intègre des bandes de compression croisées dans le haut du dos qui stimulent les récepteurs proprioceptifs. Cela invite naturellement vos épaules à s’ouvrir et votre torse à se redresser, réduisant les tensions musculaires lors des longues stations assises ou debout.',
   },
   {
-    tag: 'Garantie 30 Jours',
-    q: 'Comment fonctionne la Garantie satisfait ou remboursé de 30 jours ?',
-    a: 'Vous disposez de 30 jours à compter de la réception de votre commande pour tester votre T-shirt Vela Sculpt™ dans votre quotidien. Si le confort, la taille ou le rendu ne vous apportent pas 100% de satisfaction, contactez simplement notre service client pour organiser votre retour et remboursement.',
+    tag: 'Garantie 90 Jours',
+    q: 'Comment fonctionne la Garantie satisfait ou remboursé de 90 jours ?',
+    a: 'Vous disposez de 90 jours à compter de la réception de votre commande pour tester votre T-shirt Vela Sculpt™ dans votre quotidien. Si le confort, la taille ou le rendu ne vous apportent pas 100% de satisfaction, contactez simplement notre service client pour organiser votre retour et remboursement.',
   },
   {
     tag: 'Entretien',
@@ -59,9 +59,9 @@ export const faqEn = [
     a: 'The upper back features crossed ergonomic compression bands that stimulate proprioceptive receptors. This naturally prompts your shoulders to roll back and your chest to open, relieving muscle tension during long hours seated or standing.',
   },
   {
-    tag: '30-Day Guarantee',
-    q: 'How does the 30-Day Money-Back Guarantee work?',
-    a: 'You have 30 days from delivery to test your Vela Sculpt™ shirt in your everyday life. If the comfort, fit, or look does not give you 100% satisfaction, simply email customer support for a hassle-free return and full refund.',
+    tag: '90-Day Guarantee',
+    q: 'How does the 90-Day Money-Back Guarantee work?',
+    a: 'You have 90 days from delivery to test your Vela Sculpt™ shirt in your everyday life. If the comfort, fit, or look does not give you 100% satisfaction, simply email customer support for a hassle-free return and full refund.',
   },
   {
     tag: 'Care',

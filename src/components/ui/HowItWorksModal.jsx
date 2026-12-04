@@ -41,17 +41,17 @@ export default function HowItWorksModal({ open, onClose }) {
         <div className="hiw-header">
           <span className="hiw-badge">
             <Icon name="shield" size={14} />
-            {lang === 'fr' ? 'Garantie satisfait ou remboursé 30 jours' : '30-Day Risk-Free Guarantee'}
+            {lang === 'fr' ? 'Garantie satisfait ou remboursé 90 jours' : '90-Day Risk-Free Guarantee'}
           </span>
           <h3 id="hiw-modal-title" className="hiw-title">
             {lang === 'fr'
-              ? 'Comment fonctionne l’essai 30 jours ?'
-              : 'How does the 30-day trial work?'}
+              ? 'Comment fonctionne l’essai 90 jours ?'
+              : 'How does the 90-day trial work?'}
           </h3>
           <p className="hiw-lead">
             {lang === 'fr'
-              ? 'Nous sommes tellement convaincus de l’efficacité et du confort de Vela Sculpt™ que nous vous laissons 30 jours complets pour le tester sans aucun risque.'
-              : 'We are so confident in the performance and all-day comfort of Vela Sculpt™ that we give you 30 full days to test it completely risk-free.'}
+              ? 'Nous sommes tellement convaincus de l’efficacité et du confort de Vela Sculpt™ que nous vous laissons 90 jours complets pour le tester sans aucun risque.'
+              : 'We are so confident in the performance and all-day comfort of Vela Sculpt™ that we give you 90 full days to test it completely risk-free.'}
           </p>
         </div>
 
@@ -77,8 +77,8 @@ export default function HowItWorksModal({ open, onClose }) {
             <div className="hiw-step__content">
               <strong>
                 {lang === 'fr'
-                  ? 'Portez-le et vivez avec pendant 30 jours'
-                  : 'Wear it & live in it for 30 days'}
+                  ? 'Portez-le et vivez avec pendant 90 jours'
+                  : 'Wear it & live in it for 90 days'}
               </strong>
               <p>
                 {lang === 'fr'

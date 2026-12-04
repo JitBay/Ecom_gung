@@ -32,14 +32,14 @@ export const nav = [
   },
   { label: 'Nos Packs & Offres', to: '/pages/offres' },
   { label: 'Pourquoi Zvar ?', to: '/pages/notre-technologie' },
-  { label: 'Garantie 30 Jours', to: '/pages/garantie' },
+  { label: 'Garantie 90 Jours', to: '/pages/garantie' },
   { label: 'Avis Clients', to: '/#reviews' },
 ];
 
 export const announcements = [
-  'Garantie satisfait ou remboursé de 30 jours',
+  'Garantie satisfait ou remboursé de 90 jours',
   'Livraison suivie 100% offerte en 6 à 12 jours ouvrés · Suivi complet en direct · club zvar',
-  'Garantie satisfait ou remboursé de 30 jours sans risque',
+  'Garantie satisfait ou remboursé de 90 jours sans risque',
 ];
 
 export const footerColumns = [
@@ -50,7 +50,7 @@ export const footerColumns = [
       { label: 'Tous nos modèles', to: '/collections/all' },
       { label: 'Nos Packs & Offres', to: '/pages/offres' },
       { label: 'Notre Technologie', to: '/pages/notre-technologie' },
-      { label: 'Garantie 30 Jours', to: '/pages/garantie' },
+      { label: 'Garantie 90 Jours', to: '/pages/garantie' },
       { label: 'Avis Vérifiés', to: '/#reviews' },
     ],
   },
@@ -68,7 +68,7 @@ export const footerColumns = [
     links: [
       { label: 'Politique de confidentialité', to: '/policies/privacy-policy' },
       { label: 'Conditions Générales de Vente CGV', to: '/policies/terms-of-service' },
-      { label: 'Politique de retour & remboursement · 30 jours', to: '/policies/refund-policy' },
+      { label: 'Politique de retour & remboursement · 90 jours', to: '/policies/refund-policy' },
       { label: 'Mentions légales', to: '/policies/legal-notice' },
     ],
   },
@@ -77,7 +77,7 @@ export const footerColumns = [
 export const policies = [
   { label: 'Politique de confidentialité', to: '/policies/privacy-policy' },
   { label: 'Conditions Générales de Vente CGV', to: '/policies/terms-of-service' },
-  { label: 'Retours & Remboursements · 30 jours', to: '/policies/refund-policy' },
+  { label: 'Retours & Remboursements · 90 jours', to: '/policies/refund-policy' },
   { label: 'Mentions légales', to: '/policies/legal-notice' },
 ];
 
@@ -86,8 +86,8 @@ export const payments = ['Visa', 'Mastercard', 'Apple Pay', 'American Express'];
 export const trustItems = [
   {
     icon: 'shield',
-    title: 'Garantie 30 Jours',
-    text: 'Testez l’effet gainant chez vous pendant 30 jours. Satisfait ou remboursé selon nos conditions.',
+    title: 'Garantie 90 Jours',
+    text: 'Testez l’effet gainant chez vous pendant 90 jours. Satisfait ou remboursé selon nos conditions.',
   },
   {
     icon: 'truck',

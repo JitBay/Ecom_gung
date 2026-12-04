@@ -33,7 +33,7 @@ export default function BlackFridayBar() {
         <span className="ixbm-bar__item">{copy.shippingLine}</span>
         <span className="ixbm-bar__sep ixbm-bar__extra" aria-hidden="true">·</span>
         <span className="ixbm-bar__item ixbm-bar__extra">
-          {lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back Guarantee'}
+          {lang === 'fr' ? 'Garantie 90 jours' : '90-Day Money-Back Guarantee'}
         </span>
       </a>
     </aside>

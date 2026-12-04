@@ -624,8 +624,8 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <div className="product__atc-trust-line">
             <span className="product__atc-trust-text">
               {lang === 'fr'
-                ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 30 jours'
-                : 'Free tracked US shipping · Free size exchange · 30-day money-back guarantee'}
+                ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 90 jours'
+                : 'Free tracked US shipping · Free size exchange · 90-day money-back guarantee'}
             </span>
           </div>
 
@@ -636,8 +636,8 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             <span className="product__guarantee-icon">🛡️</span>
             <p>
               {lang === 'fr'
-                ? 'Essayez-le pendant 30 jours. Pas convaincu ? Remboursement intégral sans poser de question.'
-                : 'Try it for 30 days. Don’t love it? Full refund — no questions asked.'}
+                ? 'Essayez-le pendant 90 jours. Pas convaincu ? Remboursement intégral sans poser de question.'
+                : 'Try it for 90 days. Don’t love it? Full refund — no questions asked.'}
             </p>
           </div>
 
@@ -710,7 +710,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
             <Icon name="truck" size={14} /> {lang === 'fr' ? 'Livraison suivie gratuite aux USA' : 'Free tracked US shipping'}
           </span>
           <span>
-            <Icon name="shield" size={14} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé 30j' : '30-Day Money-Back Guarantee'}
+            <Icon name="shield" size={14} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé 90j' : '90-Day Money-Back Guarantee'}
           </span>
         </p>
 
@@ -726,7 +726,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         <div className="guarantee">
           <Icon name="shield" size={24} />
           <p>
-            <strong>{lang === 'fr' ? 'Garantie satisfait ou remboursé de 30 jours.' : '30-Day Money-Back Guarantee.'}</strong>{' '}
+            <strong>{lang === 'fr' ? 'Garantie satisfait ou remboursé de 90 jours.' : '90-Day Money-Back Guarantee.'}</strong>{' '}
             {lang === 'fr'
               ? 'Portez votre vêtement Vela Sculpt™ au travail ou en sortie. S’il ne vous apporte pas un confort absolu et un lissage impeccable, demandez un remboursement intégral sans justification.'
               : 'Wear your Vela Sculpt™ wear to work or casually. If it does not provide total comfort and confidence, ask for a full refund.'}

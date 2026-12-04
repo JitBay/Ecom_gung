@@ -97,8 +97,8 @@ export default function SizeGuidePage() {
           </strong>
           <p style={{ margin: '6px 0 0', color: 'var(--ink-soft)', fontSize: 14 }}>
             {lang === 'fr'
-              ? 'Grâce à notre Garantie 30 Jours, si votre taille ne convient pas parfaitement, nous vous échangeons gratuitement votre T-shirt sans aucun frais supplémentaire.'
-              : 'Backed by our 30-Day Guarantee: if your size isn’t a flawless fit, we exchange it for free with zero extra costs.'}
+              ? 'Grâce à notre Garantie 90 Jours, si votre taille ne convient pas parfaitement, nous vous échangeons gratuitement votre T-shirt sans aucun frais supplémentaire.'
+              : 'Backed by our 90-Day Guarantee: if your size isn’t a flawless fit, we exchange it for free with zero extra costs.'}
           </p>
         </div>
 

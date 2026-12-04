@@ -51,14 +51,14 @@ export default function ProductTrustBlock({ className = '' }) {
         </div>
       </div>
 
-      {/* 2. Retours & Échanges gratuits sous 30 jours */}
+      {/* 2. Retours & Échanges gratuits sous 90 jours */}
       <div className="product-trust-item">
         <div className="product-trust-icon product-trust-icon--gold">
           <Icon name="shield" size={18} />
         </div>
         <div className="product-trust-content">
           <strong>
-            {lang === 'fr' ? 'Garantie Satisfait ou Remboursé 30 Jours' : '30-Day Money-Back Guarantee'}
+            {lang === 'fr' ? 'Garantie Satisfait ou Remboursé 90 Jours' : '90-Day Money-Back Guarantee'}
           </strong>
           <span>
             {lang === 'fr'

@@ -100,7 +100,7 @@ export default function AboutPage() {
         <div className="about-pillars__grid">
           <div className="about-pillar-card">
             <span className="about-pillar-card__icon" aria-hidden="true">🛡️</span>
-            <h3>{lang === 'fr' ? 'Garantie d’essai 30 jours' : '30-Day Risk-Free Trial'}</h3>
+            <h3>{lang === 'fr' ? 'Garantie d’essai 90 jours' : '90-Day Risk-Free Trial'}</h3>
             <p>
               {lang === 'fr'
                 ? 'Essayez votre Vela Sculpt™ chez vous, au travail ou en sortie. Pas totalement convaincu ? Remboursement intégral, sans poser de questions.'

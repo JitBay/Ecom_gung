@@ -31,7 +31,7 @@ export default function Faq() {
           </p>
           <div className="faq__trust">
             <span>
-              <Icon name="shield" size={15} /> {lang === 'fr' ? 'Garantie 30 Jours' : '30-Day Guarantee'}
+              <Icon name="shield" size={15} /> {lang === 'fr' ? 'Garantie 90 Jours' : '90-Day Guarantee'}
             </span>
             <span>
               <Icon name="sparkle" size={15} /> {lang === 'fr' ? 'Maille 3D Respirante' : '3D Breathable Mesh'}

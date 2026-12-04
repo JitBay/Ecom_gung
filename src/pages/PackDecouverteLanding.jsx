@@ -170,8 +170,8 @@ export default function PackDecouverteLanding() {
               <Icon name="shield" size={16} />
               <span>
                 {lang === 'fr'
-                  ? 'Garantie sérénité 30 jours · Échange de taille gratuit & simplifié'
-                  : '30-Day Money-Back Guarantee · Free & easy size exchanges'}
+                  ? 'Garantie sérénité 90 jours · Échange de taille gratuit & simplifié'
+                  : '90-Day Money-Back Guarantee · Free & easy size exchanges'}
               </span>
             </div>
           </div>

@@ -8,7 +8,7 @@ export const translations = {
     announcements: [
       '2 Achetés = 1 OFFERT — Appliqué automatiquement au paiement',
       'Livraison suivie gratuite · Échange de taille gratuit',
-      'Garantie satisfait ou remboursé de 30 jours',
+      'Garantie satisfait ou remboursé de 90 jours',
     ],
 
     black_friday: {
@@ -16,14 +16,14 @@ export const translations = {
         { text: "2 Achetés = 1 OFFERT", highlight: true },
         { text: "Livraison suivie gratuite", highlight: false },
         { text: "Échange de taille gratuit", highlight: false },
-        { text: "Garantie satisfait ou remboursé 30 jours", highlight: false },
+        { text: "Garantie satisfait ou remboursé 90 jours", highlight: false },
       ],
       strip_items: [
         "2 Achetés = 1 OFFERT",
         "Appliqué automatiquement au paiement",
         "Livraison suivie gratuite",
         "Échange de taille gratuit",
-        "Garantie satisfait ou remboursé 30 jours",
+        "Garantie satisfait ou remboursé 90 jours",
       ],
       hero: {
         eyebrow: "Offre permanente · Collection Vela Sculpt™",
@@ -48,7 +48,7 @@ export const translations = {
         perks: [
           { title: "2 achetés = 1 offert", desc: "3 pièces pour le prix de 2 sur chaque modèle" },
           { title: "Pack Découverte à 54,99 $", desc: "1 débardeur + 1 demi-manches + 1 manches longues inclus" },
-          { title: "Livraison suivie gratuite", desc: "Échange de taille gratuit & garantie 30 jours" },
+          { title: "Livraison suivie gratuite", desc: "Échange de taille gratuit & garantie 90 jours" },
         ],
         cta: "Voir la collection",
         dismiss: "Continuer",
@@ -64,7 +64,7 @@ export const translations = {
           row2_text: "1 débardeur pour 24,99 $",
           row3_lead: "Livraison gratuite :",
           row3_text: "suivie aux États-Unis · échange de taille gratuit",
-          foot: "Remise appliquée automatiquement au paiement · Garantie 30 jours",
+          foot: "Remise appliquée automatiquement au paiement · Garantie 90 jours",
         },
         'vela-sculpt-demi-manches': {
           tag: "T-shirt demi-manches · Offre Pack 3",
@@ -76,7 +76,7 @@ export const translations = {
           row2_text: "1 t-shirt pour 27,99 $",
           row3_lead: "Livraison gratuite :",
           row3_text: "suivie aux États-Unis · échange de taille gratuit",
-          foot: "Remise appliquée automatiquement au paiement · Garantie 30 jours",
+          foot: "Remise appliquée automatiquement au paiement · Garantie 90 jours",
         },
         'vela-sculpt-manches-longues': {
           tag: "Manches longues · Offre Pack 3",
@@ -88,7 +88,7 @@ export const translations = {
           row2_text: "1 manche longue pour 29,99 $",
           row3_lead: "Livraison gratuite :",
           row3_text: "suivie aux États-Unis · échange de taille gratuit",
-          foot: "Remise appliquée automatiquement au paiement · Garantie 30 jours",
+          foot: "Remise appliquée automatiquement au paiement · Garantie 90 jours",
         },
         'pack-decouverte': {
           tag: "Pack Découverte · 3 coupes",
@@ -99,7 +99,7 @@ export const translations = {
           row2_text: "54,99 $ pour les 3 coupes (18,33 $ pièce)",
           row3_lead: "Personnalisation libre :",
           row3_text: "sélectionnez vos tailles et couleurs par modèle",
-          foot: "Personnalisez vos 3 coupes ci-dessous · Garantie 30 jours",
+          foot: "Personnalisez vos 3 coupes ci-dessous · Garantie 90 jours",
         },
       },
     },
@@ -113,12 +113,12 @@ export const translations = {
       manches_longues: 'Manches longues',
       offers: 'Nos packs & offres',
       why_us: 'Pourquoi Zvar ?',
-      guarantee: 'Garantie 30 jours',
+      guarantee: 'Garantie 90 jours',
       reviews: 'Avis clients',
     },
 
     header: {
-      guarantee_pill: 'Garantie 30j',
+      guarantee_pill: 'Garantie 90j',
       cart_aria: 'Panier',
       menu_open: 'Ouvrir le menu',
       menu_close: 'Fermer le menu',
@@ -151,7 +151,7 @@ export const translations = {
       cta_all: 'Voir toute la collection',
 
       stats: [
-        { value: '30 jours', label: 'Essai sans risque' },
+        { value: '90 jours', label: 'Essai sans risque' },
         { value: '0 €', label: 'Échange de taille offert' },
         { value: 'Offerte', label: 'Livraison gratuite' },
         { value: '100%', label: 'Discret sous vos vêtements' },
@@ -171,9 +171,9 @@ export const translations = {
       bestsellers_view_all: 'Voir tout',
 
       promise_eyebrow: 'Notre engagement',
-      promise_title: 'Portez-le pendant 30 jours.',
+      promise_title: 'Portez-le pendant 90 jours.',
       promise_text:
-        'Lavez-le, vivez avec, prenez votre temps. Pas convaincu par l’effet gainant ou le confort ? Contactez-nous sous 30 jours pour un remboursement intégral.',
+        'Lavez-le, vivez avec, prenez votre temps. Pas convaincu par l’effet gainant ou le confort ? Contactez-nous sous 90 jours pour un remboursement intégral.',
       promise_cta: 'Comment ça fonctionne',
 
       icons_title_prefix: 'Découvrez nos ',
@@ -207,15 +207,15 @@ export const translations = {
         item3_a: 'Oui. Le tissu combine 88% de polyamide micro-respirant et 12% d’élasthanne à mémoire de forme. Il gaine efficacement la sangle abdominale sans comprimer la cage thoracique ni gêner la respiration. La maille évacue activement la transpiration pour vous maintenir au frais.',
         item4_q: 'En quoi aide-t-il la posture et le dos ?',
         item4_a: 'La conception intègre des bandes de compression croisées dans le haut du dos qui stimulent les récepteurs proprioceptifs. Cela invite naturellement vos épaules à s’ouvrir et votre torse à se redresser, réduisant les tensions musculaires lors des longues stations assises ou debout.',
-        item5_q: 'Comment fonctionne la Garantie satisfait ou remboursé de 30 jours ?',
-        item5_a: 'Vous disposez de 30 jours à compter de la réception de votre commande pour tester votre T-shirt Vela Sculpt™ dans votre quotidien. Si le confort, la taille ou le rendu ne vous apportent pas 100% de satisfaction, contactez simplement notre service client pour organiser votre retour et remboursement.',
+        item5_q: 'Comment fonctionne la Garantie satisfait ou remboursé de 90 jours ?',
+        item5_a: 'Vous disposez de 90 jours à compter de la réception de votre commande pour tester votre T-shirt Vela Sculpt™ dans votre quotidien. Si le confort, la taille ou le rendu ne vous apportent pas 100% de satisfaction, contactez simplement notre service client pour organiser votre retour et remboursement.',
       },
 
       trust_title: 'Pourquoi choisir Zvar',
       trust: [
         {
-          title: 'Garantie 30 jours',
-          desc: '30 jours pour tester et décider. Remboursement intégral si non satisfait.',
+          title: 'Garantie 90 jours',
+          desc: '90 jours pour tester et décider. Remboursement intégral si non satisfait.',
         },
         {
           title: 'Échange de taille gratuit',
@@ -243,8 +243,8 @@ export const translations = {
       add_to_cart: 'Ajouter au panier',
       secure_payment: 'Paiement 100% sécurisé',
       fast_shipping: 'Expédition sous 24/48h',
-      guarantee_title: 'Garantie 30 jours',
-      guarantee_box_title: 'Garantie satisfait ou remboursé de 30 jours.',
+      guarantee_title: 'Garantie 90 jours',
+      guarantee_box_title: 'Garantie satisfait ou remboursé de 90 jours.',
       guarantee_box_desc:
         "Portez votre T-shirt Vela Sculpt™ en conditions réelles. Si vous n'êtes pas entièrement satisfait du confort ou du maintien, demandez un remboursement intégral.",
       decrease_qty: 'Diminuer la quantité',
@@ -252,7 +252,7 @@ export const translations = {
     },
 
     collection_page: {
-      guarantee_pill: 'Garantie satisfait ou remboursé de 30 jours sur toutes les commandes',
+      guarantee_pill: 'Garantie satisfait ou remboursé de 90 jours sur toutes les commandes',
       filter_btn_desktop: 'Filtrer',
       filter_btn_mobile: 'Filtrer et trier',
       models_count: '{count} modèle{s}',
@@ -280,7 +280,7 @@ export const translations = {
       legal_notice: 'Mentions légales',
       privacy_policy: 'Politique de confidentialité',
       terms: 'Conditions générales de vente',
-      refunds: 'Retours & Remboursements · 30 jours',
+      refunds: 'Retours & Remboursements · 90 jours',
     },
 
     reviews_section: {
@@ -313,7 +313,7 @@ export const translations = {
     announcements: [
       'Buy 2, Get 1 FREE — Applied automatically at checkout',
       'Free tracked US shipping · Free size exchange',
-      '30-Day Money-Back Guarantee',
+      '90-Day Money-Back Guarantee',
     ],
 
     black_friday: {
@@ -321,14 +321,14 @@ export const translations = {
         { text: "Buy 2, Get 1 FREE", highlight: true },
         { text: "Free tracked US shipping", highlight: false },
         { text: "Free size exchange", highlight: false },
-        { text: "30-day money-back guarantee", highlight: false },
+        { text: "90-day money-back guarantee", highlight: false },
       ],
       strip_items: [
         "Buy 2, Get 1 FREE",
         "Applied automatically at checkout",
         "Free tracked US shipping",
         "Free size exchange",
-        "30-day money-back guarantee",
+        "90-day money-back guarantee",
       ],
       hero: {
         eyebrow: "Bundle & Save · Vela Sculpt™ Collection",
@@ -353,7 +353,7 @@ export const translations = {
         perks: [
           { title: "Buy 2, Get 1 FREE", desc: "3 items for the price of 2 on every style" },
           { title: "Discovery Pack at $54.99", desc: "1 Tank + 1 Short Sleeve + 1 Long Sleeve included" },
-          { title: "Free tracked US shipping", desc: "Free size exchange & 30-day money-back guarantee" },
+          { title: "Free tracked US shipping", desc: "Free size exchange & 90-day money-back guarantee" },
         ],
         cta: "Shop the Collection",
         dismiss: "Continue",
@@ -369,7 +369,7 @@ export const translations = {
           row2_text: "1 tank top for $24.99",
           row3_lead: "Free US shipping:",
           row3_text: "tracked delivery · free size exchange",
-          foot: "Applied automatically at checkout · 30-day money-back guarantee",
+          foot: "Applied automatically at checkout · 90-day money-back guarantee",
         },
         'vela-sculpt-demi-manches': {
           tag: "Short Sleeves · 3-Pack Offer",
@@ -381,7 +381,7 @@ export const translations = {
           row2_text: "1 shirt for $27.99",
           row3_lead: "Free US shipping:",
           row3_text: "tracked delivery · free size exchange",
-          foot: "Applied automatically at checkout · 30-day money-back guarantee",
+          foot: "Applied automatically at checkout · 90-day money-back guarantee",
         },
         'vela-sculpt-manches-longues': {
           tag: "Long Sleeves · 3-Pack Offer",
@@ -393,7 +393,7 @@ export const translations = {
           row2_text: "1 long sleeve for $29.99",
           row3_lead: "Free US shipping:",
           row3_text: "tracked delivery · free size exchange",
-          foot: "Applied automatically at checkout · 30-day money-back guarantee",
+          foot: "Applied automatically at checkout · 90-day money-back guarantee",
         },
         'pack-decouverte': {
           tag: "Discovery Pack · 3 Fits",
@@ -404,7 +404,7 @@ export const translations = {
           row2_text: "$54.99 for all 3 fits ($18.33 each)",
           row3_lead: "Full customization:",
           row3_text: "choose size and color for each fit",
-          foot: "Customize your 3 fits below · 30-day money-back guarantee",
+          foot: "Customize your 3 fits below · 90-day money-back guarantee",
         },
       },
     },
@@ -418,12 +418,12 @@ export const translations = {
       manches_longues: 'Long Sleeves',
       offers: 'Bundles & Offers',
       why_us: 'Why Zvar?',
-      guarantee: '30-Day Guarantee',
+      guarantee: '90-Day Guarantee',
       reviews: 'Reviews',
     },
 
     header: {
-      guarantee_pill: '30-Day Guarantee',
+      guarantee_pill: '90-Day Guarantee',
       cart_aria: 'Cart',
       menu_open: 'Open menu',
       menu_close: 'Close menu',
@@ -456,7 +456,7 @@ export const translations = {
       cta_all: 'Shop all collection',
 
       stats: [
-        { value: '30 days', label: 'Risk-free trial' },
+        { value: '90 days', label: 'Risk-free trial' },
         { value: 'Free', label: 'Size exchange & support' },
         { value: 'Free', label: 'US Shipping' },
         { value: '100%', label: 'Discreet under your clothes' },
@@ -476,9 +476,9 @@ export const translations = {
       bestsellers_view_all: 'View all',
 
       promise_eyebrow: 'Our promise',
-      promise_title: 'Wear it for 30 days.',
+      promise_title: 'Wear it for 90 days.',
       promise_text:
-        'Wash it, live in it, take your time. Not right for you? Contact us within 30 days of delivery for a full refund.',
+        'Wash it, live in it, take your time. Not right for you? Contact us within 90 days of delivery for a full refund.',
       promise_cta: 'How it works',
 
       icons_title_prefix: 'Shop the ',
@@ -512,15 +512,15 @@ export const translations = {
         item3_a: 'Yes. The fabric blends 88% micro-breathable polyamide with 12% memory-shape elastane. It effectively smooths the midsection without squeezing your ribs or restricting your breathing, while active wicking keeps you fresh.',
         item4_q: 'How does it support posture and back alignment?',
         item4_a: 'The upper back features crossed ergonomic compression bands that stimulate proprioceptive receptors. This naturally prompts your shoulders to roll back and your chest to open, relieving muscle tension during long hours seated or standing.',
-        item5_q: 'How does the 30-Day Money-Back Guarantee work?',
-        item5_a: 'You have 30 days from delivery to test your Vela Sculpt™ shirt in your everyday life. If the comfort, fit, or look does not give you 100% satisfaction, simply email customer support for a hassle-free return and full refund.',
+        item5_q: 'How does the 90-Day Money-Back Guarantee work?',
+        item5_a: 'You have 90 days from delivery to test your Vela Sculpt™ shirt in your everyday life. If the comfort, fit, or look does not give you 100% satisfaction, simply email customer support for a hassle-free return and full refund.',
       },
 
       trust_title: 'Why shop with Zvar',
       trust: [
         {
-          title: '30-Day Guarantee',
-          desc: 'Thirty days to decide. Full refund if it’s not right.',
+          title: '90-Day Guarantee',
+          desc: 'Ninety days to decide. Full refund if it’s not right.',
         },
         {
           title: 'Free Size Exchange',
@@ -548,8 +548,8 @@ export const translations = {
       add_to_cart: 'Add to cart',
       secure_payment: '100% Secure Payment',
       fast_shipping: 'Dispatched in 24/48h',
-      guarantee_title: '30-Day Guarantee',
-      guarantee_box_title: '30-Day Money-Back Guarantee.',
+      guarantee_title: '90-Day Guarantee',
+      guarantee_box_title: '90-Day Money-Back Guarantee.',
       guarantee_box_desc:
         "Test your Vela Sculpt™ shirt in real-world conditions. If you're not completely satisfied with the comfort or support, request a full refund.",
       decrease_qty: 'Decrease quantity',
@@ -557,7 +557,7 @@ export const translations = {
     },
 
     collection_page: {
-      guarantee_pill: '30-Day Money-Back Guarantee on all orders',
+      guarantee_pill: '90-Day Money-Back Guarantee on all orders',
       filter_btn_desktop: 'Filter',
       filter_btn_mobile: 'Filter & sort',
       models_count: '{count} style{s}',
@@ -585,7 +585,7 @@ export const translations = {
       legal_notice: 'Legal Notice',
       privacy_policy: 'Privacy Policy',
       terms: 'Terms of Service',
-      refunds: 'Returns & Refunds · 30 Days',
+      refunds: 'Returns & Refunds · 90 Days',
     },
 
     reviews_section: {

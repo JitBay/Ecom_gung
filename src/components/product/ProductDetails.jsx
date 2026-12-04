@@ -119,7 +119,7 @@ export default function ProductDetails({ model }) {
         ))}
       </ul>
       <strong style={{ marginTop: 12, display: 'block' }}>
-        {lang === 'fr' ? 'Garantie satisfait ou remboursé de 30 jours' : '30-Day Money-Back Guarantee'}
+        {lang === 'fr' ? 'Garantie satisfait ou remboursé de 90 jours' : '90-Day Money-Back Guarantee'}
       </strong>
       <p style={{ marginTop: 4 }}>{currentShipping.returns}</p>
     </div>
@@ -146,7 +146,7 @@ export default function ProductDetails({ model }) {
       content: SizeFitContent,
     },
     {
-      title: lang === 'fr' ? 'Livraison & Garantie 30 Jours' : 'Shipping & 30-Day Guarantee',
+      title: lang === 'fr' ? 'Livraison & Garantie 90 Jours' : 'Shipping & 90-Day Guarantee',
       content: ShippingContent,
     },
     {

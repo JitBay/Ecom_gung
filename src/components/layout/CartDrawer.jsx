@@ -155,8 +155,8 @@ export default function CartDrawer() {
           </i>
           <p className="cart__deadline">
             {lang === 'fr'
-              ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 30 jours'
-              : 'Free tracked US shipping · Free size exchange · 30-day guarantee'}
+              ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 90 jours'
+              : 'Free tracked US shipping · Free size exchange · 90-day guarantee'}
           </p>
         </div>
 
@@ -243,7 +243,7 @@ export default function CartDrawer() {
               <span className="cart__trust-sep">·</span>
               <span className="cart__trust-item">
                 <Icon name="shield" size={13} />{' '}
-                {lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back'}
+                {lang === 'fr' ? 'Garantie 90 jours' : '90-Day Money-Back'}
               </span>
               <span className="cart__trust-sep">·</span>
               <span className="cart__trust-item">
@@ -287,8 +287,8 @@ export default function CartDrawer() {
             <ShopifyPaymentBadges />
             <small>
               {lang === 'fr'
-                ? 'Remise 2+1 appliquée automatiquement sur Shopify · Garantie 30 jours'
-                : 'Buy 2, Get 1 FREE applied automatically at Shopify Checkout · 30-Day Guarantee'}
+                ? 'Remise 2+1 appliquée automatiquement sur Shopify · Garantie 90 jours'
+                : 'Buy 2, Get 1 FREE applied automatically at Shopify Checkout · 90-Day Guarantee'}
             </small>
           </footer>
         )}

@@ -59,7 +59,7 @@ export default function OfferModules({ onSelectOffer, activeOfferId }) {
             <Icon name="shield" size={24} />
             <div>
               <strong>
-                {lang === 'fr' ? 'Garantie sérénité 30 jours' : '30-Day Money-Back Guarantee'}
+                {lang === 'fr' ? 'Garantie sérénité 90 jours' : '90-Day Money-Back Guarantee'}
               </strong>
               <p>{current.guaranteeBadge}</p>
             </div>
@@ -78,8 +78,8 @@ export default function OfferModules({ onSelectOffer, activeOfferId }) {
           <span className="offer-active-card__guarantee-micro">
             <Icon name="check" size={14} />{' '}
             {lang === 'fr'
-              ? '30 jours pour tester chez vous · Retour simplifié'
-              : '30 days to test at home · Hassle-free returns'}
+              ? '90 jours pour tester chez vous · Retour simplifié'
+              : '90 days to test at home · Hassle-free returns'}
           </span>
         </div>
       </div>

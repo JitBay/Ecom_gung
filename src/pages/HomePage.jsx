@@ -473,7 +473,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. 30-DAY TRIAL / VIDEO BANNER */}
+      {/* 5. 90-DAY TRIAL / VIDEO BANNER */}
       <section className="ixh-promise">
         <div className="ixh-promise__media">
           <video
@@ -673,7 +673,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 30-DAY TRIAL HOW-IT-WORKS MODAL */}
+      {/* 90-DAY TRIAL HOW-IT-WORKS MODAL */}
       {showHowItWorks && (
         <Suspense fallback={null}>
           <HowItWorksModal

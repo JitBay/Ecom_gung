@@ -138,7 +138,7 @@ export default function Hero({ initialHandle, onSelectModel, showModelSelector =
 
         <div className="hero__proof">
           <span>
-            <Icon name="shield" size={17} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé de 30 jours' : '30-Day Money-Back Guarantee'}
+            <Icon name="shield" size={17} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé de 90 jours' : '90-Day Money-Back Guarantee'}
           </span>
           <span>
             <i className="live-dot" /> {lang === 'fr' ? 'Expédié sous 24/48h avec suivi' : 'Ships in 24/48h with tracking'}
@@ -218,7 +218,7 @@ export default function Hero({ initialHandle, onSelectModel, showModelSelector =
             <span className="tick">
               <Icon name="check" size={12} strokeWidth={2.6} />
             </span>
-            {lang === 'fr' ? 'Garantie satisfait ou remboursé sous 30 jours' : 'Risk-free 30-day money-back guarantee'}
+            {lang === 'fr' ? 'Garantie satisfait ou remboursé sous 90 jours' : 'Risk-free 90-day money-back guarantee'}
           </p>
         </div>
       </div>

@@ -189,8 +189,8 @@ export default function QualitySection() {
           </a>
           <p className="quality__note">
             {lang === 'fr'
-              ? '30 jours pour tester chez vous. Satisfait ou remboursé selon nos conditions.'
-              : '30 days to try it at home. Love it or get a full refund.'}
+              ? '90 jours pour tester chez vous. Satisfait ou remboursé selon nos conditions.'
+              : '90 days to try it at home. Love it or get a full refund.'}
           </p>
         </div>
       </div>

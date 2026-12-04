@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
 
             <h2>2. Utilisation de vos données</h2>
             <ul>
-              <li>Traiter et expédier vos commandes, gérer les échanges de taille et les remboursements (garantie 30 jours).</li>
+              <li>Traiter et expédier vos commandes, gérer les échanges de taille et les remboursements (garantie 90 jours).</li>
               <li>Répondre à vos demandes via notre support client ({brand.supportEmail}).</li>
               <li>Sécuriser le Site et prévenir la fraude lors du passage en caisse.</li>
               <li>Vous envoyer nos offres promotionnelles uniquement si vous êtes inscrit à notre newsletter (désinscription possible en 1 clic à tout moment).</li>

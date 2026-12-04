@@ -87,8 +87,8 @@ export default function ContactPage() {
 
         <p>
           {lang === 'fr'
-            ? 'Une question sur votre commande, le choix de votre taille ou notre garantie 30 jours ? Notre équipe support francophone vous répond généralement en moins de 24 heures.'
-            : 'Have a question about your order, sizing, or our 30-day guarantee? Our customer support team typically responds within 24 hours.'}
+            ? 'Une question sur votre commande, le choix de votre taille ou notre garantie 90 jours ? Notre équipe support francophone vous répond généralement en moins de 24 heures.'
+            : 'Have a question about your order, sizing, or our 90-day guarantee? Our customer support team typically responds within 24 hours.'}
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, margin: '24px 0' }}>
@@ -103,7 +103,7 @@ export default function ContactPage() {
               {lang === 'fr' ? 'Garantie & Retours' : 'Guarantee & Returns'}
             </strong>
             <p style={{ margin: 0, fontSize: 14 }}>
-              {lang === 'fr' ? 'Garantie satisfait ou remboursé 30j' : '30-Day Money-Back Guarantee'}
+              {lang === 'fr' ? 'Garantie satisfait ou remboursé 90j' : '90-Day Money-Back Guarantee'}
             </p>
           </div>
           <div style={{ padding: 18, background: 'var(--cream-2)', borderRadius: 12 }}>

@@ -15,7 +15,7 @@ export default function BlackFridayStrip({
     lang === 'fr' ? 'Appliqué automatiquement au paiement' : 'Applied automatically at checkout',
     lang === 'fr' ? 'Livraison suivie gratuite' : 'Free tracked US shipping',
     lang === 'fr' ? 'Échange de taille gratuit' : 'Free size exchange',
-    lang === 'fr' ? 'Garantie 30 jours' : '30-Day Money-Back Guarantee',
+    lang === 'fr' ? 'Garantie 90 jours' : '90-Day Money-Back Guarantee',
   ];
 
   const handleClick = (e) => {

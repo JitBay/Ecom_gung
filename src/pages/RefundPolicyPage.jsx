@@ -8,26 +8,26 @@ export default function RefundPolicyPage() {
   useEffect(() => {
     document.title =
       lang === 'fr'
-        ? 'Politique de retour & remboursement · 30 jours | ZVAR'
-        : 'Refund & Returns Policy · 30 Days | ZVAR';
+        ? 'Politique de retour & remboursement · 90 jours | ZVAR'
+        : 'Refund & Returns Policy · 90 Days | ZVAR';
   }, [lang]);
 
   return (
     <div className="legal-page container">
 
       <article className="legal-content">
-        <h1>{lang === 'fr' ? 'Politique de retour & remboursement · 30 jours' : 'Refund & Returns Policy · 30 Days'}</h1>
+        <h1>{lang === 'fr' ? 'Politique de retour & remboursement · 90 jours' : 'Refund & Returns Policy · 90 Days'}</h1>
         <p className="legal-meta">{lang === 'fr' ? 'Dernière mise à jour : 14 octobre 2026' : 'Last updated: October 14, 2026'}</p>
 
         {lang === 'fr' ? (
           <>
             <p>
-              Chez <strong>ZVAR</strong>, nous appliquons une <strong>garantie satisfait ou remboursé de 30 jours</strong>.
+              Chez <strong>ZVAR</strong>, nous appliquons une <strong>garantie satisfait ou remboursé de 90 jours</strong>.
             </p>
 
             <h2>1. Délai de rétractation et d’essai</h2>
             <p>
-              Vous disposez d'un délai de 30 jours à compter de la date de livraison effective de votre colis pour demander un retour, un échange de taille ou un remboursement.
+              Vous disposez d'un délai de 90 jours à compter de la date de livraison effective de votre colis pour demander un retour, un échange de taille ou un remboursement.
             </p>
 
             <h2>2. Conditions des retours</h2>
@@ -48,12 +48,12 @@ export default function RefundPolicyPage() {
         ) : (
           <>
             <p>
-              At <strong>ZVAR</strong>, we offer a straightforward <strong>30-day money-back guarantee</strong> on all orders.
+              At <strong>ZVAR</strong>, we offer a straightforward <strong>90-day money-back guarantee</strong> on all orders.
             </p>
 
             <h2>1. Trial Period and Returns Window</h2>
             <p>
-              You have 30 days from the date your order is delivered to request a return, free size exchange, or full refund.
+              You have 90 days from the date your order is delivered to request a return, free size exchange, or full refund.
             </p>
 
             <h2>2. Return Guidelines</h2>

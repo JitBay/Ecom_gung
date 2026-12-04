@@ -84,7 +84,7 @@ export const offerModules = [
     hook:
       'Obtiens une silhouette visuellement plus lisse sous tes T-shirts et chemises grâce à un T-shirt de compression discret, conçu pour accompagner tes tenues quotidiennes sans ajouter de couches compliquées ni bouleverser tes habitudes.',
     guaranteeBadge:
-      'Essaie-le pendant 30 jours. Si tu n’es pas satisfait du confort ou du rendu, demande un remboursement conformément aux conditions de la garantie.',
+      'Essaie-le pendant 90 jours. Si tu n’es pas satisfait du confort ou du rendu, demande un remboursement conformément aux conditions de la garantie.',
     icon: 'sparkle',
   },
   {
@@ -95,7 +95,7 @@ export const offerModules = [
     hook:
       'Profite d’un maintien ajusté qui s’intègre facilement à ta journée, au bureau comme en sortie, avec un T-shirt de compression pensé pour rester discret sous tes vêtements et t’éviter de choisir entre maintien et confort.',
     guaranteeBadge:
-      'Bénéficie de 30 jours pour évaluer le confort et l’ajustement du produit. Si l’expérience ne te convient pas, tu peux demander un remboursement selon les conditions annoncées.',
+      'Bénéficie de 90 jours pour évaluer le confort et l’ajustement du produit. Si l’expérience ne te convient pas, tu peux demander un remboursement selon les conditions annoncées.',
     icon: 'heart',
   },
   {
@@ -106,7 +106,7 @@ export const offerModules = [
     hook:
       'Porte tes chemises et tes T-shirts avec davantage d’assurance grâce à une couche gainante discrète qui aide à lisser visuellement la silhouette, sans devoir renouveler ta garde-robe ni adopter une routine compliquée.',
     guaranteeBadge:
-      'Tu disposes de 30 jours pour décider si le produit répond à tes attentes. Si ce n’est pas le cas, tu peux demander un remboursement selon les modalités de retour clairement communiquées lors de l’achat.',
+      'Tu disposes de 90 jours pour décider si le produit répond à tes attentes. Si ce n’est pas le cas, tu peux demander un remboursement selon les modalités de retour clairement communiquées lors de l’achat.',
     icon: 'shield',
   },
   {
@@ -117,7 +117,7 @@ export const offerModules = [
     hook:
       'Simplifie ta routine vestimentaire avec un seul T-shirt de compression conçu pour associer maintien, discrétion et facilité d’utilisation, afin de profiter d’une silhouette visuellement plus lisse sous tes vêtements, sans effort supplémentaire au quotidien.',
     guaranteeBadge:
-      'Profite d’une garantie satisfait ou remboursé de 30 jours, avec des conditions transparentes concernant les retours, les frais éventuels et les modalités de remboursement.',
+      'Profite d’une garantie satisfait ou remboursé de 90 jours, avec des conditions transparentes concernant les retours, les frais éventuels et les modalités de remboursement.',
     icon: 'bolt',
   },
 ];
@@ -131,7 +131,7 @@ export const offerModulesEn = [
     hook:
       'Get a visually smoother physique under your shirts and tees with discreet compression wear designed to fit seamlessly into your daily wardrobe without uncomfortable extra layers.',
     guaranteeBadge:
-      'Try it for 30 days. If you are not satisfied with the fit or comfort, simply request a full refund according to our guarantee terms.',
+      'Try it for 90 days. If you are not satisfied with the fit or comfort, simply request a full refund according to our guarantee terms.',
     icon: 'sparkle',
   },
   {
@@ -142,7 +142,7 @@ export const offerModulesEn = [
     hook:
       'Enjoy tailored support that moves with your day—at the desk or on the move. Breathable compression designed to stay invisible so you never have to choose between support and comfort.',
     guaranteeBadge:
-      'Benefit from 30 days to evaluate the comfort and fit. If the experience does not suit you, request a refund with ease.',
+      'Benefit from 90 days to evaluate the comfort and fit. If the experience does not suit you, request a refund with ease.',
     icon: 'heart',
   },
   {
@@ -153,7 +153,7 @@ export const offerModulesEn = [
     hook:
       'Wear fitted dress shirts and tees with effortless confidence thanks to a discreet shaping layer that slims your midsection without needing an overhaul of your closet.',
     guaranteeBadge:
-      'You have 30 days to decide whether the product meets your expectations. Full refund guaranteed if you are not convinced.',
+      'You have 90 days to decide whether the product meets your expectations. Full refund guaranteed if you are not convinced.',
     icon: 'shield',
   },
   {
@@ -164,7 +164,7 @@ export const offerModulesEn = [
     hook:
       'Simplify your dressing routine with a single ergonomic base layer engineered for support, invisibility, and effortless wear every single day.',
     guaranteeBadge:
-      'Backed by our 30-day money-back guarantee with straightforward return conditions and prompt refunds.',
+      'Backed by our 90-day money-back guarantee with straightforward return conditions and prompt refunds.',
     icon: 'bolt',
   },
 ];
@@ -224,13 +224,13 @@ export const benefitsEn = [
 ];
 
 export const stats = [
-  { value: '30', unit: 'Jours', label: 'Garantie satisfait ou remboursé' },
+  { value: '90', unit: 'Jours', label: 'Garantie satisfait ou remboursé' },
   { value: '100', unit: '%', label: 'Discret sous vos vêtements' },
   { value: '24/48h', unit: '', label: 'Expédié avec suivi direct' },
 ];
 
 export const statsEn = [
-  { value: '30', unit: 'Days', label: 'Money-back guarantee' },
+  { value: '90', unit: 'Days', label: 'Money-back guarantee' },
   { value: '100', unit: '%', label: 'Discreet under your clothes' },
   { value: '24/48h', unit: '', label: 'Dispatched with live tracking' },
 ];
@@ -262,13 +262,13 @@ export const bundles = [
 ];
 
 export const badges = [
-  { icon: 'shield', label: 'Garantie 30 jours' },
+  { icon: 'shield', label: 'Garantie 90 jours' },
   { icon: 'lock', label: 'Paiement sécurisé SSL' },
   { icon: 'truck', label: 'Expédition suivie 24/48h' },
 ];
 
 export const badgesEn = [
-  { icon: 'shield', label: '30-Day Guarantee' },
+  { icon: 'shield', label: '90-Day Guarantee' },
   { icon: 'lock', label: 'SSL Secure Checkout' },
   { icon: 'truck', label: '24/48h Tracked Shipping' },
 ];
@@ -306,7 +306,7 @@ export const shipping = {
     'Livraison 100% gratuite et suivie sur toutes les commandes',
   ],
   returns:
-    'Garantie satisfait ou remboursé de 30 jours. Vous bénéficiez de 30 jours à compter de la réception pour essayer votre T-shirt Vela Sculpt™. Si vous n’êtes pas entièrement convaincu du confort ou du maintien, notre service client organise votre retour et remboursement en toute simplicité.',
+    'Garantie satisfait ou remboursé de 90 jours. Vous bénéficiez de 90 jours à compter de la réception pour essayer votre T-shirt Vela Sculpt™. Si vous n’êtes pas entièrement convaincu du confort ou du maintien, notre service client organise votre retour et remboursement en toute simplicité.',
 };
 
 export const shippingEn = {
@@ -317,7 +317,7 @@ export const shippingEn = {
     '100% Free tracked shipping on all orders',
   ],
   returns:
-    '30-Day Money-Back Guarantee. Take 30 days from delivery to test your Vela Sculpt™ shirt. If you are not 100% satisfied with the comfort or support, our team handles your return and full refund.',
+    '90-Day Money-Back Guarantee. Take 90 days from delivery to test your Vela Sculpt™ shirt. If you are not 100% satisfied with the comfort or support, our team handles your return and full refund.',
 };
 
 export const quickFaq = [
@@ -334,8 +334,8 @@ export const quickFaq = [
     a: 'Absolument. La maille 3D élastique est pensée pour bouger avec vous. Elle maintient les muscles abdominaux et dorsaux sans couper la respiration ni restreindre vos mouvements.',
   },
   {
-    q: 'Comment fonctionne la Garantie 30 Jours ?',
-    a: 'Vous avez 30 jours complets après réception pour essayer votre produit. Si vous n’êtes pas satisfait, écrivez-nous à support@zvar-shop.com pour déclencher votre retour et remboursement.',
+    q: 'Comment fonctionne la Garantie 90 Jours ?',
+    a: 'Vous avez 90 jours complets après réception pour essayer votre produit. Si vous n’êtes pas satisfait, écrivez-nous à support@zvar-shop.com pour déclencher votre retour et remboursement.',
   },
 ];
 
@@ -353,7 +353,7 @@ export const quickFaqEn = [
     a: 'Absolutely. The elastic 3D knit is engineered to move with you all day without restricting your breathing or movement.',
   },
   {
-    q: 'How does the 30-Day Guarantee work?',
-    a: 'You have a full 30 days after delivery to test it. If you are not completely satisfied, email us at support@zvar-shop.com to arrange your return and full refund.',
+    q: 'How does the 90-Day Guarantee work?',
+    a: 'You have a full 90 days after delivery to test it. If you are not completely satisfied, email us at support@zvar-shop.com to arrange your return and full refund.',
   },
 ];

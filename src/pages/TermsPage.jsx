@@ -41,9 +41,9 @@ export default function TermsPage() {
               Les commandes sont préparées et expédiées sous 24 à 48 heures ouvrées. Les délais moyens de livraison constatés sont de 6 à 12 jours ouvrés avec un suivi complet en direct. La livraison est 100% gratuite pour toutes les commandes.
             </p>
 
-            <h2>Article 5 — Garantie commerciale de 30 jours</h2>
+            <h2>Article 5 — Garantie commerciale de 90 jours</h2>
             <p>
-              Conformément à nos engagements de satisfaction, le client bénéficie d'une garantie satisfait ou remboursé de 30 jours à compter de la réception de son colis pour évaluer le produit et demander un remboursement ou un échange via <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>.
+              Conformément à nos engagements de satisfaction, le client bénéficie d'une garantie satisfait ou remboursé de 90 jours à compter de la réception de son colis pour évaluer le produit et demander un remboursement ou un échange via <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>.
             </p>
           </>
         ) : (
@@ -71,9 +71,9 @@ export default function TermsPage() {
               Orders are processed and dispatched within 24 to 48 business hours. Estimated delivery time is 6 to 12 working days with full live carrier tracking. Tracked shipping is 100% free on all orders.
             </p>
 
-            <h2>5. 30-Day Money-Back Guarantee</h2>
+            <h2>5. 90-Day Money-Back Guarantee</h2>
             <p>
-              All orders are covered by our 30-day satisfaction guarantee starting from the date of delivery. To initiate a free size exchange or refund, contact our team at <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>.
+              All orders are covered by our 90-day satisfaction guarantee starting from the date of delivery. To initiate a free size exchange or refund, contact our team at <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>.
             </p>
           </>
         )}

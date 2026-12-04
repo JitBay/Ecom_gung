@@ -50,8 +50,8 @@ function DedicatedProductPage({ product }) {
       ? `${localized.title} | Men's Compression & Posture Shirt — ZVAR`
       : `${localized.title} | T-Shirt Gainant & Posture Homme — ZVAR`;
     const desc = lang === 'en'
-      ? `Men's ergonomic slimming compression top by ZVAR. Visually streamline your silhouette under clothes with comfortable all-day posture support. 30-Day Guarantee.`
-      : `Le T-shirt de compression gainant ergonomique pour homme par ZVAR. Lissez visuellement votre silhouette sous les vêtements avec un maintien postural confortable au quotidien. Garantie 30 jours.`;
+      ? `Men's ergonomic slimming compression top by ZVAR. Visually streamline your silhouette under clothes with comfortable all-day posture support. 90-Day Guarantee.`
+      : `Le T-shirt de compression gainant ergonomique pour homme par ZVAR. Lissez visuellement votre silhouette sous les vêtements avec un maintien postural confortable au quotidien. Garantie 90 jours.`;
 
     document.title = title;
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -359,7 +359,7 @@ function ClassicProductPage({ product }) {
       ),
     },
     {
-      title: lang === 'fr' ? 'Expédition & garantie satisfait ou remboursé de 30 jours' : 'Shipping & 30-Day Money-Back Guarantee',
+      title: lang === 'fr' ? 'Expédition & garantie satisfait ou remboursé de 90 jours' : 'Shipping & 90-Day Money-Back Guarantee',
       content: (
         <div className="details">
           <ul className="details__list">

@@ -392,8 +392,8 @@ export default function BundlePicker({
       <p className="bundles__heading">
         <Icon name="shield" size={16} />{' '}
         {lang === 'fr'
-          ? 'Essayez sans risque — Garantie satisfait ou remboursé de 30 jours'
-          : 'Risk-free trial — 30-Day Money-Back Guarantee'}
+          ? 'Essayez sans risque — Garantie satisfait ou remboursé de 90 jours'
+          : 'Risk-free trial — 90-Day Money-Back Guarantee'}
       </p>
       <ul>
         {bundleList.map((b) => (
