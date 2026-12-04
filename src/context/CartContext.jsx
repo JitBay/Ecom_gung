@@ -127,21 +127,9 @@ function buildFreshLineTitle(line, handle, live, lang) {
   const loc = getLocalizedProduct(prod, lang || 'en');
   const isTwoPlusOne = Boolean(line.isTwoPlusOne || line.bundleId === 3 || String(line.bundleId) === '3');
   if (isTwoPlusOne) {
-    let nounPluralFr = 'Débardeurs';
-    if (handle === 'vela-sculpt-demi-manches') nounPluralFr = 'T-shirts';
-    else if (handle === 'vela-sculpt-manches-longues') nounPluralFr = 'Manches Longues';
-    const bundleLabel = isFr
-      ? `3 ${nounPluralFr} pour ${formatPrice(live.threePackPrice)} — 2 Achetés, 1 OFFERT`
-      : `3 for ${formatPrice(live.threePackPrice)} — Buy 2, Get 1 FREE`;
-    return `${loc.title} — ${bundleLabel}`;
+    return isFr ? `${loc.title} · Pack 3` : `${loc.title} · 3-Pack`;
   }
-  let nounFr = 'Débardeur';
-  if (handle === 'vela-sculpt-demi-manches') nounFr = 'T-shirt';
-  else if (handle === 'vela-sculpt-manches-longues') nounFr = 'Manches Longues';
-  const singleLabel = isFr
-    ? `1 ${nounFr} pour ${formatPrice(live.price)}`
-    : `1 for ${formatPrice(live.price)}`;
-  return `${loc.title} — ${singleLabel}`;
+  return loc.title;
 }
 
 // Cart lines: { id, variantId, title, detail, price, compareAt, qty, image, freeShipping, chosenVariants }

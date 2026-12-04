@@ -154,11 +154,6 @@ export default function CartDrawer() {
           <i>
             <i style={{ width: `${progress}%` }} />
           </i>
-          <p className="cart__deadline">
-            {lang === 'fr'
-              ? 'Livraison suivie gratuite · Échange de taille gratuit · Garantie 90 jours'
-              : 'Free tracked US shipping · Free size exchange · 90-day guarantee'}
-          </p>
         </div>
 
         {lines.length === 0 ? (
@@ -255,13 +250,9 @@ export default function CartDrawer() {
 
         {lines.length > 0 && (
           <footer className="cart__foot">
-            <p className="cart__shipping-row">
-              <span>{lang === 'fr' ? 'Livraison US :' : 'US Shipping:'}</span>
-              <strong className="cart__shipping-free">{lang === 'fr' ? 'GRATUITE' : 'FREE'}</strong>
-            </p>
             {totalSavings > 0 && (
               <p className="cart__savings-row">
-                <span>{lang === 'fr' ? 'Vous économisez :' : 'You save:'}</span>
+                <span>{lang === 'fr' ? 'Vous économisez' : 'You save'}</span>
                 <strong className="cart__savings-amount">−{price(totalSavings)}</strong>
               </p>
             )}
@@ -278,9 +269,7 @@ export default function CartDrawer() {
             {cyberWeekActive && (
               <div className="cart__cyber-banner">
                 <span>
-                  {lang === 'fr'
-                    ? CYBER_WEEK.fr.bar
-                    : CYBER_WEEK.en.bar}
+                  {lang === 'fr' ? CYBER_WEEK.fr.bar : CYBER_WEEK.en.bar}
                 </span>
                 <CopyCodeButton
                   code={CYBER_WEEK.code}
@@ -290,23 +279,6 @@ export default function CartDrawer() {
                 />
               </div>
             )}
-
-            <div className="cart__trust-strip">
-              <span className="cart__trust-item">
-                <Icon name="truck" size={13} />{' '}
-                {lang === 'fr' ? 'Livraison US gratuite' : 'Free US Shipping'}
-              </span>
-              <span className="cart__trust-sep">·</span>
-              <span className="cart__trust-item">
-                <Icon name="shield" size={13} />{' '}
-                {lang === 'fr' ? 'Garantie 90 jours' : '90-Day Money-Back'}
-              </span>
-              <span className="cart__trust-sep">·</span>
-              <span className="cart__trust-item">
-                <Icon name="lock" size={13} />{' '}
-                {lang === 'fr' ? 'Paiement Shopify SSL' : 'Secure Shopify Checkout'}
-              </span>
-            </div>
 
             <button
               className={`btn btn--dark btn--block ${isCheckingOut ? 'is-loading' : ''}`}
@@ -341,8 +313,8 @@ export default function CartDrawer() {
             )}
             <small>
               {lang === 'fr'
-                ? 'Remise 2+1 appliquée automatiquement sur Shopify · Garantie 90 jours'
-                : 'Buy 2, Get 1 FREE applied automatically at Shopify Checkout · 90-Day Guarantee'}
+                ? 'Livraison US gratuite · Garantie 90 jours · Paiement Shopify sécurisé'
+                : 'Free US shipping · 90-Day Guarantee · Secure Shopify Checkout'}
             </small>
           </footer>
         )}
