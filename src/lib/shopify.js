@@ -620,6 +620,46 @@ export async function syncShopifyCart(lines, options = {}) {
   return null;
 }
 
+export async function checkShopifyCartCompleted(cartId) {
+  if (!cartId || typeof cartId !== 'string') return false;
+  const cleanDomain = getCleanShopifyDomain();
+  const query = `
+    query CartStatus($id: ID!) {
+      cart(id: $id) {
+        id
+        totalQuantity
+      }
+    }
+  `;
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+
+  try {
+    const res = await fetch(`https://${cleanDomain}/api/2026-10/graphql.json`, {
+      method: 'POST',
+      signal: controller ? controller.signal : undefined,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Storefront-Access-Token': SHOPIFY_STOREFRONT_TOKEN,
+      },
+      body: JSON.stringify({ query, variables: { id: cartId } }),
+    });
+    if (!res.ok) return false;
+    const json = await res.json();
+    if (json?.errors && json.errors.length > 0) return false;
+    // Shopify returns cart: null once a checkout order has been completed
+    const cart = json?.data?.cart;
+    if (cart === null) return true;
+    if (cart && Number(cart.totalQuantity) === 0) return true;
+    return false;
+  } catch {
+    return false;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}
+
 /**
  * Creates a clean Shopify Checkout session via Storefront API `cartCreate`.
  * Keeps bundle selections as structured line-item attributes and stores order notes
@@ -697,6 +737,14 @@ export function redirectToShopifyCheckout(lines, options = {}) {
   console.log('[Shopify Checkout] Navigating to:', checkoutUrl);
 
   if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem('zvar_checkout_started_v1', String(Date.now()));
+      if (options.shopifyCart?.cartId) {
+        localStorage.setItem('zvar_shopify_cart_id_v1', options.shopifyCart.cartId);
+      }
+    } catch {
+      // Ignore storage error
+    }
     try {
       window.location.assign(checkoutUrl);
     } catch {

@@ -129,13 +129,36 @@
   color: var(--muted);
 }
 
+.cart__line-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
 .qty {
   display: inline-flex;
   align-items: center;
   width: max-content;
-  margin-top: 6px;
   border: 1px solid var(--line);
   border-radius: 20px;
+}
+
+.cart__remove-btn {
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.cart__remove-btn:hover {
+  color: var(--ink);
 }
 
 .qty button {

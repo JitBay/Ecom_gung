@@ -13,7 +13,7 @@ import { getInstantCheckoutUrl } from '../../lib/shopify.js';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
-  const { lines, open, setOpen, setQty, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
+  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, shopifyCart } = useCart();
   const { t, lang } = useLanguage();
   const { getPricing, cyberWeekActive } = usePricing();
   const discoveryPrice = getPricing('pack-decouverte').price;
@@ -188,19 +188,31 @@ export default function CartDrawer() {
                 <div className="cart__info">
                   <strong>{l.title}</strong>
                   <span>{l.detail}</span>
-                  <div className="qty">
+                  <div className="cart__line-controls">
+                    <div className="qty">
+                      <button
+                        type="button"
+                        onClick={() => setQty(l.id, l.qty - 1)}
+                        aria-label={lang === 'fr' ? 'Diminuer la quantité' : 'Decrease quantity'}
+                      >
+                        <Icon name="minus" size={14} />
+                      </button>
+                      <span>{l.qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty(l.id, l.qty + 1)}
+                        aria-label={lang === 'fr' ? 'Augmenter la quantité' : 'Increase quantity'}
+                      >
+                        <Icon name="plus" size={14} />
+                      </button>
+                    </div>
                     <button
-                      onClick={() => setQty(l.id, l.qty - 1)}
-                      aria-label={lang === 'fr' ? 'Diminuer la quantité' : 'Decrease quantity'}
+                      type="button"
+                      className="cart__remove-btn"
+                      onClick={() => removeLine(l.id)}
+                      aria-label={`${t('cart.remove')} ${l.title}`}
                     >
-                      <Icon name="minus" size={14} />
-                    </button>
-                    <span>{l.qty}</span>
-                    <button
-                      onClick={() => setQty(l.id, l.qty + 1)}
-                      aria-label={lang === 'fr' ? 'Augmenter la quantité' : 'Increase quantity'}
-                    >
-                      <Icon name="plus" size={14} />
+                      {t('cart.remove')}
                     </button>
                   </div>
                 </div>
