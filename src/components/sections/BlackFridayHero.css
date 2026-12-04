@@ -34,7 +34,8 @@
 }
 
 .ixbm-hero__bgword span {
-  font-family: 'Anton', 'Montserrat', Impact, sans-serif;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
   font-size: clamp(55px, 8vw, 130px);
   line-height: 1;
   white-space: nowrap;
@@ -101,19 +102,21 @@
 }
 
 .ixbm-hero__kicker {
-  font-family: 'Anton', 'Montserrat', Impact, sans-serif;
-  font-size: clamp(24px, 3.2vw, 44px);
-  line-height: 0.95;
-  letter-spacing: 0.04em;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 2.6vw, 32px);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #F2EEE6;
+  color: #f5f5f4;
 }
 
 .ixbm-hero__big {
-  font-family: 'Anton', 'Montserrat', Impact, sans-serif;
-  font-size: clamp(48px, 9vw, 96px);
-  line-height: 0.94;
-  letter-spacing: 0.01em;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(38px, 7.5vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #ffffff;
 }

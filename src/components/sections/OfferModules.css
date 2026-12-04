@@ -108,14 +108,14 @@
   align-items: flex-start;
   gap: 12px;
   max-width: 380px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-border);
   padding: 14px 18px;
   border-radius: 12px;
 }
 
 .offer-active-card__guarantee svg {
-  color: #166534;
+  color: var(--brand-dark);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -123,14 +123,14 @@
 .offer-active-card__guarantee strong {
   display: block;
   font-size: 13px;
-  color: #166534;
+  color: var(--brand-dark);
   margin-bottom: 3px;
 }
 
 .offer-active-card__guarantee p {
   font-size: 12px;
   line-height: 1.45;
-  color: #15803d;
+  color: var(--ink-soft);
   margin: 0;
 }
 

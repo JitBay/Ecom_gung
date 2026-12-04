@@ -175,7 +175,8 @@ function VariantRows({
       </div>
       {variants.map((v, i) => {
         const cutProduct = model || products[0];
-        const cutColors = cutProduct.colors.map((c) => {
+        const safeColors = Array.isArray(cutProduct?.colors) && cutProduct.colors.length ? cutProduct.colors : ['Noir'];
+        const cutColors = safeColors.map((c) => {
           const found = defaultColors.find((col) => col.label.toLowerCase() === c.toLowerCase() || col.id === c.toLowerCase());
           return {
             id: found?.id || c.toLowerCase().replace(/\s+/g, '-'),
@@ -183,10 +184,10 @@ function VariantRows({
             hex: found?.hex || colorHex[c] || '#1a1a1a',
           };
         });
-        const matchedColorLabel = matchProductColor(cutProduct.colors, v.color);
+        const matchedColorLabel = matchProductColor(safeColors, v?.color);
         const currentColor = cutColors.find((c) => c.label === matchedColorLabel) || cutColors[0];
         const imgs = getColorImages(cutProduct, matchedColorLabel);
-        const colorImg = (imgs && imgs[0]) || cutProduct.colorImages?.[cutProduct.colors[0]]?.[0] || '/images/image page produit/sans-manche/1.webp';
+        const colorImg = (imgs && imgs[0]) || cutProduct?.colorImages?.[safeColors[0]]?.[0] || '/images/image page produit/sans-manche/1.webp';
 
         const isFree = isTwoPlusOne && i === 2;
         const row = (
@@ -301,12 +302,16 @@ function BundleCard({
         }
       }}
     >
-      <div className="bundle__head" onClick={onSelect}>
-        <span
+      <div className="bundle__head">
+        <button
+          type="button"
           className="radio"
-          aria-hidden="true"
-          onClick={onSelect}
-          style={{ cursor: 'pointer' }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
+          aria-label={lang === 'fr' ? `Sélectionner ${bundle.title}` : `Select ${bundle.title}`}
+          aria-pressed={selected}
         />
         <div className="bundle__title">
           <p>

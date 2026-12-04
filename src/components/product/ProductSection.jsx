@@ -488,13 +488,13 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <p className="product__top-subtext">
             {isDiscovery
               ? (lang === 'fr'
-                  ? '3 coupes incluses — $15.00 par pièce'
-                  : 'All 3 fits included — $15.00 each')
+                ? '3 coupes incluses — $15.00 par pièce'
+                : 'All 3 fits included — $15.00 each')
               : bundle.isTwoPlusOne
-              ? (lang === 'fr'
+                ? (lang === 'fr'
                   ? `3 pour ${price(bundle.price)} — seulement $${bundle.perUnit} chacun`
                   : `3 for ${price(bundle.price)} — just $${bundle.perUnit} each`)
-              : (lang === 'fr'
+                : (lang === 'fr'
                   ? `Ou prenez le pack de 3 pour ${price(getThreePackPricing(currentModel.price).threePack)} ($${getThreePackPricing(currentModel.price).perUnit} chacun)`
                   : `Or 3 for ${price(getThreePackPricing(currentModel.price).threePack)} — just $${getThreePackPricing(currentModel.price).perUnit} each`)}
           </p>

@@ -65,10 +65,10 @@
 }
 
 .product-video-section__title em {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-  color: #c4a265;
+  font-family: 'Montserrat', sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--brand);
 }
 
 .product-video-section__lead {

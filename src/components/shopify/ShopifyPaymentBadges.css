@@ -38,6 +38,6 @@
 }
 
 .shopify-badges__note svg {
-  color: #16a34a; /* Trust green */
+  color: var(--brand-dark);
   flex-shrink: 0;
 }

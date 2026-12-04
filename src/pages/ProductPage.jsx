@@ -293,7 +293,7 @@ function ClassicProductPage({ product }) {
         const nextSearch = params.toString();
         const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
         window.history.replaceState({}, '', nextUrl);
-      } catch (err) {}
+      } catch (err) { }
     }
   };
 

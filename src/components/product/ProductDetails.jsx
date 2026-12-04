@@ -63,40 +63,47 @@ export default function ProductDetails({ model }) {
     </div>
   );
 
+  const imperialMap = {
+    S: { lbs: '128–150 lbs', height: '5\'3"–5\'8"', chest: '34.5"–38"', waist: '29"–32"' },
+    M: { lbs: '150–172 lbs', height: '5\'6"–5\'10"', chest: '38"–41"', waist: '32"–35.5"' },
+    L: { lbs: '172–194 lbs', height: '5\'8"–6\'0"', chest: '41"–44"', waist: '35.5"–38.5"' },
+    XL: { lbs: '194–216 lbs', height: '5\'10"–6\'2"', chest: '44"–47"', waist: '38.5"–41.5"' },
+    '2XL': { lbs: '216–253 lbs', height: '5\'11"–6\'5"', chest: '47"–50.5"', waist: '41.5"–45.5"' },
+  };
+
   const SizeFitContent = (
     <div className="details">
       <p>
         {lang === 'fr'
-          ? 'Choisissez votre taille habituelle de T-shirt. En cas d’hésitation entre deux tailles : optez pour la plus petite pour une compression sportive prononcée, ou la plus grande pour un confort souple de bureau.'
-          : 'Choose your regular shirt size. If between sizes: choose the smaller size for firmer athletic compression, or the larger size for relaxed everyday comfort.'}
+          ? 'Choisissez votre taille habituelle de T-shirt. Entre deux tailles ? Prenez la taille au-dessus pour un confort quotidien.'
+          : 'Choose your usual T-shirt size. Between sizes? Size up for all-day comfort under dress shirts.'}
       </p>
       <div className="details__table">
         <table className="size-table">
           <thead>
             <tr>
               <th>{lang === 'fr' ? 'Taille' : 'Size'}</th>
-              <th>{lang === 'fr' ? 'Poids en kg' : 'Weight in kg'}</th>
-              <th>{lang === 'fr' ? 'Stature en cm' : 'Height in cm'}</th>
+              <th>{lang === 'fr' ? 'Poids (kg)' : 'Weight (lbs)'}</th>
+              <th>{lang === 'fr' ? 'Stature (cm)' : 'Height'}</th>
               <th>{lang === 'fr' ? 'Poitrine' : 'Chest'}</th>
-              <th>{lang === 'fr' ? 'Taille' : 'Waist'}</th>
+              <th>{lang === 'fr' ? 'Tour de taille' : 'Waist'}</th>
             </tr>
           </thead>
           <tbody>
-            {sizeChart.map((r) => (
-              <tr key={r.size}>
-                <td>
-                  <strong>{r.size}</strong>
-                </td>
-                <td>
-                  {r.kg[0]}–{r.kg[1]} kg
-                </td>
-                <td>
-                  {r.cm[0]}–{r.cm[1]} cm
-                </td>
-                <td>{r.chest}</td>
-                <td>{r.waist}</td>
-              </tr>
-            ))}
+            {sizeChart.map((r) => {
+              const imp = imperialMap[r.size];
+              return (
+                <tr key={r.size}>
+                  <td>
+                    <strong>{r.size}</strong>
+                  </td>
+                  <td>{lang === 'fr' ? `${r.kg[0]}–${r.kg[1]} kg` : imp?.lbs}</td>
+                  <td>{lang === 'fr' ? `${r.cm[0]}–${r.cm[1]} cm` : imp?.height}</td>
+                  <td>{lang === 'fr' ? r.chest : imp?.chest}</td>
+                  <td>{lang === 'fr' ? r.waist : imp?.waist}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

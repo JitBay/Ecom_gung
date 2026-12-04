@@ -80,7 +80,7 @@ export default function ProductVideoSection({ modelHandle = 'vela-sculpt-sans-ma
       <div className="container product-video-section__inner">
         <div className="product-video-section__content">
           <span className="product-video-section__eyebrow">
-            <span style={{ color: '#c4a265' }}>✦</span>{' '}
+            <span style={{ color: 'var(--brand)' }}>✦</span>{' '}
             {lang === 'fr' ? 'Démonstration produit en conditions réelles' : 'Real-World Product Demonstration'}
           </span>
 
@@ -121,7 +121,7 @@ export default function ProductVideoSection({ modelHandle = 'vela-sculpt-sans-ma
             </a>
 
             <span className="product-video-section__guarantee">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c4a265" strokeWidth="2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-dark)" strokeWidth="2">
                 <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
                 <path d="M8.5 12.5l2.5 2.5 5-5" />
               </svg>
@@ -143,11 +143,9 @@ export default function ProductVideoSection({ modelHandle = 'vela-sculpt-sans-ma
 
           <video
             ref={videoRef}
-            src="/videos/sleevless.mp4"
             className="product-video-section__video"
             loop
             muted
-            defaultMuted
             playsInline
             preload="none"
             poster="/videos/sleevless-poster.webp"
@@ -156,7 +154,9 @@ export default function ProductVideoSection({ modelHandle = 'vela-sculpt-sans-ma
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
           >
-            Votre navigateur ne supporte pas la lecture vidéo.
+            {lang === 'fr'
+              ? 'Votre navigateur ne supporte pas la lecture vidéo.'
+              : 'Your browser does not support video playback.'}
           </video>
 
           <div className="product-video-section__overlay" aria-hidden="true" />

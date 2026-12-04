@@ -1,4 +1,4 @@
-/* Self-hosted WOFF2 fonts with font-display: swap (zero external Google Fonts round-trips) */
+/* 2 fonts max: DM Sans (body) + Montserrat (headings) — self-hosted WOFF2 with font-display: swap */
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
@@ -13,12 +13,4 @@
   font-weight: 500 900;
   font-display: swap;
   src: url('/fonts/montserrat-500-900.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/anton-400.woff2') format('woff2');
 }

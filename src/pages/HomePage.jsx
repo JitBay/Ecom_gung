@@ -235,7 +235,7 @@ function BestSellerCard({ p, lang, t }) {
         </div>
 
         <div className="ixh-card__sw-wrap">
-          <div className="ixh-card__sw" role="radiogroup" aria-label="Couleurs">
+          <div className="ixh-card__sw" role="radiogroup" aria-label={lang === 'fr' ? 'Couleurs' : 'Colors'}>
             {Object.entries(p.colorData).map(([cName, cData]) => {
               const isSelected = cName === activeColorKey;
               const translatedName = t('color_names.' + cName, cName);
@@ -479,7 +479,7 @@ export default function HomePage() {
                   ([entry]) => {
                     if (entry.isIntersecting) {
                       el.muted = true;
-                      el.play().catch(() => {});
+                      el.play().catch(() => { });
                       obs.disconnect();
                     }
                   },
@@ -530,8 +530,8 @@ export default function HomePage() {
       <section className="ixh-icons">
         <div className="ixh-icons__wrap">
           <div className="ixh-icons__head" style={{ marginBottom: 20 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#8c7d5e' }}>
-              ★ {lang === 'fr' ? 'Conçu pour votre quotidien' : 'Designed for your lifestyle'}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--brand-dark)' }}>
+              {lang === 'fr' ? 'Conçu pour votre quotidien' : 'Designed for your lifestyle'}
             </span>
             <h2 className="ixh-icons__title" style={{ marginTop: 6 }}>
               {lang === 'fr' ? 'Vela Sculpt™ en action : ' : 'Vela Sculpt™ in real life: '}

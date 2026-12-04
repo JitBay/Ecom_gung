@@ -90,12 +90,12 @@ export default function SizeGuidePage() {
           )}
         </p>
 
-        <div style={{ marginTop: 24, padding: 18, background: '#f0fdf4', borderRadius: 12, border: '1px solid #bbf7d0' }}>
-          <strong style={{ color: '#166534', display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ marginTop: 24, padding: 18, background: 'var(--brand-tint)', borderRadius: 12, border: '1px solid var(--brand-border)' }}>
+          <strong style={{ color: 'var(--brand-dark)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Icon name="shield" size={18} />{' '}
             {lang === 'fr' ? 'Premier échange de taille 100% gratuit' : 'First size exchange 100% free'}
           </strong>
-          <p style={{ margin: '6px 0 0', color: '#15803d', fontSize: 14 }}>
+          <p style={{ margin: '6px 0 0', color: 'var(--ink-soft)', fontSize: 14 }}>
             {lang === 'fr'
               ? 'Grâce à notre Garantie 30 Jours, si votre taille ne convient pas parfaitement, nous vous échangeons gratuitement votre T-shirt sans aucun frais supplémentaire.'
               : 'Backed by our 30-Day Guarantee: if your size isn’t a flawless fit, we exchange it for free with zero extra costs.'}

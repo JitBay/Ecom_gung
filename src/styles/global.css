@@ -23,7 +23,7 @@
   --green: #0e7484;
   --green-tint: rgba(31, 181, 201, 0.11);
 
-  --serif: Georgia, 'Times New Roman', serif;
+  --serif: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   --radius-sm: 10px;
