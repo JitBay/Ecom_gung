@@ -1,19 +1,26 @@
 /**
- * Client helper for Extended Size (3XL – 7XL) demand tracking & optional waitlist signup.
+ * Client helper for Full Size Demand tracking (S – 7XL) & restock alert signup.
  *
- * - Deduplicates repeated 'select' clicks for the same product+size within the same browser session
- *   so one shopper tapping 4XL five times only counts as 1 genuine demand request.
- * - Sends real-time count to /api/size-demand (Vercel Serverless + Upstash Redis/KV when connected).
+ * - Tracks ALL 10 sizes (S, M, L, XL, 2XL, 3XL, 4XL, 5XL, 6XL, 7XL):
+ *   - 'select': shopper actively selected a size in dropdown or Size Finder
+ *   - 'atc': shopper clicked Add to Cart for an in-stock size (S–2XL)
+ *   - 'atc_blocked': shopper clicked Add to Cart for an out-of-stock extended size (3XL–7XL)
+ *   - 'notify': shopper submitted their email for a restock alert (3XL–7XL)
+ * - Deduplicates repeated clicks of the same kind within the same browser session.
+ * - Sends real-time count to /api/size-demand (Vercel Serverless + Upstash Redis/KV + instant alerts).
  * - Fires Meta Pixel + CAPI custom events, Microsoft Clarity tags, and GA4 events.
- * - When an optional email is submitted, also registers the shopper with Shopify Customer Marketing.
  */
 
-import { isExtendedSize } from '../data/product.js';
+import { allSizes } from '../data/product.js';
 import { trackSizeDemand } from './analytics.js';
 import { subscribeToShopifyNewsletter } from './shopify.js';
 
-const SESSION_DEDUP_PREFIX = 'zvar_sz_req_v1:';
+const SESSION_DEDUP_PREFIX = 'zvar_sz_req_v2:';
 const LOCAL_LOG_KEY = 'zvar_size_demand_local_v1';
+
+function isTrackedSize(size) {
+  return allSizes.includes(String(size || '').trim().toUpperCase());
+}
 
 function hasRecordedInSession(kind, product, size) {
   if (typeof window === 'undefined') return false;
@@ -46,13 +53,13 @@ function appendLocalMirror(entry) {
 }
 
 /**
- * Records a demand signal for an extended size (3XL – 7XL).
+ * Records a demand signal for any size (S – 7XL).
  *
  * @param {Object} params
- * @param {string} params.size - '3XL' | '4XL' | '5XL' | '6XL' | '7XL'
+ * @param {string} params.size - 'S'..'7XL'
  * @param {string} [params.product] - product handle
  * @param {string} [params.color] - selected color
- * @param {'select'|'atc_blocked'|'notify'} [params.action='select']
+ * @param {'select'|'atc'|'atc_blocked'|'notify'} [params.action='select']
  * @param {string} [params.email] - optional email for restock alert
  * @param {string} [params.source='product']
  * @param {string} [params.lang='en']
@@ -67,32 +74,34 @@ export async function recordSizeDemand({
   lang = 'en',
 } = {}) {
   const cleanSize = String(size || '').trim().toUpperCase();
-  if (!isExtendedSize(cleanSize)) {
+  if (!isTrackedSize(cleanSize)) {
     return { ok: false, skipped: true };
   }
 
   const cleanProduct = String(product || 'vela-sculpt-sans-manches').trim();
   const cleanEmail = String(email || '').trim().toLowerCase();
   const alreadySelected = hasRecordedInSession('select', cleanProduct, cleanSize);
-  const alreadyAtc = hasRecordedInSession('atc_blocked', cleanProduct, cleanSize);
+  const alreadyAtc = hasRecordedInSession(action, cleanProduct, cleanSize);
 
   // Deduplicate repeated clicks of the same kind within the same session
   if (action === 'select' && alreadySelected) {
     return { ok: true, deduplicated: true, size: cleanSize };
   }
-  if (action === 'atc_blocked' && alreadyAtc) {
+  if ((action === 'atc' || action === 'atc_blocked') && alreadyAtc) {
     return { ok: true, deduplicated: true, size: cleanSize };
   }
 
   if (action === 'select') {
     markRecordedInSession('select', cleanProduct, cleanSize);
   }
-  if (action === 'atc_blocked') {
-    markRecordedInSession('atc_blocked', cleanProduct, cleanSize);
+  if (action === 'atc' || action === 'atc_blocked') {
+    markRecordedInSession(action, cleanProduct, cleanSize);
   }
 
-  // If the shopper jumped straight to 'atc_blocked' or 'notify' without a prior 'select', count it as a selection too
-  const countAsRequest = (action === 'notify' || action === 'atc_blocked') && !alreadySelected;
+  // If the shopper clicked ATC or notify without changing the default size dropdown first,
+  // also count it as a size selection so the selection counter reflects true demand.
+  const countAsRequest =
+    (action === 'notify' || action === 'atc' || action === 'atc_blocked') && !alreadySelected;
   if (countAsRequest) {
     markRecordedInSession('select', cleanProduct, cleanSize);
   }
@@ -123,7 +132,7 @@ export async function recordSizeDemand({
     subscribeToShopifyNewsletter(cleanEmail).catch(() => {});
   }
 
-  // 4. Persist to Vercel Serverless /api/size-demand
+  // 4. Persist to Vercel Serverless /api/size-demand (also triggers Telegram/Discord/Email/Webhook alerts)
   try {
     const res = await fetch('/api/size-demand', {
       method: 'POST',
@@ -145,7 +154,6 @@ export async function recordSizeDemand({
     }
     return await res.json();
   } catch {
-    // Non-blocking in offline / Vite local dev mode
     return { ok: true, offline: true, size: cleanSize };
   }
 }

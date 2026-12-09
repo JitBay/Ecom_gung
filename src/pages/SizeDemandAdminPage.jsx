@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { extendedSizes } from '../data/product.js';
+import { allSizes, isExtendedSize } from '../data/product.js';
 import './SizeDemandAdminPage.css';
 
 const ADMIN_KEY_STORAGE = 'zvar_size_demand_admin_key_v1';
@@ -33,7 +33,7 @@ export default function SizeDemandAdminPage() {
 
   // Prevent search engine indexing of the private admin route
   useEffect(() => {
-    document.title = 'ZVAR Admin — Extended Size Demand (3XL–7XL)';
+    document.title = 'ZVAR Admin — Size Demand Counter (S–7XL)';
     let meta = document.querySelector('meta[name="robots"]');
     const created = !meta;
     const prevContent = meta?.getAttribute('content') || '';
@@ -157,7 +157,7 @@ export default function SizeDemandAdminPage() {
       <section className="sz-admin container">
         <div className="sz-admin__gate">
           <span className="sz-admin__eyebrow">ZVAR · Private Analytics</span>
-          <h1>Compteur de demande — Tailles 3XL à 7XL</h1>
+          <h1>Compteur de demande — Toutes les tailles (S à 7XL)</h1>
           <p>Entrez votre clé d’accès admin pour consulter les statistiques en temps réel.</p>
           <form className="sz-admin__login-form" onSubmit={handleLogin}>
             <input
@@ -179,23 +179,27 @@ export default function SizeDemandAdminPage() {
 
   const maxSizeCount = Math.max(
     1,
-    ...extendedSizes.map((sz) =>
+    ...allSizes.map((sz) =>
       Math.max(
         Number(data.sizes?.[sz]?.requests || 0),
         Number(data.sizes?.[sz]?.atcAttempts || 0)
       )
     )
   );
+  const channels = Array.isArray(data.notificationChannels) ? data.notificationChannels : [];
 
   return (
     <section className="sz-admin container">
       <header className="sz-admin__header">
         <div>
           <span className="sz-admin__eyebrow">ZVAR · Private Dashboard</span>
-          <h1>Demande Grandes Tailles (3XL – 7XL)</h1>
+          <h1>Demande par taille (S – 7XL)</h1>
           <p className="sz-admin__meta">
             Dernière mise à jour :{' '}
             {data.updatedAt ? new Date(data.updatedAt).toLocaleString('fr-FR') : '—'}
+            {' · '}
+            Notifications push :{' '}
+            <strong>{channels.length > 0 ? channels.join(', ') : 'non configurées'}</strong>
           </p>
         </div>
         <div className="sz-admin__actions">
@@ -238,7 +242,7 @@ export default function SizeDemandAdminPage() {
 
       <div className="sz-admin__kpis">
         <div className="sz-admin__kpi">
-          <span>Tentatives Add to Cart</span>
+          <span>Clics Add to Cart</span>
           <strong>{data.totalAtcAttempts || 0}</strong>
         </div>
         <div className="sz-admin__kpi">
@@ -250,30 +254,41 @@ export default function SizeDemandAdminPage() {
           <strong>{data.totalWaitlistEmails}</strong>
         </div>
         <div className="sz-admin__kpi">
-          <span>Taille #1 demandée</span>
-          <strong>{data.topSize || '—'}</strong>
+          <span>Top Globale / 3XL–7XL</span>
+          <strong>
+            {data.topSize || '—'} / {data.topExtendedSize || '—'}
+          </strong>
         </div>
       </div>
 
       <div className="sz-admin__card">
-        <h2>Demande par taille (Sélections · Add to Cart · Emails)</h2>
+        <h2>Demande par taille — S à 7XL (Sélections · Add to Cart · Emails)</h2>
         <div className="sz-admin__bars">
-          {extendedSizes.map((sz) => {
+          {allSizes.map((sz) => {
             const reqCount = Number(data.sizes?.[sz]?.requests || 0);
             const atcCount = Number(data.sizes?.[sz]?.atcAttempts || 0);
             const emailCount = Number(data.sizes?.[sz]?.waitlistEmails || 0);
+            const isOos = isExtendedSize(sz);
             const primaryCount = Math.max(reqCount, atcCount);
             const widthPct = primaryCount > 0 ? Math.max(4, Math.round((primaryCount / maxSizeCount) * 100)) : 0;
             return (
               <div className="sz-admin__bar-row" key={sz}>
-                <strong className="sz-admin__bar-size">{sz}</strong>
+                <div className="sz-admin__bar-label">
+                  <strong className="sz-admin__bar-size">{sz}</strong>
+                  <em className={`sz-admin__stock-tag ${isOos ? 'is-oos' : 'is-in'}`}>
+                    {isOos ? 'Rupture' : 'Stock'}
+                  </em>
+                </div>
                 <div className="sz-admin__bar-track">
-                  <div className="sz-admin__bar-fill" style={{ width: `${widthPct}%` }} />
+                  <div
+                    className={`sz-admin__bar-fill ${isOos ? 'is-oos' : ''}`}
+                    style={{ width: `${widthPct}%` }}
+                  />
                 </div>
                 <div className="sz-admin__bar-stats">
                   <strong>{atcCount} ATC</strong>
                   <span>
-                    · {reqCount} sélect · {emailCount} email{emailCount > 1 ? 's' : ''}
+                    · {reqCount} sélect{isOos ? ` · ${emailCount} email${emailCount > 1 ? 's' : ''}` : ''}
                   </span>
                 </div>
               </div>
@@ -283,13 +298,13 @@ export default function SizeDemandAdminPage() {
       </div>
 
       <div className="sz-admin__card">
-        <h2>Détail par produit</h2>
+        <h2>Détail par produit (sélections S – 7XL)</h2>
         <div className="sz-admin__table-wrap">
           <table className="sz-admin__table">
             <thead>
               <tr>
                 <th>Produit</th>
-                {extendedSizes.map((sz) => (
+                {allSizes.map((sz) => (
                   <th key={sz}>{sz}</th>
                 ))}
                 <th>Total</th>
@@ -298,11 +313,11 @@ export default function SizeDemandAdminPage() {
             <tbody>
               {Object.entries(PRODUCT_LABELS).map(([handle, label]) => {
                 const row = data.byProduct?.[handle] || {};
-                const rowTotal = extendedSizes.reduce((s, sz) => s + Number(row[sz] || 0), 0);
+                const rowTotal = allSizes.reduce((s, sz) => s + Number(row[sz] || 0), 0);
                 return (
                   <tr key={handle}>
                     <td><strong>{label}</strong></td>
-                    {extendedSizes.map((sz) => (
+                    {allSizes.map((sz) => (
                       <td key={sz}>{Number(row[sz] || 0)}</td>
                     ))}
                     <td><strong>{rowTotal}</strong></td>
@@ -342,7 +357,9 @@ export default function SizeDemandAdminPage() {
                         ? 'Email réassort'
                         : item.action === 'atc_blocked'
                           ? 'Clic Add to Cart (Rupture)'
-                          : 'Sélection taille'}
+                          : item.action === 'atc'
+                            ? 'Clic Add to Cart (En stock)'
+                            : 'Sélection taille'}
                     </td>
                     <td>{item.email || '—'}</td>
                     <td>{item.source || '—'}</td>

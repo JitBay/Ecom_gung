@@ -4,7 +4,6 @@ import {
   bundles as defaultBundles,
   colors as defaultColors,
   discoveryCategories,
-  isExtendedSize,
 } from '../../data/product.js';
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -156,10 +155,8 @@ function VariantRows({
                     onChange={(e) => {
                       const nextSize = e.target.value;
                       onChange(i, { size: nextSize });
-                      if (isExtendedSize(nextSize)) {
-                        onSelectExtendedSize &&
-                          onSelectExtendedSize(nextSize, 'dropdown', 'pack-decouverte', currentColor.id);
-                      }
+                      onSelectExtendedSize &&
+                        onSelectExtendedSize(nextSize, 'dropdown', 'pack-decouverte', currentColor.id);
                     }}
                     aria-label={lang === 'fr' ? `Taille article ${i + 1}` : `Size item ${i + 1}`}
                   >
@@ -250,10 +247,8 @@ function VariantRows({
                 onChange={(e) => {
                   const nextSize = e.target.value;
                   onChange(i, { size: nextSize });
-                  if (isExtendedSize(nextSize)) {
-                    onSelectExtendedSize &&
-                      onSelectExtendedSize(nextSize, 'dropdown', cutProduct.handle, currentColor.id);
-                  }
+                  onSelectExtendedSize &&
+                    onSelectExtendedSize(nextSize, 'dropdown', cutProduct.handle, currentColor.id);
                 }}
                 aria-label={lang === 'fr' ? `Taille article ${i + 1}` : `Size item ${i + 1}`}
               >

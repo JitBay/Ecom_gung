@@ -569,8 +569,8 @@ export function checkPurchaseConfirmation() {
 }
 
 /**
- * Tracks extended size demand (3XL–7XL) across Meta Pixel + CAPI, Microsoft Clarity, and GA4.
- * Fired when a shopper selects an extended "Coming Soon" size or submits an optional waitlist email.
+ * Tracks size demand (S–7XL) across Meta Pixel + CAPI, Microsoft Clarity, and GA4.
+ * Fired on active size selection, Add to Cart (in-stock or out-of-stock), and restock email signup.
  */
 export function trackSizeDemand({
   size,
@@ -584,11 +584,14 @@ export function trackSizeDemand({
   const cleanSize = String(size).trim().toUpperCase();
   const isWaitlist = action === 'notify' && Boolean(email);
   const isAtcBlocked = action === 'atc_blocked';
+  const isAtc = action === 'atc';
   const eventName = isWaitlist
     ? 'SizeDemandWaitlist'
     : isAtcBlocked
       ? 'SizeOutOfStockATC'
-      : 'SizeDemandRequest';
+      : isAtc
+        ? 'SizeAddToCart'
+        : 'SizeSelected';
   const event_id = generateEventId('sz');
 
   if (email) {
@@ -599,7 +602,7 @@ export function trackSizeDemand({
   const customData = {
     size: cleanSize,
     content_id: product,
-    content_category: 'Extended Sizes',
+    content_category: ['3XL', '4XL', '5XL', '6XL', '7XL'].includes(cleanSize) ? 'Extended Sizes' : 'Standard Sizes',
     color: color || undefined,
     action,
     has_email: isWaitlist,
@@ -622,11 +625,15 @@ export function trackSizeDemand({
 
   if (typeof window.clarity === 'function') {
     try {
-      window.clarity('set', 'requested_extended_size', cleanSize);
-      window.clarity('set', 'requested_size_product', product);
+      window.clarity('set', 'selected_size', cleanSize);
+      window.clarity('set', 'selected_size_product', product);
       window.clarity(
         'event',
-        isAtcBlocked ? `size_oos_atc_${cleanSize.toLowerCase()}` : `size_demand_${cleanSize.toLowerCase()}`
+        isAtcBlocked
+          ? `size_oos_atc_${cleanSize.toLowerCase()}`
+          : isAtc
+            ? `size_atc_${cleanSize.toLowerCase()}`
+            : `size_select_${cleanSize.toLowerCase()}`
       );
     } catch {
       // Ignore Clarity errors
@@ -637,7 +644,13 @@ export function trackSizeDemand({
     try {
       window.gtag(
         'event',
-        isWaitlist ? 'size_demand_waitlist' : isAtcBlocked ? 'size_oos_atc' : 'size_demand_request',
+        isWaitlist
+          ? 'size_demand_waitlist'
+          : isAtcBlocked
+            ? 'size_oos_atc'
+            : isAtc
+              ? 'size_atc'
+              : 'size_select',
         {
           size: cleanSize,
           product_handle: product,

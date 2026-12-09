@@ -206,15 +206,41 @@
 
 .sz-admin__bar-row {
   display: grid;
-  grid-template-columns: 48px 1fr 220px;
+  grid-template-columns: 108px 1fr 220px;
   align-items: center;
   gap: 12px;
 }
 
+.sz-admin__bar-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .sz-admin__bar-size {
+  min-width: 34px;
   font-size: 14px;
   font-weight: 700;
   color: var(--ink);
+}
+
+.sz-admin__stock-tag {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sz-admin__stock-tag.is-in {
+  background: var(--cream-2);
+  color: var(--ink-soft);
+}
+
+.sz-admin__stock-tag.is-oos {
+  background: #fef2f2;
+  color: #991b1b;
 }
 
 .sz-admin__bar-track {
@@ -227,8 +253,12 @@
 .sz-admin__bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--brand);
+  background: var(--ink);
   transition: width 0.3s ease;
+}
+
+.sz-admin__bar-fill.is-oos {
+  background: var(--brand);
 }
 
 .sz-admin__bar-stats {

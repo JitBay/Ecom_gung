@@ -353,10 +353,10 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     color: '',
   });
 
-  // Silent background tracking when shopper selects 3XL–7XL normally in the dropdown or size finder
+  // Track active size selection for ALL sizes (S–7XL) in real time
   const handleSelectExtendedSize = (size, source = 'dropdown', prodHandle = '', colorVal = '') => {
     const cleanSize = String(size || '').trim().toUpperCase();
-    if (!isExtendedSize(cleanSize)) return;
+    if (!cleanSize) return;
     const targetHandle = prodHandle || (isDiscovery ? 'pack-decouverte' : currentModel.handle);
     const targetColor = colorVal || selectedColor || '';
     recordSizeDemand({
@@ -372,9 +372,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
   const applySize = (size) => {
     setVariants((vs) => vs.map((v) => ({ ...v, size })));
     setSizeOpen(false);
-    if (isExtendedSize(size)) {
-      handleSelectExtendedSize(size, 'size-finder');
-    }
+    handleSelectExtendedSize(size, 'size-finder');
   };
 
   const handleSelectColor = (colorName) => {
@@ -463,6 +461,23 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       });
       return;
     }
+
+    // Track in-stock Add to Cart size demand (S–2XL) before opening cart drawer
+    const inStockHandle = bundle.isDiscoveryPack ? 'pack-decouverte' : currentModel.handle;
+    const seenInStock = new Set();
+    chosen.forEach((v) => {
+      const sz = String(v?.size || '').trim().toUpperCase();
+      if (!sz || seenInStock.has(sz)) return;
+      seenInStock.add(sz);
+      recordSizeDemand({
+        size: sz,
+        product: inStockHandle,
+        color: v.color || selectedColor || '',
+        action: 'atc',
+        source: 'add-to-cart',
+        lang,
+      });
+    });
 
     const detail = chosen
       .map((v, i) => {

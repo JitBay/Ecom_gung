@@ -1,14 +1,22 @@
 /**
- * Vercel Serverless Function: Extended Size Demand Counter (3XL – 7XL)
+ * Vercel Serverless Function: Full Size Demand Counter (S – 7XL)
  *
- * Tracks customer demand for extended sizes (3XL, 4XL, 5XL, 6XL, 7XL)
- * and serves a private admin summary for /admin/size-demand.
+ * Tracks customer demand for ALL sizes (S, M, L, XL, 2XL, 3XL, 4XL, 5XL, 6XL, 7XL):
+ *   - select: shopper actively chose a size in the dropdown or Size Finder
+ *   - atc: shopper clicked Add to Cart for an in-stock size (S–2XL)
+ *   - atc_blocked: shopper clicked Add to Cart for an out-of-stock extended size (3XL–7XL)
+ *   - notify: shopper submitted their email for a restock alert (3XL–7XL)
  *
  * Storage:
  *   - Primary (persistent): Upstash Redis / Vercel KV via REST API
  *     (reads UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN or KV_REST_API_URL + KV_REST_API_TOKEN)
  *   - Fallback (zero-config): warm in-memory store until Vercel Storage (Upstash Redis) is connected
- *   - Optional: forwards every request to SIZE_DEMAND_WEBHOOK_URL (e.g. Google Sheets / Make / Zapier)
+ *
+ * Instant Admin Notifications (triggered on select, atc, atc_blocked, notify):
+ *   - Telegram: TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+ *   - Discord: DISCORD_WEBHOOK_URL
+ *   - Email (Resend): RESEND_API_KEY + SIZE_DEMAND_NOTIFY_EMAIL (optional RESEND_FROM_EMAIL)
+ *   - Generic Webhook (Google Sheets / Make / Zapier): SIZE_DEMAND_WEBHOOK_URL
  *
  * Admin auth (for GET / DELETE):
  *   - Set SIZE_DEMAND_ADMIN_KEY in Vercel Environment Variables (default fallback: zvar-sizes-2026)
@@ -17,7 +25,9 @@
 
 import crypto from 'node:crypto';
 
-const ALLOWED_SIZES = ['3XL', '4XL', '5XL', '6XL', '7XL'];
+const IN_STOCK_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+const EXTENDED_SIZES = ['3XL', '4XL', '5XL', '6XL', '7XL'];
+const ALLOWED_SIZES = [...IN_STOCK_SIZES, ...EXTENDED_SIZES];
 const ALLOWED_PRODUCTS = [
   'vela-sculpt-sans-manches',
   'vela-sculpt-demi-manches',
@@ -63,6 +73,23 @@ function getMemoryStore() {
     };
   }
   return globalThis.__ZVAR_SIZE_DEMAND__;
+}
+
+function getActiveNotificationChannels() {
+  const channels = [];
+  if ((process.env.TELEGRAM_BOT_TOKEN || '').trim() && (process.env.TELEGRAM_CHAT_ID || '').trim()) {
+    channels.push('telegram');
+  }
+  if ((process.env.DISCORD_WEBHOOK_URL || '').trim()) {
+    channels.push('discord');
+  }
+  if ((process.env.RESEND_API_KEY || '').trim() && (process.env.SIZE_DEMAND_NOTIFY_EMAIL || '').trim()) {
+    channels.push('email');
+  }
+  if ((process.env.SIZE_DEMAND_WEBHOOK_URL || '').trim()) {
+    channels.push('webhook');
+  }
+  return channels;
 }
 
 async function redisPipeline(cfg, commands) {
@@ -154,6 +181,7 @@ function formatSummary({ counts, atcBySize, byProduct, emailsBySize, daily, rece
       requests: reqCount,
       atcAttempts: atcCount,
       waitlistEmails: emailCount,
+      outOfStock: EXTENDED_SIZES.includes(sz),
     };
     totalRequests += reqCount;
     totalAtcAttempts += atcCount;
@@ -170,23 +198,31 @@ function formatSummary({ counts, atcBySize, byProduct, emailsBySize, daily, rece
 
   let topSize = null;
   let topScore = 0;
+  let topExtendedSize = null;
+  let topExtendedScore = 0;
+
   for (const sz of ALLOWED_SIZES) {
-    // Prioritize sizes with real Add-to-Cart attempts, breaking ties by total selections
     const score = sizesSummary[sz].atcAttempts * 1000 + sizesSummary[sz].requests;
     if (score > topScore) {
       topScore = score;
       topSize = sz;
+    }
+    if (EXTENDED_SIZES.includes(sz) && score > topExtendedScore) {
+      topExtendedScore = score;
+      topExtendedSize = sz;
     }
   }
 
   return {
     storage,
     persistent: storage === 'redis',
+    notificationChannels: getActiveNotificationChannels(),
     updatedAt: new Date().toISOString(),
     totalRequests,
     totalAtcAttempts,
     totalWaitlistEmails,
     topSize,
+    topExtendedSize,
     sizes: sizesSummary,
     byProduct: productMatrix,
     daily: daily || {},
@@ -195,13 +231,15 @@ function formatSummary({ counts, atcBySize, byProduct, emailsBySize, daily, rece
 }
 
 function toCsv(summary) {
-  const lines = ['timestamp,size,product,color,action,email,source,lang'];
+  const lines = ['timestamp,size,stock_status,product,color,action,email,source,lang'];
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   for (const entry of summary.recent || []) {
+    const stockStatus = EXTENDED_SIZES.includes(entry.size) ? 'out_of_stock' : 'in_stock';
     lines.push(
       [
         esc(entry.ts),
         esc(entry.size),
+        esc(stockStatus),
         esc(entry.product),
         esc(entry.color),
         esc(entry.action),
@@ -220,7 +258,7 @@ async function recordEntry(entry) {
   const prodKey = `${entry.product}::${entry.size}`;
   const dayKey = `${day}::${entry.size}`;
   const isNotify = entry.action === 'notify' && Boolean(entry.email);
-  const isAtcBlocked = entry.action === 'atc_blocked';
+  const isAtc = entry.action === 'atc' || entry.action === 'atc_blocked';
   const countRequest = entry.action === 'select' || Boolean(entry.countAsRequest);
 
   if (redisCfg) {
@@ -230,14 +268,14 @@ async function recordEntry(entry) {
       cmds.push(['HINCRBY', REDIS_KEYS.byProduct, prodKey, 1]);
       cmds.push(['HINCRBY', REDIS_KEYS.daily, dayKey, 1]);
     }
-    if (isAtcBlocked) {
+    if (isAtc) {
       cmds.push(['HINCRBY', REDIS_KEYS.atcBySize, entry.size, 1]);
     }
     if (isNotify) {
       cmds.push(['HINCRBY', REDIS_KEYS.emailsBySize, entry.size, 1]);
     }
     cmds.push(['LPUSH', REDIS_KEYS.recent, JSON.stringify(entry)]);
-    cmds.push(['LTRIM', REDIS_KEYS.recent, 0, 299]);
+    cmds.push(['LTRIM', REDIS_KEYS.recent, 0, 499]);
 
     await redisPipeline(redisCfg, cmds);
     return 'redis';
@@ -249,14 +287,14 @@ async function recordEntry(entry) {
     mem.byProduct[prodKey] = (mem.byProduct[prodKey] || 0) + 1;
     mem.daily[dayKey] = (mem.daily[dayKey] || 0) + 1;
   }
-  if (isAtcBlocked) {
+  if (isAtc) {
     mem.atcBySize[entry.size] = (mem.atcBySize[entry.size] || 0) + 1;
   }
   if (isNotify) {
     mem.emailsBySize[entry.size] = (mem.emailsBySize[entry.size] || 0) + 1;
   }
   mem.recent.unshift(entry);
-  if (mem.recent.length > 300) mem.recent.length = 300;
+  if (mem.recent.length > 500) mem.recent.length = 500;
   return 'memory';
 }
 
@@ -334,30 +372,84 @@ async function resetAll() {
   return 'memory';
 }
 
-function dispatchAdminAlerts(entry) {
-  // Send instant alerts on high-intent events (Add to Cart blocked or Waitlist email submitted)
-  if (entry.action !== 'atc_blocked' && entry.action !== 'notify') return;
+async function fetchWithTimeout(url, options, timeoutMs = 2500) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const id = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    return await fetch(url, { ...options, signal: controller?.signal });
+  } finally {
+    if (id) clearTimeout(id);
+  }
+}
 
-  const label = entry.action === 'notify' ? '📧 Email réassort' : '🛒 Tentative Add-to-Cart (Rupture)';
-  const text = `${label} — Taille ${entry.size} | ${entry.product}${entry.color ? ` (${entry.color})` : ''}${entry.email ? ` | ${entry.email}` : ''}`;
+async function dispatchAdminAlerts(entry) {
+  const isOos = EXTENDED_SIZES.includes(entry.size);
+  const stockTag = isOos ? 'Rupture' : 'En stock';
+  let label = '📏 Taille choisie';
+  if (entry.action === 'notify') label = '📧 Email réassort';
+  else if (entry.action === 'atc_blocked') label = '🚫 Add-to-Cart (Rupture)';
+  else if (entry.action === 'atc') label = '🛒 Add-to-Cart';
+
+  const text = `${label} — Taille ${entry.size} (${stockTag}) | ${entry.product}${entry.color ? ` · ${entry.color}` : ''}${entry.email ? ` | ${entry.email}` : ''}`;
+  const tasks = [];
 
   const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const tgChat = (process.env.TELEGRAM_CHAT_ID || '').trim();
   if (tgToken && tgChat) {
-    fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: tgChat, text }),
-    }).catch(() => {});
+    tasks.push(
+      fetchWithTimeout(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: tgChat, text }),
+      })
+    );
   }
 
   const discordUrl = (process.env.DISCORD_WEBHOOK_URL || '').trim();
   if (discordUrl) {
-    fetch(discordUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: text }),
-    }).catch(() => {});
+    tasks.push(
+      fetchWithTimeout(discordUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: text }),
+      })
+    );
+  }
+
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  const notifyEmail = (process.env.SIZE_DEMAND_NOTIFY_EMAIL || '').trim();
+  if (resendKey && notifyEmail) {
+    const fromEmail = (process.env.RESEND_FROM_EMAIL || 'ZVAR Alerts <onboarding@resend.dev>').trim();
+    tasks.push(
+      fetchWithTimeout('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [notifyEmail],
+          subject: `[ZVAR] ${label} — ${entry.size}`,
+          text: `${text}\n\nDate: ${entry.ts}\nSource: ${entry.source}\nDashboard: https://www.zvar-shop.com/admin/size-demand`,
+        }),
+      })
+    );
+  }
+
+  const webhookUrl = (process.env.SIZE_DEMAND_WEBHOOK_URL || '').trim();
+  if (webhookUrl) {
+    tasks.push(
+      fetchWithTimeout(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...entry, stockStatus: isOos ? 'out_of_stock' : 'in_stock', message: text }),
+      })
+    );
+  }
+
+  if (tasks.length > 0) {
+    await Promise.allSettled(tasks);
   }
 }
 
@@ -376,12 +468,11 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'INVALID_SIZE', allowed: ALLOWED_SIZES });
       }
 
-      const action =
-        body.action === 'notify'
-          ? 'notify'
-          : body.action === 'atc_blocked'
-            ? 'atc_blocked'
-            : 'select';
+      let action = 'select';
+      if (body.action === 'notify') action = 'notify';
+      else if (body.action === 'atc_blocked') action = 'atc_blocked';
+      else if (body.action === 'atc') action = 'atc';
+
       const email = sanitizeEmail(body.email);
       if (action === 'notify' && !email) {
         return res.status(400).json({ ok: false, error: 'INVALID_EMAIL' });
@@ -401,18 +492,8 @@ export default async function handler(req, res) {
 
       const storage = await recordEntry(entry);
 
-      // Optional instant Telegram / Discord admin alert
-      dispatchAdminAlerts(entry);
-
-      // Optional external webhook (e.g. Google Sheets / Zapier / Make)
-      const webhookUrl = (process.env.SIZE_DEMAND_WEBHOOK_URL || '').trim();
-      if (webhookUrl) {
-        fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(entry),
-        }).catch(() => {});
-      }
+      // Await alerts (max 2.5s) so Vercel Serverless delivers them reliably before returning
+      await dispatchAdminAlerts(entry);
 
       return res.status(200).json({ ok: true, size, action, storage });
     } catch (err) {
