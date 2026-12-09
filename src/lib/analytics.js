@@ -583,7 +583,12 @@ export function trackSizeDemand({
 
   const cleanSize = String(size).trim().toUpperCase();
   const isWaitlist = action === 'notify' && Boolean(email);
-  const eventName = isWaitlist ? 'SizeDemandWaitlist' : 'SizeDemandRequest';
+  const isAtcBlocked = action === 'atc_blocked';
+  const eventName = isWaitlist
+    ? 'SizeDemandWaitlist'
+    : isAtcBlocked
+      ? 'SizeOutOfStockATC'
+      : 'SizeDemandRequest';
   const event_id = generateEventId('sz');
 
   if (email) {
@@ -619,7 +624,10 @@ export function trackSizeDemand({
     try {
       window.clarity('set', 'requested_extended_size', cleanSize);
       window.clarity('set', 'requested_size_product', product);
-      window.clarity('event', `size_demand_${cleanSize.toLowerCase()}`);
+      window.clarity(
+        'event',
+        isAtcBlocked ? `size_oos_atc_${cleanSize.toLowerCase()}` : `size_demand_${cleanSize.toLowerCase()}`
+      );
     } catch {
       // Ignore Clarity errors
     }
@@ -627,11 +635,15 @@ export function trackSizeDemand({
 
   if (typeof window.gtag === 'function') {
     try {
-      window.gtag('event', isWaitlist ? 'size_demand_waitlist' : 'size_demand_request', {
-        size: cleanSize,
-        product_handle: product,
-        color: color || undefined,
-      });
+      window.gtag(
+        'event',
+        isWaitlist ? 'size_demand_waitlist' : isAtcBlocked ? 'size_oos_atc' : 'size_demand_request',
+        {
+          size: cleanSize,
+          product_handle: product,
+          color: color || undefined,
+        }
+      );
     } catch {
       // Ignore GA4 errors
     }

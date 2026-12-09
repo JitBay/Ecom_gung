@@ -48,23 +48,6 @@ export default function SizeGuidePage() {
                 <tr key={r.size}>
                   <td>
                     <strong>{r.size}</strong>
-                    {r.comingSoon && (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          marginLeft: 6,
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          background: 'var(--brand-tint)',
-                          color: 'var(--brand-dark)',
-                          fontSize: 10,
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {lang === 'fr' ? 'Bientôt' : 'Soon'}
-                      </span>
-                    )}
                   </td>
                   <td>{lang === 'fr' ? `${r.kg[0]}–${r.kg[1]} kg` : r.lbs}</td>
                   <td>{lang === 'fr' ? `${r.cm[0]}–${r.cm[1]} cm` : r.heightIn}</td>

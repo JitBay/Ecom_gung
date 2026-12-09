@@ -206,7 +206,7 @@
 
 .sz-admin__bar-row {
   display: grid;
-  grid-template-columns: 48px 1fr 165px;
+  grid-template-columns: 48px 1fr 220px;
   align-items: center;
   gap: 12px;
 }

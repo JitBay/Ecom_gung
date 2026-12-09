@@ -54,6 +54,12 @@
   text-transform: uppercase;
 }
 
+.size-req-badge--oos {
+  background: #fef2f2;
+  border-color: rgba(185, 28, 28, 0.22);
+  color: #991b1b;
+}
+
 .size-req-title {
   margin: 0;
   font-family: var(--serif);

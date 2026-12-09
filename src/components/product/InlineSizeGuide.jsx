@@ -95,23 +95,6 @@ export default function InlineSizeGuide({ onOpenCalculator, className = '' }) {
                   <tr key={r.size}>
                     <td>
                       <strong>{r.size}</strong>
-                      {r.comingSoon && (
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            marginLeft: 6,
-                            padding: '1px 5px',
-                            borderRadius: 4,
-                            background: 'var(--brand-tint)',
-                            color: 'var(--brand-dark)',
-                            fontSize: 10,
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          {lang === 'fr' ? 'Bientôt' : 'Soon'}
-                        </span>
-                      )}
                     </td>
                     <td>{unit === 'in' ? r.chestIn : r.chestCm}</td>
                     <td>{unit === 'in' ? r.waistIn : r.waistCm}</td>

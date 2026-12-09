@@ -113,23 +113,23 @@ export default function SizeRequestModal({
           <Icon name="close" size={20} />
         </button>
 
-        <span className="size-req-badge">
-          {lang === 'fr' ? 'Grandes tailles · Bientôt dispo' : 'Extended Sizes · Coming Soon'}
+        <span className="size-req-badge size-req-badge--oos">
+          {lang === 'fr' ? 'Rupture de stock temporaire' : 'Temporarily Out of Stock'}
         </span>
 
         <h3 id="size-req-title" className="size-req-title">
           {lang === 'fr'
-            ? `Taille ${selectedSize} — Demande enregistrée`
-            : `Size ${selectedSize} — Request counted`}
+            ? `La taille ${selectedSize} est actuellement épuisée`
+            : `Size ${selectedSize} is currently sold out`}
         </h3>
 
         <p className="size-req-subtitle">
           {lang === 'fr'
-            ? `Votre demande pour ${productTitle} en ${selectedSize} a bien été prise en compte. Nous priorisons notre prochaine production selon les tailles les plus demandées.`
-            : `Your request for ${productTitle} in ${selectedSize} has been counted. We’re prioritizing our upcoming extended-size production run based on real customer demand.`}
+            ? `Victime de son succès, ${productTitle} en taille ${selectedSize} est temporairement en rupture de stock. Laissez votre email pour être prévenu en priorité dès le réassort.`
+            : `Due to high demand, ${productTitle} in size ${selectedSize} is temporarily sold out. Leave your email below and we’ll notify you first as soon as it’s back in stock.`}
         </p>
 
-        <div className="size-req-pills" role="group" aria-label={lang === 'fr' ? 'Tailles étendues' : 'Extended sizes'}>
+        <div className="size-req-pills" role="group" aria-label={lang === 'fr' ? 'Tailles en réassort' : 'Restocking sizes'}>
           {extendedSizes.map((sz) => (
             <button
               key={sz}
@@ -161,16 +161,16 @@ export default function SizeRequestModal({
             <Icon name="check" size={18} strokeWidth={2.4} />
             <span>
               {lang === 'fr'
-                ? `Parfait ! Vous serez prévenu en priorité dès que la taille ${selectedSize} sera disponible.`
-                : `You’re on the priority list! We’ll email you first as soon as ${selectedSize} drops.`}
+                ? `C’est noté ! Vous recevrez un email en priorité dès le retour en stock du ${selectedSize}.`
+                : `You’re on the list! We’ll email you first as soon as ${selectedSize} is back in stock.`}
             </span>
           </div>
         ) : (
           <form className="size-req-form" onSubmit={handleSubmitEmail} noValidate>
             <label htmlFor="size-req-email" className="size-req-form-label">
               {lang === 'fr'
-                ? `Être prévenu dès la sortie du ${selectedSize} (optionnel) :`
-                : `Get notified first when ${selectedSize} drops (optional):`}
+                ? `M’alerter dès le retour en stock du ${selectedSize} :`
+                : `Notify me when ${selectedSize} is back in stock:`}
             </label>
             <div className="size-req-input-row">
               <input
@@ -197,7 +197,7 @@ export default function SizeRequestModal({
         )}
 
         <button type="button" className="size-req-dismiss" onClick={onClose}>
-          {lang === 'fr' ? 'Continuer sur la boutique' : 'Continue shopping'}
+          {lang === 'fr' ? 'Choisir une autre taille' : 'Choose another size'}
         </button>
       </div>
     </div>

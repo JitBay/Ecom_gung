@@ -179,12 +179,13 @@ export default function SizeDemandAdminPage() {
 
   const maxSizeCount = Math.max(
     1,
-    ...extendedSizes.map((sz) => Number(data.sizes?.[sz]?.requests || 0))
+    ...extendedSizes.map((sz) =>
+      Math.max(
+        Number(data.sizes?.[sz]?.requests || 0),
+        Number(data.sizes?.[sz]?.atcAttempts || 0)
+      )
+    )
   );
-  const emailRate =
-    data.totalRequests > 0
-      ? Math.round((data.totalWaitlistEmails / data.totalRequests) * 100)
-      : 0;
 
   return (
     <section className="sz-admin container">
@@ -237,31 +238,32 @@ export default function SizeDemandAdminPage() {
 
       <div className="sz-admin__kpis">
         <div className="sz-admin__kpi">
-          <span>Demandes totales</span>
+          <span>Tentatives Add to Cart</span>
+          <strong>{data.totalAtcAttempts || 0}</strong>
+        </div>
+        <div className="sz-admin__kpi">
+          <span>Sélections de taille</span>
           <strong>{data.totalRequests}</strong>
         </div>
         <div className="sz-admin__kpi">
-          <span>Emails liste d’attente</span>
+          <span>Emails réassort</span>
           <strong>{data.totalWaitlistEmails}</strong>
         </div>
         <div className="sz-admin__kpi">
           <span>Taille #1 demandée</span>
           <strong>{data.topSize || '—'}</strong>
         </div>
-        <div className="sz-admin__kpi">
-          <span>Conversion email</span>
-          <strong>{emailRate}%</strong>
-        </div>
       </div>
 
       <div className="sz-admin__card">
-        <h2>Demande par taille</h2>
+        <h2>Demande par taille (Sélections · Add to Cart · Emails)</h2>
         <div className="sz-admin__bars">
           {extendedSizes.map((sz) => {
             const reqCount = Number(data.sizes?.[sz]?.requests || 0);
+            const atcCount = Number(data.sizes?.[sz]?.atcAttempts || 0);
             const emailCount = Number(data.sizes?.[sz]?.waitlistEmails || 0);
-            const share = data.totalRequests > 0 ? Math.round((reqCount / data.totalRequests) * 100) : 0;
-            const widthPct = reqCount > 0 ? Math.max(4, Math.round((reqCount / maxSizeCount) * 100)) : 0;
+            const primaryCount = Math.max(reqCount, atcCount);
+            const widthPct = primaryCount > 0 ? Math.max(4, Math.round((primaryCount / maxSizeCount) * 100)) : 0;
             return (
               <div className="sz-admin__bar-row" key={sz}>
                 <strong className="sz-admin__bar-size">{sz}</strong>
@@ -269,9 +271,9 @@ export default function SizeDemandAdminPage() {
                   <div className="sz-admin__bar-fill" style={{ width: `${widthPct}%` }} />
                 </div>
                 <div className="sz-admin__bar-stats">
-                  <strong>{reqCount}</strong>
+                  <strong>{atcCount} ATC</strong>
                   <span>
-                    ({share}% · {emailCount} email{emailCount > 1 ? 's' : ''})
+                    · {reqCount} sélect · {emailCount} email{emailCount > 1 ? 's' : ''}
                   </span>
                 </div>
               </div>
@@ -335,7 +337,13 @@ export default function SizeDemandAdminPage() {
                     <td>{item.ts ? new Date(item.ts).toLocaleString('fr-FR') : '—'}</td>
                     <td><span className="sz-admin__size-chip">{item.size}</span></td>
                     <td>{PRODUCT_LABELS[item.product] || item.product}</td>
-                    <td>{item.action === 'notify' ? 'Email waitlist' : 'Sélection'}</td>
+                    <td>
+                      {item.action === 'notify'
+                        ? 'Email réassort'
+                        : item.action === 'atc_blocked'
+                          ? 'Clic Add to Cart (Rupture)'
+                          : 'Sélection taille'}
+                    </td>
                     <td>{item.email || '—'}</td>
                     <td>{item.source || '—'}</td>
                   </tr>

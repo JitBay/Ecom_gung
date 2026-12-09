@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
-import { isExtendedSize, sizeChart } from '../../data/product.js';
+import { sizeChart } from '../../data/product.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import './SizeFinder.css';
@@ -250,13 +250,9 @@ export default function SizeFinder({ open, onClose, onApply }) {
             )}
             <small>{result.fit}</small>
             <button type="button" className="btn btn--dark btn--block" onClick={() => handleApply(result.sizes[0])}>
-              {isExtendedSize(result.sizes[0])
-                ? (lang === 'fr'
-                    ? `Demander la taille ${result.sizes[0]} (Bientôt dispo)`
-                    : `Request size ${result.sizes[0]} (Coming Soon)`)
-                : (lang === 'fr'
-                    ? `Appliquer la taille ${result.sizes[0]}`
-                    : `Apply size ${result.sizes[0]}`)}
+              {lang === 'fr'
+                ? `Appliquer la taille ${result.sizes[0]}`
+                : `Apply size ${result.sizes[0]}`}
             </button>
           </div>
         )}
@@ -286,31 +282,10 @@ export default function SizeFinder({ open, onClose, onApply }) {
                   className={result?.sizes.includes(r.size) ? 'is-match' : ''}
                   onClick={() => handleApply(r.size)}
                   style={{ cursor: 'pointer' }}
-                  title={
-                    r.comingSoon
-                      ? (lang === 'fr' ? `Demander la taille ${r.size} (Bientôt dispo)` : `Request size ${r.size} (Coming Soon)`)
-                      : (lang === 'fr' ? `Sélectionner la taille ${r.size}` : `Select size ${r.size}`)
-                  }
+                  title={lang === 'fr' ? `Sélectionner la taille ${r.size}` : `Select size ${r.size}`}
                 >
                   <td>
                     <strong>{r.size}</strong>
-                    {r.comingSoon && (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          marginLeft: 6,
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          background: 'var(--brand-tint)',
-                          color: 'var(--brand-dark)',
-                          fontSize: 10,
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        {lang === 'fr' ? 'Bientôt' : 'Soon'}
-                      </span>
-                    )}
                   </td>
                   <td>{unit === 'imperial' ? r.lbs : `${r.kg[0]}–${r.kg[1]} kg`}</td>
                   <td>{unit === 'imperial' ? r.heightIn : `${r.cm[0]}–${r.cm[1]} cm`}</td>

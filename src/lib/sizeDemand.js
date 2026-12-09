@@ -15,19 +15,19 @@ import { subscribeToShopifyNewsletter } from './shopify.js';
 const SESSION_DEDUP_PREFIX = 'zvar_sz_req_v1:';
 const LOCAL_LOG_KEY = 'zvar_size_demand_local_v1';
 
-function hasAlreadyRecordedSelect(product, size) {
+function hasRecordedInSession(kind, product, size) {
   if (typeof window === 'undefined') return false;
   try {
-    return sessionStorage.getItem(`${SESSION_DEDUP_PREFIX}${product}:${size}`) === '1';
+    return sessionStorage.getItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`) === '1';
   } catch {
     return false;
   }
 }
 
-function markRecordedSelect(product, size) {
+function markRecordedInSession(kind, product, size) {
   if (typeof window === 'undefined') return;
   try {
-    sessionStorage.setItem(`${SESSION_DEDUP_PREFIX}${product}:${size}`, '1');
+    sessionStorage.setItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`, '1');
   } catch {
     // Ignore storage error
   }
@@ -52,8 +52,8 @@ function appendLocalMirror(entry) {
  * @param {string} params.size - '3XL' | '4XL' | '5XL' | '6XL' | '7XL'
  * @param {string} [params.product] - product handle
  * @param {string} [params.color] - selected color
- * @param {'select'|'notify'} [params.action='select']
- * @param {string} [params.email] - optional email for waitlist notification
+ * @param {'select'|'atc_blocked'|'notify'} [params.action='select']
+ * @param {string} [params.email] - optional email for restock alert
  * @param {string} [params.source='product']
  * @param {string} [params.lang='en']
  */
@@ -73,21 +73,28 @@ export async function recordSizeDemand({
 
   const cleanProduct = String(product || 'vela-sculpt-sans-manches').trim();
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const alreadySelected = hasAlreadyRecordedSelect(cleanProduct, cleanSize);
+  const alreadySelected = hasRecordedInSession('select', cleanProduct, cleanSize);
+  const alreadyAtc = hasRecordedInSession('atc_blocked', cleanProduct, cleanSize);
 
-  // Deduplicate pure click/select events within the same session
+  // Deduplicate repeated clicks of the same kind within the same session
   if (action === 'select' && alreadySelected) {
+    return { ok: true, deduplicated: true, size: cleanSize };
+  }
+  if (action === 'atc_blocked' && alreadyAtc) {
     return { ok: true, deduplicated: true, size: cleanSize };
   }
 
   if (action === 'select') {
-    markRecordedSelect(cleanProduct, cleanSize);
+    markRecordedInSession('select', cleanProduct, cleanSize);
+  }
+  if (action === 'atc_blocked') {
+    markRecordedInSession('atc_blocked', cleanProduct, cleanSize);
   }
 
-  // If the shopper jumped straight to 'notify' without a prior 'select', count it as a request too
-  const countAsRequest = action === 'notify' && !alreadySelected;
+  // If the shopper jumped straight to 'atc_blocked' or 'notify' without a prior 'select', count it as a selection too
+  const countAsRequest = (action === 'notify' || action === 'atc_blocked') && !alreadySelected;
   if (countAsRequest) {
-    markRecordedSelect(cleanProduct, cleanSize);
+    markRecordedInSession('select', cleanProduct, cleanSize);
   }
 
   // 1. Fire Meta Pixel + CAPI + Clarity + GA4 tracking

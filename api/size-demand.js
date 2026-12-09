@@ -27,6 +27,7 @@ const ALLOWED_PRODUCTS = [
 
 const REDIS_KEYS = {
   counts: 'zvar:size_demand:counts',
+  atcBySize: 'zvar:size_demand:atc_by_size',
   byProduct: 'zvar:size_demand:by_product',
   emailsBySize: 'zvar:size_demand:emails_by_size',
   daily: 'zvar:size_demand:daily',
@@ -54,6 +55,7 @@ function getMemoryStore() {
   if (!globalThis.__ZVAR_SIZE_DEMAND__) {
     globalThis.__ZVAR_SIZE_DEMAND__ = {
       counts: {},
+      atcBySize: {},
       byProduct: {},
       emailsBySize: {},
       daily: {},
@@ -138,19 +140,23 @@ function sanitizeText(val, maxLen = 40) {
   return String(val || '').trim().slice(0, maxLen);
 }
 
-function formatSummary({ counts, byProduct, emailsBySize, daily, recent, storage }) {
+function formatSummary({ counts, atcBySize, byProduct, emailsBySize, daily, recent, storage }) {
   const sizesSummary = {};
   let totalRequests = 0;
+  let totalAtcAttempts = 0;
   let totalWaitlistEmails = 0;
 
   for (const sz of ALLOWED_SIZES) {
     const reqCount = Number(counts?.[sz] || 0);
+    const atcCount = Number(atcBySize?.[sz] || 0);
     const emailCount = Number(emailsBySize?.[sz] || 0);
     sizesSummary[sz] = {
       requests: reqCount,
+      atcAttempts: atcCount,
       waitlistEmails: emailCount,
     };
     totalRequests += reqCount;
+    totalAtcAttempts += atcCount;
     totalWaitlistEmails += emailCount;
   }
 
@@ -163,10 +169,12 @@ function formatSummary({ counts, byProduct, emailsBySize, daily, recent, storage
   }
 
   let topSize = null;
-  let topCount = 0;
+  let topScore = 0;
   for (const sz of ALLOWED_SIZES) {
-    if (sizesSummary[sz].requests > topCount) {
-      topCount = sizesSummary[sz].requests;
+    // Prioritize sizes with real Add-to-Cart attempts, breaking ties by total selections
+    const score = sizesSummary[sz].atcAttempts * 1000 + sizesSummary[sz].requests;
+    if (score > topScore) {
+      topScore = score;
       topSize = sz;
     }
   }
@@ -176,6 +184,7 @@ function formatSummary({ counts, byProduct, emailsBySize, daily, recent, storage
     persistent: storage === 'redis',
     updatedAt: new Date().toISOString(),
     totalRequests,
+    totalAtcAttempts,
     totalWaitlistEmails,
     topSize,
     sizes: sizesSummary,
@@ -211,6 +220,7 @@ async function recordEntry(entry) {
   const prodKey = `${entry.product}::${entry.size}`;
   const dayKey = `${day}::${entry.size}`;
   const isNotify = entry.action === 'notify' && Boolean(entry.email);
+  const isAtcBlocked = entry.action === 'atc_blocked';
   const countRequest = entry.action === 'select' || Boolean(entry.countAsRequest);
 
   if (redisCfg) {
@@ -219,6 +229,9 @@ async function recordEntry(entry) {
       cmds.push(['HINCRBY', REDIS_KEYS.counts, entry.size, 1]);
       cmds.push(['HINCRBY', REDIS_KEYS.byProduct, prodKey, 1]);
       cmds.push(['HINCRBY', REDIS_KEYS.daily, dayKey, 1]);
+    }
+    if (isAtcBlocked) {
+      cmds.push(['HINCRBY', REDIS_KEYS.atcBySize, entry.size, 1]);
     }
     if (isNotify) {
       cmds.push(['HINCRBY', REDIS_KEYS.emailsBySize, entry.size, 1]);
@@ -236,6 +249,9 @@ async function recordEntry(entry) {
     mem.byProduct[prodKey] = (mem.byProduct[prodKey] || 0) + 1;
     mem.daily[dayKey] = (mem.daily[dayKey] || 0) + 1;
   }
+  if (isAtcBlocked) {
+    mem.atcBySize[entry.size] = (mem.atcBySize[entry.size] || 0) + 1;
+  }
   if (isNotify) {
     mem.emailsBySize[entry.size] = (mem.emailsBySize[entry.size] || 0) + 1;
   }
@@ -247,8 +263,9 @@ async function recordEntry(entry) {
 async function readAll() {
   const redisCfg = getRedisConfig();
   if (redisCfg) {
-    const [countsRaw, byProdRaw, emailsRaw, dailyRaw, recentRaw] = await redisPipeline(redisCfg, [
+    const [countsRaw, atcRaw, byProdRaw, emailsRaw, dailyRaw, recentRaw] = await redisPipeline(redisCfg, [
       ['HGETALL', REDIS_KEYS.counts],
+      ['HGETALL', REDIS_KEYS.atcBySize],
       ['HGETALL', REDIS_KEYS.byProduct],
       ['HGETALL', REDIS_KEYS.emailsBySize],
       ['HGETALL', REDIS_KEYS.daily],
@@ -269,6 +286,7 @@ async function readAll() {
 
     return formatSummary({
       counts: parseRedisHash(countsRaw),
+      atcBySize: parseRedisHash(atcRaw),
       byProduct: parseRedisHash(byProdRaw),
       emailsBySize: parseRedisHash(emailsRaw),
       daily: parseRedisHash(dailyRaw),
@@ -280,6 +298,7 @@ async function readAll() {
   const mem = getMemoryStore();
   return formatSummary({
     counts: mem.counts,
+    atcBySize: mem.atcBySize,
     byProduct: mem.byProduct,
     emailsBySize: mem.emailsBySize,
     daily: mem.daily,
@@ -292,18 +311,54 @@ async function resetAll() {
   const redisCfg = getRedisConfig();
   if (redisCfg) {
     await redisPipeline(redisCfg, [
-      ['DEL', REDIS_KEYS.counts, REDIS_KEYS.byProduct, REDIS_KEYS.emailsBySize, REDIS_KEYS.daily, REDIS_KEYS.recent],
+      [
+        'DEL',
+        REDIS_KEYS.counts,
+        REDIS_KEYS.atcBySize,
+        REDIS_KEYS.byProduct,
+        REDIS_KEYS.emailsBySize,
+        REDIS_KEYS.daily,
+        REDIS_KEYS.recent,
+      ],
     ]);
     return 'redis';
   }
   globalThis.__ZVAR_SIZE_DEMAND__ = {
     counts: {},
+    atcBySize: {},
     byProduct: {},
     emailsBySize: {},
     daily: {},
     recent: [],
   };
   return 'memory';
+}
+
+function dispatchAdminAlerts(entry) {
+  // Send instant alerts on high-intent events (Add to Cart blocked or Waitlist email submitted)
+  if (entry.action !== 'atc_blocked' && entry.action !== 'notify') return;
+
+  const label = entry.action === 'notify' ? '📧 Email réassort' : '🛒 Tentative Add-to-Cart (Rupture)';
+  const text = `${label} — Taille ${entry.size} | ${entry.product}${entry.color ? ` (${entry.color})` : ''}${entry.email ? ` | ${entry.email}` : ''}`;
+
+  const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const tgChat = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  if (tgToken && tgChat) {
+    fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: tgChat, text }),
+    }).catch(() => {});
+  }
+
+  const discordUrl = (process.env.DISCORD_WEBHOOK_URL || '').trim();
+  if (discordUrl) {
+    fetch(discordUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: text }),
+    }).catch(() => {});
+  }
 }
 
 export default async function handler(req, res) {
@@ -321,7 +376,12 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'INVALID_SIZE', allowed: ALLOWED_SIZES });
       }
 
-      const action = body.action === 'notify' ? 'notify' : 'select';
+      const action =
+        body.action === 'notify'
+          ? 'notify'
+          : body.action === 'atc_blocked'
+            ? 'atc_blocked'
+            : 'select';
       const email = sanitizeEmail(body.email);
       if (action === 'notify' && !email) {
         return res.status(400).json({ ok: false, error: 'INVALID_EMAIL' });
@@ -340,6 +400,9 @@ export default async function handler(req, res) {
       };
 
       const storage = await recordEntry(entry);
+
+      // Optional instant Telegram / Discord admin alert
+      dispatchAdminAlerts(entry);
 
       // Optional external webhook (e.g. Google Sheets / Zapier / Make)
       const webhookUrl = (process.env.SIZE_DEMAND_WEBHOOK_URL || '').trim();

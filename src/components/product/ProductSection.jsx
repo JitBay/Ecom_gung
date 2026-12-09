@@ -353,7 +353,8 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     color: '',
   });
 
-  const handleRequestExtendedSize = (size, source = 'product', prodHandle = '', colorVal = '') => {
+  // Silent background tracking when shopper selects 3XL–7XL normally in the dropdown or size finder
+  const handleSelectExtendedSize = (size, source = 'dropdown', prodHandle = '', colorVal = '') => {
     const cleanSize = String(size || '').trim().toUpperCase();
     if (!isExtendedSize(cleanSize)) return;
     const targetHandle = prodHandle || (isDiscovery ? 'pack-decouverte' : currentModel.handle);
@@ -366,22 +367,14 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       source,
       lang,
     });
-    setExtendedSizeModal({
-      open: true,
-      size: cleanSize,
-      productHandle: targetHandle,
-      color: targetColor,
-    });
   };
 
   const applySize = (size) => {
-    if (isExtendedSize(size)) {
-      setSizeOpen(false);
-      handleRequestExtendedSize(size, 'size-finder');
-      return;
-    }
     setVariants((vs) => vs.map((v) => ({ ...v, size })));
     setSizeOpen(false);
+    if (isExtendedSize(size)) {
+      handleSelectExtendedSize(size, 'size-finder');
+    }
   };
 
   const handleSelectColor = (colorName) => {
@@ -442,6 +435,35 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
   };
 
   const addToCart = () => {
+    // Option B: Intercept 3XL–7XL at Add to Cart → record real purchase intent (atc_blocked)
+    // and show a clean "Temporarily Out of Stock" restock notification modal.
+    const oosVariants = chosen.filter((v) => isExtendedSize(v?.size));
+    if (oosVariants.length > 0) {
+      const targetHandle = bundle.isDiscoveryPack ? 'pack-decouverte' : currentModel.handle;
+      const seenSizes = new Set();
+      oosVariants.forEach((v) => {
+        const sz = String(v.size).trim().toUpperCase();
+        if (seenSizes.has(sz)) return;
+        seenSizes.add(sz);
+        recordSizeDemand({
+          size: sz,
+          product: targetHandle,
+          color: v.color || selectedColor || '',
+          action: 'atc_blocked',
+          source: 'add-to-cart',
+          lang,
+        });
+      });
+      const primaryOos = oosVariants[0];
+      setExtendedSizeModal({
+        open: true,
+        size: String(primaryOos.size).trim().toUpperCase(),
+        productHandle: targetHandle,
+        color: primaryOos.color || selectedColor || '',
+      });
+      return;
+    }
+
     const detail = chosen
       .map((v, i) => {
         const itemCutHandle = bundle.isDiscoveryPack
@@ -703,7 +725,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           variants={chosen}
           onVariantChange={updateVariant}
           onSelectCut={handleSelectCut}
-          onRequestExtendedSize={handleRequestExtendedSize}
+          onSelectExtendedSize={handleSelectExtendedSize}
           selectedHandle={selectedHandle}
           productImage={currentImages[0]}
           availableColors={availableColors}
