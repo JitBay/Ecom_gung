@@ -14,12 +14,24 @@ import { lazyRetry } from '../../lib/lazyRetry.js';
 import { CYBER_WEEK } from '../../data/offer.js';
 
 const SizeFinder = lazyRetry(() => import('./SizeFinder.jsx'), 'size_finder');
+const SizeRequestModal = lazyRetry(() => import('./SizeRequestModal.jsx'), 'size_request_modal');
 const InlineSizeGuide = lazyRetry(() => import('./InlineSizeGuide.jsx'), 'inline_size_guide');
 const BlackFridayDeal = lazyRetry(() => import('./BlackFridayDeal.jsx'), 'offer_deal');
 const ProductDetails = lazyRetry(() => import('./ProductDetails.jsx'), 'product_details');
 const ProductTrustBlock = lazyRetry(() => import('./ProductTrustBlock.jsx'), 'trust_block');
 const ShopifyPaymentBadges = lazyRetry(() => import('../shopify/ShopifyPaymentBadges.jsx'), 'payment_badges');
-import { badges, badgesEn, benefits, benefitsEn, colors, discoveryCategories, stats, statsEn } from '../../data/product.js';
+import {
+  badges,
+  badgesEn,
+  benefits,
+  benefitsEn,
+  colors,
+  discoveryCategories,
+  isExtendedSize,
+  stats,
+  statsEn,
+} from '../../data/product.js';
+import { recordSizeDemand } from '../../lib/sizeDemand.js';
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -334,7 +346,40 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
     }
   };
 
+  const [extendedSizeModal, setExtendedSizeModal] = useState({
+    open: false,
+    size: '3XL',
+    productHandle: '',
+    color: '',
+  });
+
+  const handleRequestExtendedSize = (size, source = 'product', prodHandle = '', colorVal = '') => {
+    const cleanSize = String(size || '').trim().toUpperCase();
+    if (!isExtendedSize(cleanSize)) return;
+    const targetHandle = prodHandle || (isDiscovery ? 'pack-decouverte' : currentModel.handle);
+    const targetColor = colorVal || selectedColor || '';
+    recordSizeDemand({
+      size: cleanSize,
+      product: targetHandle,
+      color: targetColor,
+      action: 'select',
+      source,
+      lang,
+    });
+    setExtendedSizeModal({
+      open: true,
+      size: cleanSize,
+      productHandle: targetHandle,
+      color: targetColor,
+    });
+  };
+
   const applySize = (size) => {
+    if (isExtendedSize(size)) {
+      setSizeOpen(false);
+      handleRequestExtendedSize(size, 'size-finder');
+      return;
+    }
     setVariants((vs) => vs.map((v) => ({ ...v, size })));
     setSizeOpen(false);
   };
@@ -658,6 +703,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           variants={chosen}
           onVariantChange={updateVariant}
           onSelectCut={handleSelectCut}
+          onRequestExtendedSize={handleRequestExtendedSize}
           selectedHandle={selectedHandle}
           productImage={currentImages[0]}
           availableColors={availableColors}
@@ -806,6 +852,18 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       {sizeOpen && (
         <Suspense fallback={null}>
           <SizeFinder open={sizeOpen} onClose={() => setSizeOpen(false)} onApply={applySize} />
+        </Suspense>
+      )}
+      {extendedSizeModal.open && (
+        <Suspense fallback={null}>
+          <SizeRequestModal
+            open={extendedSizeModal.open}
+            initialSize={extendedSizeModal.size}
+            productHandle={extendedSizeModal.productHandle || (isDiscovery ? 'pack-decouverte' : currentModel.handle)}
+            productTitle={isDiscovery ? (lang === 'fr' ? 'Pack Découverte' : 'Discovery Pack') : localizedModel.title}
+            color={extendedSizeModal.color || selectedColor}
+            onClose={() => setExtendedSizeModal((prev) => ({ ...prev, open: false }))}
+          />
         </Suspense>
       )}
       <StickyCart

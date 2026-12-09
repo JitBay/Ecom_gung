@@ -28,6 +28,7 @@ const LegalNoticePage = lazyRetry(() => import('./pages/LegalNoticePage.jsx'), '
 const ContactPage = lazyRetry(() => import('./pages/ContactPage.jsx'), 'contact');
 const SizeGuidePage = lazyRetry(() => import('./pages/SizeGuidePage.jsx'), 'sizeguide');
 const TrackOrderPage = lazyRetry(() => import('./pages/TrackOrderPage.jsx'), 'trackorder');
+const SizeDemandAdminPage = lazyRetry(() => import('./pages/SizeDemandAdminPage.jsx'), 'size_demand_admin');
 const NotFound = lazyRetry(() => import('./pages/NotFound.jsx'), 'notfound');
 
 function getShopifyPageType(pathname = '') {
@@ -203,6 +204,9 @@ export default function App() {
                     <Route path="/collections/sculpt-swim" element={<Navigate to="/collections/all" replace />} />
                     <Route path="/collections/posture-support" element={<Navigate to="/collections/all" replace />} />
                     <Route path="/collections/wellness-supplements" element={<Navigate to="/collections/all" replace />} />
+
+                    {/* Private Admin Analytics (unlisted, noindex, key-protected) */}
+                    <Route path="/admin/size-demand" element={<SizeDemandAdminPage />} />
 
                     {/* Fallback 404 */}
                     <Route path="*" element={<NotFound />} />

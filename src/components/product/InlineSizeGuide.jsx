@@ -1,65 +1,21 @@
 import { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { sizeChart } from '../../data/product.js';
 import Icon from '../ui/Icon.jsx';
 import './InlineSizeGuide.css';
 
-const sizeRows = [
-  {
-    size: 'S',
-    chestIn: '34.5" – 38"',
-    chestCm: '88 – 96 cm',
-    waistIn: '29" – 32"',
-    waistCm: '74 – 82 cm',
-    weightLbs: '128 – 150 lbs',
-    weightKg: '58 – 68 kg',
-    heightIn: '5\'3" – 5\'8"',
-    heightCm: '160 – 172 cm',
-  },
-  {
-    size: 'M',
-    chestIn: '38" – 41"',
-    chestCm: '96 – 104 cm',
-    waistIn: '32" – 35.5"',
-    waistCm: '82 – 90 cm',
-    weightLbs: '150 – 172 lbs',
-    weightKg: '68 – 78 kg',
-    heightIn: '5\'6" – 5\'10"',
-    heightCm: '168 – 178 cm',
-  },
-  {
-    size: 'L',
-    chestIn: '41" – 44"',
-    chestCm: '104 – 112 cm',
-    waistIn: '35.5" – 38.5"',
-    waistCm: '90 – 98 cm',
-    weightLbs: '172 – 194 lbs',
-    weightKg: '78 – 88 kg',
-    heightIn: '5\'8" – 6\'0"',
-    heightCm: '174 – 184 cm',
-  },
-  {
-    size: 'XL',
-    chestIn: '44" – 47"',
-    chestCm: '112 – 120 cm',
-    waistIn: '38.5" – 41.5"',
-    waistCm: '98 – 106 cm',
-    weightLbs: '194 – 216 lbs',
-    weightKg: '88 – 98 kg',
-    heightIn: '5\'10" – 6\'2"',
-    heightCm: '178 – 188 cm',
-  },
-  {
-    size: '2XL',
-    chestIn: '47" – 50.5"',
-    chestCm: '120 – 128 cm',
-    waistIn: '41.5" – 45.5"',
-    waistCm: '106 – 116 cm',
-    weightLbs: '216 – 253 lbs',
-    weightKg: '98 – 115 kg',
-    heightIn: '5\'11" – 6\'5"',
-    heightCm: '180 – 195 cm',
-  },
-];
+const sizeRows = sizeChart.map((r) => ({
+  size: r.size,
+  chestIn: r.chestIn,
+  chestCm: r.chest,
+  waistIn: r.waistIn,
+  waistCm: r.waist,
+  weightLbs: r.lbs,
+  weightKg: `${r.kg[0]} – ${r.kg[1]} kg`,
+  heightIn: r.heightIn,
+  heightCm: `${r.cm[0]} – ${r.cm[1]} cm`,
+  comingSoon: Boolean(r.comingSoon),
+}));
 
 export default function InlineSizeGuide({ onOpenCalculator, className = '' }) {
   const { lang } = useLanguage();
@@ -139,6 +95,23 @@ export default function InlineSizeGuide({ onOpenCalculator, className = '' }) {
                   <tr key={r.size}>
                     <td>
                       <strong>{r.size}</strong>
+                      {r.comingSoon && (
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            marginLeft: 6,
+                            padding: '1px 5px',
+                            borderRadius: 4,
+                            background: 'var(--brand-tint)',
+                            color: 'var(--brand-dark)',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          {lang === 'fr' ? 'Bientôt' : 'Soon'}
+                        </span>
+                      )}
                     </td>
                     <td>{unit === 'in' ? r.chestIn : r.chestCm}</td>
                     <td>{unit === 'in' ? r.waistIn : r.waistCm}</td>

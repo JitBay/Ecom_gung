@@ -63,14 +63,6 @@ export default function ProductDetails({ model }) {
     </div>
   );
 
-  const imperialMap = {
-    S: { lbs: '128–150 lbs', height: '5\'3"–5\'8"', chest: '34.5"–38"', waist: '29"–32"' },
-    M: { lbs: '150–172 lbs', height: '5\'6"–5\'10"', chest: '38"–41"', waist: '32"–35.5"' },
-    L: { lbs: '172–194 lbs', height: '5\'8"–6\'0"', chest: '41"–44"', waist: '35.5"–38.5"' },
-    XL: { lbs: '194–216 lbs', height: '5\'10"–6\'2"', chest: '44"–47"', waist: '38.5"–41.5"' },
-    '2XL': { lbs: '216–253 lbs', height: '5\'11"–6\'5"', chest: '47"–50.5"', waist: '41.5"–45.5"' },
-  };
-
   const SizeFitContent = (
     <div className="details">
       <p>
@@ -90,20 +82,34 @@ export default function ProductDetails({ model }) {
             </tr>
           </thead>
           <tbody>
-            {sizeChart.map((r) => {
-              const imp = imperialMap[r.size];
-              return (
-                <tr key={r.size}>
-                  <td>
-                    <strong>{r.size}</strong>
-                  </td>
-                  <td>{lang === 'fr' ? `${r.kg[0]}–${r.kg[1]} kg` : imp?.lbs}</td>
-                  <td>{lang === 'fr' ? `${r.cm[0]}–${r.cm[1]} cm` : imp?.height}</td>
-                  <td>{lang === 'fr' ? r.chest : imp?.chest}</td>
-                  <td>{lang === 'fr' ? r.waist : imp?.waist}</td>
-                </tr>
-              );
-            })}
+            {sizeChart.map((r) => (
+              <tr key={r.size}>
+                <td>
+                  <strong>{r.size}</strong>
+                  {r.comingSoon && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        marginLeft: 6,
+                        padding: '1px 5px',
+                        borderRadius: 4,
+                        background: 'var(--brand-tint)',
+                        color: 'var(--brand-dark)',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {lang === 'fr' ? 'Bientôt' : 'Soon'}
+                    </span>
+                  )}
+                </td>
+                <td>{lang === 'fr' ? `${r.kg[0]}–${r.kg[1]} kg` : r.lbs}</td>
+                <td>{lang === 'fr' ? `${r.cm[0]}–${r.cm[1]} cm` : r.heightIn}</td>
+                <td>{lang === 'fr' ? r.chest : r.chestIn}</td>
+                <td>{lang === 'fr' ? r.waist : r.waistIn}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

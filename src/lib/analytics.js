@@ -567,3 +567,73 @@ export function checkPurchaseConfirmation() {
     // Invalid or unavailable session data.
   }
 }
+
+/**
+ * Tracks extended size demand (3XL–7XL) across Meta Pixel + CAPI, Microsoft Clarity, and GA4.
+ * Fired when a shopper selects an extended "Coming Soon" size or submits an optional waitlist email.
+ */
+export function trackSizeDemand({
+  size,
+  product = 'vela-sculpt-sans-manches',
+  color = '',
+  action = 'select',
+  email = '',
+} = {}) {
+  if (typeof window === 'undefined' || !size) return;
+
+  const cleanSize = String(size).trim().toUpperCase();
+  const isWaitlist = action === 'notify' && Boolean(email);
+  const eventName = isWaitlist ? 'SizeDemandWaitlist' : 'SizeDemandRequest';
+  const event_id = generateEventId('sz');
+
+  if (email) {
+    saveCustomerProfile({ email });
+    updatePixelAdvancedMatching();
+  }
+
+  const customData = {
+    size: cleanSize,
+    content_id: product,
+    content_category: 'Extended Sizes',
+    color: color || undefined,
+    action,
+    has_email: isWaitlist,
+  };
+
+  if (typeof window.fbq === 'function') {
+    try {
+      window.fbq('trackCustom', eventName, customData, { eventID: event_id });
+    } catch {
+      // Ignore pixel errors
+    }
+  }
+
+  sendMetaServerEvent({
+    eventName,
+    eventId: event_id,
+    userData: email ? { email } : {},
+    customData,
+  });
+
+  if (typeof window.clarity === 'function') {
+    try {
+      window.clarity('set', 'requested_extended_size', cleanSize);
+      window.clarity('set', 'requested_size_product', product);
+      window.clarity('event', `size_demand_${cleanSize.toLowerCase()}`);
+    } catch {
+      // Ignore Clarity errors
+    }
+  }
+
+  if (typeof window.gtag === 'function') {
+    try {
+      window.gtag('event', isWaitlist ? 'size_demand_waitlist' : 'size_demand_request', {
+        size: cleanSize,
+        product_handle: product,
+        color: color || undefined,
+      });
+    } catch {
+      // Ignore GA4 errors
+    }
+  }
+}

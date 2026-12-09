@@ -1,17 +1,9 @@
 import { useState } from 'react';
 import Icon from '../ui/Icon.jsx';
-import { sizeChart } from '../../data/product.js';
+import { isExtendedSize, sizeChart } from '../../data/product.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import './SizeFinder.css';
-
-const IMPERIAL_ROWS = {
-  S: { lbs: '128–150 lbs', height: '5\'3"–5\'8"', chestIn: '34.5"–38"' },
-  M: { lbs: '150–172 lbs', height: '5\'6"–5\'10"', chestIn: '38"–41"' },
-  L: { lbs: '172–194 lbs', height: '5\'8"–6\'0"', chestIn: '41"–44"' },
-  XL: { lbs: '194–216 lbs', height: '5\'10"–6\'2"', chestIn: '44"–47"' },
-  '2XL': { lbs: '216–253 lbs', height: '5\'11"–6\'5"', chestIn: '47"–50.5"' },
-};
 
 export function recommendSize(kg, cm, lang = 'en') {
   if (!Number.isFinite(kg) || !Number.isFinite(cm) || kg <= 0 || cm <= 0) return null;
@@ -174,7 +166,7 @@ export default function SizeFinder({ open, onClose, onApply }) {
                   type="number"
                   inputMode="numeric"
                   min="90"
-                  max="350"
+                  max="450"
                   value={lbs}
                   onChange={(e) => setLbs(e.target.value)}
                   placeholder="180"
@@ -258,7 +250,13 @@ export default function SizeFinder({ open, onClose, onApply }) {
             )}
             <small>{result.fit}</small>
             <button type="button" className="btn btn--dark btn--block" onClick={() => handleApply(result.sizes[0])}>
-              {lang === 'fr' ? `Appliquer la taille ${result.sizes[0]}` : `Apply size ${result.sizes[0]}`}
+              {isExtendedSize(result.sizes[0])
+                ? (lang === 'fr'
+                    ? `Demander la taille ${result.sizes[0]} (Bientôt dispo)`
+                    : `Request size ${result.sizes[0]} (Coming Soon)`)
+                : (lang === 'fr'
+                    ? `Appliquer la taille ${result.sizes[0]}`
+                    : `Apply size ${result.sizes[0]}`)}
             </button>
           </div>
         )}
@@ -282,25 +280,43 @@ export default function SizeFinder({ open, onClose, onApply }) {
               </tr>
             </thead>
             <tbody>
-              {sizeChart.map((r) => {
-                const imp = IMPERIAL_ROWS[r.size];
-                return (
-                  <tr
-                    key={r.size}
-                    className={result?.sizes.includes(r.size) ? 'is-match' : ''}
-                    onClick={() => handleApply(r.size)}
-                    style={{ cursor: 'pointer' }}
-                    title={lang === 'fr' ? `Sélectionner la taille ${r.size}` : `Select size ${r.size}`}
-                  >
-                    <td>
-                      <strong>{r.size}</strong>
-                    </td>
-                    <td>{unit === 'imperial' && imp ? imp.lbs : `${r.kg[0]}–${r.kg[1]} kg`}</td>
-                    <td>{unit === 'imperial' && imp ? imp.height : `${r.cm[0]}–${r.cm[1]} cm`}</td>
-                    <td>{unit === 'imperial' && imp ? imp.chestIn : r.chest}</td>
-                  </tr>
-                );
-              })}
+              {sizeChart.map((r) => (
+                <tr
+                  key={r.size}
+                  className={result?.sizes.includes(r.size) ? 'is-match' : ''}
+                  onClick={() => handleApply(r.size)}
+                  style={{ cursor: 'pointer' }}
+                  title={
+                    r.comingSoon
+                      ? (lang === 'fr' ? `Demander la taille ${r.size} (Bientôt dispo)` : `Request size ${r.size} (Coming Soon)`)
+                      : (lang === 'fr' ? `Sélectionner la taille ${r.size}` : `Select size ${r.size}`)
+                  }
+                >
+                  <td>
+                    <strong>{r.size}</strong>
+                    {r.comingSoon && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          marginLeft: 6,
+                          padding: '1px 5px',
+                          borderRadius: 4,
+                          background: 'var(--brand-tint)',
+                          color: 'var(--brand-dark)',
+                          fontSize: 10,
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {lang === 'fr' ? 'Bientôt' : 'Soon'}
+                      </span>
+                    )}
+                  </td>
+                  <td>{unit === 'imperial' ? r.lbs : `${r.kg[0]}–${r.kg[1]} kg`}</td>
+                  <td>{unit === 'imperial' ? r.heightIn : `${r.cm[0]}–${r.cm[1]} cm`}</td>
+                  <td>{unit === 'imperial' ? r.chestIn : r.chest}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

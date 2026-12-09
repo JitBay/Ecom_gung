@@ -1,5 +1,12 @@
 import Icon from '../ui/Icon.jsx';
-import { bundles as defaultBundles, colors as defaultColors, discoveryCategories, sizes } from '../../data/product.js';
+import {
+  bundles as defaultBundles,
+  colors as defaultColors,
+  discoveryCategories,
+  extendedSizes,
+  isExtendedSize,
+  sizes,
+} from '../../data/product.js';
 import { colorHex, getColorImages, getLocalizedProduct, matchProductColor, products } from '../../data/catalog.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { price } from '../../lib/format.js';
@@ -12,6 +19,7 @@ function VariantRows({
   variants,
   onChange,
   onSelectCut,
+  onRequestExtendedSize,
   selectedHandle,
   productImage,
   availableColors,
@@ -23,6 +31,34 @@ function VariantRows({
 }) {
   const { t } = useLanguage();
   const colorList = availableColors && availableColors.length ? availableColors : defaultColors;
+  const comingSoonTag = lang === 'fr' ? 'Bientôt' : 'Soon';
+
+  const renderExtendedSizeStrip = (targetHandle, targetColor) => {
+    if (!onRequestExtendedSize) return null;
+    return (
+      <div className="extended-sizes-bar">
+        <div className="extended-sizes-bar__head">
+          <span>{lang === 'fr' ? 'Besoin de 3XL à 7XL ?' : 'Need 3XL – 7XL?'}</span>
+          <em>{lang === 'fr' ? 'Bientôt dispo · Demander' : 'Coming soon · Request'}</em>
+        </div>
+        <div className="extended-sizes-bar__pills">
+          {extendedSizes.map((sz) => (
+            <button
+              key={sz}
+              type="button"
+              className="extended-sizes-bar__pill"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRequestExtendedSize(sz, 'pill', targetHandle, targetColor);
+              }}
+            >
+              {sz}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   if (isDiscoveryPack) {
     return (
@@ -146,12 +182,29 @@ function VariantRows({
                   <select
                     value={v.size || 'L'}
                     onFocus={() => onSelectCut && onSelectCut(cutProduct.handle, currentColor.id)}
-                    onChange={(e) => onChange(i, { size: e.target.value })}
+                    onChange={(e) => {
+                      const nextSize = e.target.value;
+                      if (isExtendedSize(nextSize)) {
+                        onRequestExtendedSize &&
+                          onRequestExtendedSize(nextSize, 'dropdown', 'pack-decouverte', currentColor.id);
+                        return;
+                      }
+                      onChange(i, { size: nextSize });
+                    }}
                     aria-label={lang === 'fr' ? `Taille article ${i + 1}` : `Size item ${i + 1}`}
                   >
                     {sizes.map((s) => (
-                      <option key={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
                     ))}
+                    <optgroup label={lang === 'fr' ? 'Grandes tailles (Bientôt dispo)' : 'Extended Sizes (Coming Soon)'}>
+                      {extendedSizes.map((s) => (
+                        <option key={s} value={s}>
+                          {s} ({comingSoonTag})
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                   <Icon name="chevron" size={14} />
                 </label>
@@ -159,6 +212,7 @@ function VariantRows({
             </div>
           );
         })}
+        {renderExtendedSizeStrip('pack-decouverte', variants[0]?.color || 'noir')}
       </div>
     );
   }
@@ -231,12 +285,29 @@ function VariantRows({
               <select
                 value={v.size || 'L'}
                 onFocus={() => onSelectCut && onSelectCut(cutProduct.handle, currentColor.id)}
-                onChange={(e) => onChange(i, { size: e.target.value })}
+                onChange={(e) => {
+                  const nextSize = e.target.value;
+                  if (isExtendedSize(nextSize)) {
+                    onRequestExtendedSize &&
+                      onRequestExtendedSize(nextSize, 'dropdown', cutProduct.handle, currentColor.id);
+                    return;
+                  }
+                  onChange(i, { size: nextSize });
+                }}
                 aria-label={lang === 'fr' ? `Taille article ${i + 1}` : `Size item ${i + 1}`}
               >
                 {sizes.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
                 ))}
+                <optgroup label={lang === 'fr' ? 'Grandes tailles (Bientôt dispo)' : 'Extended Sizes (Coming Soon)'}>
+                  {extendedSizes.map((s) => (
+                    <option key={s} value={s}>
+                      {s} ({comingSoonTag})
+                    </option>
+                  ))}
+                </optgroup>
               </select>
               <Icon name="chevron" size={14} />
             </label>
@@ -271,6 +342,7 @@ function VariantRows({
 
         return row;
       })}
+      {renderExtendedSizeStrip(model?.handle || selectedHandle || products[0].handle, variants[0]?.color || 'noir')}
     </div>
   );
 }
@@ -282,6 +354,7 @@ function BundleCard({
   variants,
   onVariantChange,
   onSelectCut,
+  onRequestExtendedSize,
   selectedHandle,
   productImage,
   availableColors,
@@ -351,6 +424,7 @@ function BundleCard({
             variants={variants}
             onChange={onVariantChange}
             onSelectCut={onSelectCut}
+            onRequestExtendedSize={onRequestExtendedSize}
             selectedHandle={selectedHandle}
             productImage={productImage}
             availableColors={availableColors}
@@ -385,6 +459,7 @@ export default function BundlePicker({
   variants,
   onVariantChange,
   onSelectCut,
+  onRequestExtendedSize,
   selectedHandle,
   productImage,
   availableColors,
@@ -413,6 +488,7 @@ export default function BundlePicker({
             variants={variants}
             onVariantChange={onVariantChange}
             onSelectCut={onSelectCut}
+            onRequestExtendedSize={onRequestExtendedSize}
             selectedHandle={selectedHandle}
             productImage={productImage}
             availableColors={availableColors}

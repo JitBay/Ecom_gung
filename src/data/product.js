@@ -14,6 +14,12 @@ export const colors = [
 ];
 
 export const sizes = ['S', 'M', 'L', 'XL', '2XL'];
+export const extendedSizes = ['3XL', '4XL', '5XL', '6XL', '7XL'];
+export const allSizes = [...sizes, ...extendedSizes];
+
+export function isExtendedSize(size) {
+  return extendedSizes.includes(String(size || '').trim().toUpperCase());
+}
 
 export const discoveryCategories = [
   {
@@ -273,13 +279,128 @@ export const badgesEn = [
   { icon: 'truck', label: '24/48h Tracked Shipping' },
 ];
 
-// Men's size chart: weight (kg) & height (cm)
+// Men's size chart: weight (kg / lbs) & height (cm / ft-in), including extended sizes up to 7XL (Coming Soon)
 export const sizeChart = [
-  { size: 'S', kg: [58, 68], cm: [160, 172], chest: '88–96 cm', waist: '74–82 cm' },
-  { size: 'M', kg: [68, 78], cm: [168, 178], chest: '96–104 cm', waist: '82–90 cm' },
-  { size: 'L', kg: [78, 88], cm: [174, 184], chest: '104–112 cm', waist: '90–98 cm' },
-  { size: 'XL', kg: [88, 98], cm: [178, 188], chest: '112–120 cm', waist: '98–106 cm' },
-  { size: '2XL', kg: [98, 115], cm: [180, 195], chest: '120–128 cm', waist: '106–116 cm' },
+  {
+    size: 'S',
+    kg: [58, 68],
+    cm: [160, 172],
+    chest: '88–96 cm',
+    waist: '74–82 cm',
+    lbs: '128–150 lbs',
+    heightIn: '5\'3"–5\'8"',
+    chestIn: '34.5"–38"',
+    waistIn: '29"–32"',
+    comingSoon: false,
+  },
+  {
+    size: 'M',
+    kg: [68, 78],
+    cm: [168, 178],
+    chest: '96–104 cm',
+    waist: '82–90 cm',
+    lbs: '150–172 lbs',
+    heightIn: '5\'6"–5\'10"',
+    chestIn: '38"–41"',
+    waistIn: '32"–35.5"',
+    comingSoon: false,
+  },
+  {
+    size: 'L',
+    kg: [78, 88],
+    cm: [174, 184],
+    chest: '104–112 cm',
+    waist: '90–98 cm',
+    lbs: '172–194 lbs',
+    heightIn: '5\'8"–6\'0"',
+    chestIn: '41"–44"',
+    waistIn: '35.5"–38.5"',
+    comingSoon: false,
+  },
+  {
+    size: 'XL',
+    kg: [88, 98],
+    cm: [178, 188],
+    chest: '112–120 cm',
+    waist: '98–106 cm',
+    lbs: '194–216 lbs',
+    heightIn: '5\'10"–6\'2"',
+    chestIn: '44"–47"',
+    waistIn: '38.5"–41.5"',
+    comingSoon: false,
+  },
+  {
+    size: '2XL',
+    kg: [98, 115],
+    cm: [180, 195],
+    chest: '120–128 cm',
+    waist: '106–116 cm',
+    lbs: '216–253 lbs',
+    heightIn: '5\'11"–6\'5"',
+    chestIn: '47"–50.5"',
+    waistIn: '41.5"–45.5"',
+    comingSoon: false,
+  },
+  {
+    size: '3XL',
+    kg: [115, 130],
+    cm: [182, 198],
+    chest: '128–136 cm',
+    waist: '116–126 cm',
+    lbs: '253–286 lbs',
+    heightIn: '6\'0"–6\'6"',
+    chestIn: '50.5"–53.5"',
+    waistIn: '45.5"–49.5"',
+    comingSoon: true,
+  },
+  {
+    size: '4XL',
+    kg: [130, 145],
+    cm: [182, 200],
+    chest: '136–144 cm',
+    waist: '126–136 cm',
+    lbs: '286–320 lbs',
+    heightIn: '6\'0"–6\'7"',
+    chestIn: '53.5"–56.5"',
+    waistIn: '49.5"–53.5"',
+    comingSoon: true,
+  },
+  {
+    size: '5XL',
+    kg: [145, 160],
+    cm: [184, 202],
+    chest: '144–152 cm',
+    waist: '136–146 cm',
+    lbs: '320–353 lbs',
+    heightIn: '6\'0"–6\'8"',
+    chestIn: '56.5"–60"',
+    waistIn: '53.5"–57.5"',
+    comingSoon: true,
+  },
+  {
+    size: '6XL',
+    kg: [160, 175],
+    cm: [185, 204],
+    chest: '152–160 cm',
+    waist: '146–156 cm',
+    lbs: '353–386 lbs',
+    heightIn: '6\'1"–6\'8"',
+    chestIn: '60"–63"',
+    waistIn: '57.5"–61.5"',
+    comingSoon: true,
+  },
+  {
+    size: '7XL',
+    kg: [175, 195],
+    cm: [185, 206],
+    chest: '160–168 cm',
+    waist: '156–168 cm',
+    lbs: '386–430 lbs',
+    heightIn: '6\'1"–6\'9"',
+    chestIn: '63"–66"',
+    waistIn: '61.5"–66"',
+    comingSoon: true,
+  },
 ];
 
 export const fabric = [
