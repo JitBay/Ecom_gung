@@ -45,20 +45,28 @@ const REDIS_KEYS = {
 };
 
 function getRedisConfig() {
-  const url = (
-    process.env.UPSTASH_REDIS_REST_URL ||
-    process.env.KV_REST_API_URL ||
-    ''
-  )
-    .trim()
-    .replace(/\/$/, '');
-  const token = (
-    process.env.UPSTASH_REDIS_REST_TOKEN ||
-    process.env.KV_REST_API_TOKEN ||
-    ''
-  ).trim();
-  if (!url || !token) return null;
-  return { url, token };
+  // 1. Direct known variable names (including Vercel custom-prefixed ZVAR_SIZES_*)
+  const directPairs = [
+    [process.env.ZVAR_SIZES_KV_REST_API_URL, process.env.ZVAR_SIZES_KV_REST_API_TOKEN],
+    [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN],
+    [process.env.KV_REST_API_URL, process.env.KV_REST_API_TOKEN],
+  ];
+  for (const [rawUrl, rawToken] of directPairs) {
+    const url = String(rawUrl || '').trim().replace(/\/$/, '');
+    const token = String(rawToken || '').trim();
+    if (url && token) return { url, token };
+  }
+
+  // 2. Auto-detect any Vercel Marketplace custom-prefixed *_KV_REST_API_URL + *_KV_REST_API_TOKEN
+  for (const [key, val] of Object.entries(process.env)) {
+    if (key.endsWith('_KV_REST_API_URL') && val) {
+      const prefix = key.slice(0, -'_KV_REST_API_URL'.length);
+      const token = String(process.env[`${prefix}_KV_REST_API_TOKEN`] || '').trim();
+      const url = String(val).trim().replace(/\/$/, '');
+      if (url && token) return { url, token };
+    }
+  }
+  return null;
 }
 
 function getMemoryStore() {
