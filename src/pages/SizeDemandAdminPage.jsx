@@ -30,6 +30,8 @@ export default function SizeDemandAdminPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [testingTg, setTestingTg] = useState(false);
+  const [tgTestResult, setTgTestResult] = useState('');
 
   // Prevent search engine indexing of the private admin route
   useEffect(() => {
@@ -132,6 +134,32 @@ export default function SizeDemandAdminPage() {
     window.open(`/api/size-demand?format=csv&key=${encodeURIComponent(adminKey)}`, '_blank', 'noopener');
   };
 
+  const handleTestTelegram = async () => {
+    if (!adminKey) return;
+    setTestingTg(true);
+    setTgTestResult('');
+    try {
+      const res = await fetch('/api/size-demand', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-key': adminKey,
+        },
+        body: JSON.stringify({ action: 'test_telegram' }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (json.ok) {
+        setTgTestResult('✅ Message test envoyé sur Telegram !');
+      } else {
+        setTgTestResult(`❌ Erreur Telegram : ${json.telegram?.error || json.error || `HTTP ${res.status}`}`);
+      }
+    } catch (err) {
+      setTgTestResult(`❌ Erreur réseau : ${err?.message || 'inconnue'}`);
+    } finally {
+      setTestingTg(false);
+    }
+  };
+
   const handleReset = async () => {
     if (!adminKey) return;
     const confirmed = window.confirm(
@@ -209,6 +237,14 @@ export default function SizeDemandAdminPage() {
           <button
             type="button"
             className="sz-admin__btn"
+            onClick={handleTestTelegram}
+            disabled={testingTg}
+          >
+            {testingTg ? 'Envoi...' : 'Tester Telegram'}
+          </button>
+          <button
+            type="button"
+            className="sz-admin__btn"
             onClick={() => fetchSummary(adminKey)}
             disabled={loading}
           >
@@ -230,6 +266,12 @@ export default function SizeDemandAdminPage() {
           </button>
         </div>
       </header>
+
+      {tgTestResult && (
+        <div className="sz-admin__notice" style={{ background: tgTestResult.startsWith('✅') ? 'var(--brand-tint)' : '#fef2f2', borderColor: tgTestResult.startsWith('✅') ? 'var(--brand-border)' : '#fecaca', color: tgTestResult.startsWith('✅') ? 'var(--brand-dark)' : '#991b1b' }}>
+          <strong>{tgTestResult}</strong>
+        </div>
+      )}
 
       {!data.persistent && (
         <div className="sz-admin__notice">

@@ -14,7 +14,17 @@
 
 const META_PIXEL_ID = process.env.META_PIXEL_ID || '1141534605538068';
 const GRAPH_VERSION = 'v21.0';
-const ALLOWED_EVENTS = new Set(['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Purchase']);
+const ALLOWED_EVENTS = new Set([
+  'PageView',
+  'ViewContent',
+  'AddToCart',
+  'InitiateCheckout',
+  'Purchase',
+  'SizeSelected',
+  'SizeAddToCart',
+  'SizeOutOfStockATC',
+  'SizeDemandWaitlist',
+]);
 
 function parseCookies(cookieHeader) {
   const cookies = {};

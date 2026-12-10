@@ -15,26 +15,30 @@ import { allSizes } from '../data/product.js';
 import { trackSizeDemand } from './analytics.js';
 import { subscribeToShopifyNewsletter } from './shopify.js';
 
-const SESSION_DEDUP_PREFIX = 'zvar_sz_req_v2:';
+const SESSION_DEDUP_PREFIX = 'zvar_sz_req_v3:';
+const DEDUP_COOLDOWN_MS = 10 * 1000; // 10s cooldown (prevents double-click spam while allowing re-testing)
 const LOCAL_LOG_KEY = 'zvar_size_demand_local_v1';
 
 function isTrackedSize(size) {
   return allSizes.includes(String(size || '').trim().toUpperCase());
 }
 
-function hasRecordedInSession(kind, product, size) {
+function hasRecordedRecently(kind, product, size) {
   if (typeof window === 'undefined') return false;
   try {
-    return sessionStorage.getItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`) === '1';
+    const raw = sessionStorage.getItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`);
+    if (!raw) return false;
+    const ts = Number(raw);
+    return Number.isFinite(ts) && Date.now() - ts < DEDUP_COOLDOWN_MS;
   } catch {
     return false;
   }
 }
 
-function markRecordedInSession(kind, product, size) {
+function markRecordedNow(kind, product, size) {
   if (typeof window === 'undefined') return;
   try {
-    sessionStorage.setItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`, '1');
+    sessionStorage.setItem(`${SESSION_DEDUP_PREFIX}${kind}:${product}:${size}`, String(Date.now()));
   } catch {
     // Ignore storage error
   }
@@ -80,10 +84,10 @@ export async function recordSizeDemand({
 
   const cleanProduct = String(product || 'vela-sculpt-sans-manches').trim();
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const alreadySelected = hasRecordedInSession('select', cleanProduct, cleanSize);
-  const alreadyAtc = hasRecordedInSession(action, cleanProduct, cleanSize);
+  const alreadySelected = hasRecordedRecently('select', cleanProduct, cleanSize);
+  const alreadyAtc = hasRecordedRecently(action, cleanProduct, cleanSize);
 
-  // Deduplicate repeated clicks of the same kind within the same session
+  // Deduplicate rapid duplicate clicks within 10 seconds
   if (action === 'select' && alreadySelected) {
     return { ok: true, deduplicated: true, size: cleanSize };
   }
@@ -92,10 +96,10 @@ export async function recordSizeDemand({
   }
 
   if (action === 'select') {
-    markRecordedInSession('select', cleanProduct, cleanSize);
+    markRecordedNow('select', cleanProduct, cleanSize);
   }
   if (action === 'atc' || action === 'atc_blocked') {
-    markRecordedInSession(action, cleanProduct, cleanSize);
+    markRecordedNow(action, cleanProduct, cleanSize);
   }
 
   // If the shopper clicked ATC or notify without changing the default size dropdown first,
@@ -103,7 +107,7 @@ export async function recordSizeDemand({
   const countAsRequest =
     (action === 'notify' || action === 'atc' || action === 'atc_blocked') && !alreadySelected;
   if (countAsRequest) {
-    markRecordedInSession('select', cleanProduct, cleanSize);
+    markRecordedNow('select', cleanProduct, cleanSize);
   }
 
   // 1. Fire Meta Pixel + CAPI + Clarity + GA4 tracking

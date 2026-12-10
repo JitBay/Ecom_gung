@@ -57,16 +57,34 @@ function getRedisConfig() {
     if (url && token) return { url, token };
   }
 
-  // 2. Auto-detect any Vercel Marketplace custom-prefixed *_KV_REST_API_URL + *_KV_REST_API_TOKEN
+  // 2. Auto-detect any Vercel Marketplace custom-prefixed *_KV_REST_API_URL or *_REDIS_REST_URL
   for (const [key, val] of Object.entries(process.env)) {
-    if (key.endsWith('_KV_REST_API_URL') && val) {
+    if (!val) continue;
+    if (key.endsWith('_KV_REST_API_URL')) {
       const prefix = key.slice(0, -'_KV_REST_API_URL'.length);
       const token = String(process.env[`${prefix}_KV_REST_API_TOKEN`] || '').trim();
       const url = String(val).trim().replace(/\/$/, '');
       if (url && token) return { url, token };
     }
+    if (key.endsWith('_REDIS_REST_URL')) {
+      const prefix = key.slice(0, -'_REDIS_REST_URL'.length);
+      const token = String(process.env[`${prefix}_REDIS_REST_TOKEN`] || '').trim();
+      const url = String(val).trim().replace(/\/$/, '');
+      if (url && token) return { url, token };
+    }
   }
   return null;
+}
+
+function getEnvDiagnostics() {
+  const redis = getRedisConfig();
+  return {
+    hasRedis: Boolean(redis),
+    hasTelegramToken: Boolean((process.env.TELEGRAM_BOT_TOKEN || '').trim()),
+    hasTelegramChatId: Boolean((process.env.TELEGRAM_CHAT_ID || '').trim()),
+    hasDiscordWebhook: Boolean((process.env.DISCORD_WEBHOOK_URL || '').trim()),
+    hasResendEmail: Boolean((process.env.RESEND_API_KEY || '').trim() && (process.env.SIZE_DEMAND_NOTIFY_EMAIL || '').trim()),
+  };
 }
 
 function getMemoryStore() {
@@ -225,6 +243,7 @@ function formatSummary({ counts, atcBySize, byProduct, emailsBySize, daily, rece
     storage,
     persistent: storage === 'redis',
     notificationChannels: getActiveNotificationChannels(),
+    envCheck: getEnvDiagnostics(),
     updatedAt: new Date().toISOString(),
     totalRequests,
     totalAtcAttempts,
@@ -380,13 +399,35 @@ async function resetAll() {
   return 'memory';
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 2500) {
+async function fetchWithTimeout(url, options, timeoutMs = 5000) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const id = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     return await fetch(url, { ...options, signal: controller?.signal });
   } finally {
     if (id) clearTimeout(id);
+  }
+}
+
+async function sendTelegramMessage(text) {
+  const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const tgChat = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  if (!tgToken || !tgChat) {
+    return { configured: false, ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID' };
+  }
+  try {
+    const res = await fetchWithTimeout(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: tgChat, text }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.ok === false) {
+      return { configured: true, ok: false, error: data?.description || `HTTP ${res.status}` };
+    }
+    return { configured: true, ok: true, messageId: data?.result?.message_id };
+  } catch (err) {
+    return { configured: true, ok: false, error: err?.message || 'Network error' };
   }
 }
 
@@ -400,15 +441,12 @@ async function dispatchAdminAlerts(entry) {
 
   const text = `${label} — Taille ${entry.size} (${stockTag}) | ${entry.product}${entry.color ? ` · ${entry.color}` : ''}${entry.email ? ` | ${entry.email}` : ''}`;
   const tasks = [];
+  let telegramResult = null;
 
-  const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  const tgChat = (process.env.TELEGRAM_CHAT_ID || '').trim();
-  if (tgToken && tgChat) {
+  if ((process.env.TELEGRAM_BOT_TOKEN || '').trim() && (process.env.TELEGRAM_CHAT_ID || '').trim()) {
     tasks.push(
-      fetchWithTimeout(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: tgChat, text }),
+      sendTelegramMessage(text).then((r) => {
+        telegramResult = r;
       })
     );
   }
@@ -459,6 +497,7 @@ async function dispatchAdminAlerts(entry) {
   if (tasks.length > 0) {
     await Promise.allSettled(tasks);
   }
+  return { telegram: telegramResult };
 }
 
 export default async function handler(req, res) {
@@ -471,6 +510,18 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+      // Admin-only 1-click Telegram diagnostic test from /admin/size-demand
+      if (body.action === 'test_telegram') {
+        if (!isAuthorizedAdmin(req)) {
+          return res.status(401).json({ ok: false, error: 'UNAUTHORIZED' });
+        }
+        const tg = await sendTelegramMessage(
+          `✅ Test depuis Vercel (www.zvar-shop.com) réussi ! Redis: ${getRedisConfig() ? 'Connecté' : 'Mémoire'}`
+        );
+        return res.status(200).json({ ok: tg.ok, telegram: tg, envCheck: getEnvDiagnostics() });
+      }
+
       const size = String(body.size || '').trim().toUpperCase();
       if (!ALLOWED_SIZES.includes(size)) {
         return res.status(400).json({ ok: false, error: 'INVALID_SIZE', allowed: ALLOWED_SIZES });
@@ -498,12 +549,28 @@ export default async function handler(req, res) {
         countAsRequest: Boolean(body.countAsRequest),
       };
 
-      const storage = await recordEntry(entry);
+      // Isolate storage write so a Redis error NEVER prevents Telegram/Discord alerts from firing
+      let storage = 'memory';
+      let storageError = null;
+      try {
+        storage = await recordEntry(entry);
+      } catch (err) {
+        storageError = err?.message || 'STORAGE_ERROR';
+        const mem = getMemoryStore();
+        mem.counts[entry.size] = (mem.counts[entry.size] || 0) + 1;
+        mem.recent.unshift(entry);
+      }
 
-      // Await alerts (max 2.5s) so Vercel Serverless delivers them reliably before returning
-      await dispatchAdminAlerts(entry);
+      const alertResult = await dispatchAdminAlerts(entry);
 
-      return res.status(200).json({ ok: true, size, action, storage });
+      return res.status(200).json({
+        ok: true,
+        size,
+        action,
+        storage,
+        storageError,
+        telegramSent: Boolean(alertResult?.telegram?.ok),
+      });
     } catch (err) {
       return res.status(500).json({ ok: false, error: err?.message || 'SERVER_ERROR' });
     }
