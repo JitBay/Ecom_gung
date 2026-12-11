@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getCyberWeekCountdown } from '../../data/offer.js';
 
 /**
- * Live countdown to Dec 7, 11:59:59 PM PT.
+ * Live countdown to Dec 21, 11:59:59 PM PT.
  * Automatically unmounts when Cyber Week ends.
  */
 export default function CyberWeekCountdown({ lang = 'en', className = '' }) {

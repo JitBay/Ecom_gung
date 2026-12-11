@@ -3,13 +3,13 @@
  *
  * - Permanent offer: Buy 2, Get 1 FREE (Shopify automatic discount "2+1").
  * - Timed promo: CYBER WEEK — 20% OFF with code CYBER20.
- *   Ends Sunday Dec 7, 2026, 11:59:59 PM PT (2026-12-08T07:59:59Z).
+ *   Extended: ends Sunday Dec 21, 2026, 11:59:59 PM PT (2026-12-22T07:59:59Z).
  *   After that timestamp, all CYBER20 mentions hide automatically.
  */
 
 export const CYBER_WEEK_END_ISO =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CYBER_WEEK_END_DATE) ||
-  '2026-12-07T23:59:59-08:00';
+  '2026-12-21T23:59:59-08:00';
 
 export const CYBER_WEEK = {
   name: 'CYBER WEEK',
@@ -64,7 +64,7 @@ export function getCyberWeekEndMs() {
 }
 
 /**
- * Returns true strictly while Cyber Week is active (before Dec 7, 11:59:59 PM PT).
+ * Returns true strictly while Cyber Week is active (before Dec 21, 11:59:59 PM PT).
  */
 export function isCyberWeekActive(nowMs = Date.now()) {
   const endMs = getCyberWeekEndMs();
@@ -72,7 +72,7 @@ export function isCyberWeekActive(nowMs = Date.now()) {
 }
 
 /**
- * Computes live countdown breakdown to Cyber Week end (Dec 7, 11:59:59 PM PT).
+ * Computes live countdown breakdown to Cyber Week end (Dec 21, 11:59:59 PM PT).
  */
 export function getCyberWeekCountdown(nowMs = Date.now()) {
   const endMs = getCyberWeekEndMs();

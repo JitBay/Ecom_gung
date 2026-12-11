@@ -31,7 +31,7 @@ export function PricingProvider({ children }) {
     };
   }, []);
 
-  // Automatically revert Cyber Week display & prices at Dec 7, 11:59:59 PM PT
+  // Automatically revert Cyber Week display & prices at Dec 21, 11:59:59 PM PT
   useEffect(() => {
     if (!cyberWeekActive) return undefined;
     const endMs = getCyberWeekEndMs();

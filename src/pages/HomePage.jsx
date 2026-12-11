@@ -481,8 +481,7 @@ export default function HomePage() {
             loop
             muted
             playsInline
-            preload="none"
-            poster="/images/home/banner-1-480w.webp"
+            preload="metadata"
             ref={(el) => {
               if (el && typeof IntersectionObserver !== 'undefined') {
                 const obs = new IntersectionObserver(
@@ -501,11 +500,11 @@ export default function HomePage() {
             aria-label={t('home.promise_cta')}
           >
             <source
-              src="/videos/video-2-mobile.mp4"
+              src="/videos/video-2-mobile.mp4#t=0.001"
               media="(max-width: 768px)"
               type="video/mp4"
             />
-            <source src="/videos/video-2.mp4" type="video/mp4" />
+            <source src="/videos/video-2.mp4#t=0.001" type="video/mp4" />
           </video>
           <div className="ixh-promise__scrim" aria-hidden="true" />
         </div>

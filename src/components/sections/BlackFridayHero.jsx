@@ -23,7 +23,7 @@ export default function BlackFridayHero({
   const baseOffer = dict.black_friday?.hero || {};
   const offer = cyberWeekActive
     ? {
-        eyebrow: lang === 'fr' ? 'Cyber Week · Fin dimanche 7 déc. à 23h59 PT' : 'Cyber Week · Ends Sunday Dec 7, 11:59 PM PT',
+        eyebrow: lang === 'fr' ? 'Cyber Week prolongée · Fin dimanche 21 déc. à 23h59 PT' : 'Cyber Week Extended · Ends Sunday Dec 21, 11:59 PM PT',
         kicker: 'CYBER WEEK',
         discount: lang === 'fr' ? '-20% avec CYBER20 · même sur les packs' : 'Extra 20% OFF with code CYBER20',
         text:

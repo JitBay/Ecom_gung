@@ -613,7 +613,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           <JudgeMeBadge handle={isDiscovery ? 'pack-decouverte' : currentModel.handle} />
         </div>
 
-        {/* Cyber Week product page badge with copy-code button & live countdown (auto-hides after Dec 7, 11:59 PM PT) */}
+        {/* Cyber Week product page badge with copy-code button & live countdown (auto-hides after Dec 21, 11:59 PM PT) */}
         {cyberWeekActive && (
           <div className="product__cyber-badge" role="status">
             <span className="product__cyber-badge-text">
