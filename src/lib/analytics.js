@@ -65,6 +65,18 @@ function injectMetaPixel(id) {
 
     window.fbq('set', 'autoConfig', false, id);
     window.fbq('init', id);
+
+    if (!window.__fbq_initial_pageview_fired) {
+      const pvId = generateEventId('pv');
+      window.fbq('track', 'PageView', {}, { eventID: pvId });
+      window.__fbq_initial_pageview_fired = true;
+      window.__fbq_initial_pv_id = pvId;
+      isInitialPageView = false;
+      sendMetaServerEvent({
+        eventName: 'PageView',
+        eventId: pvId,
+      });
+    }
   }
 
   // Refresh Advanced Matching if customer profile is present
@@ -167,14 +179,13 @@ let consentListenerAttached = false;
  * In Europe/UK, scripts (Meta Pixel, Clarity, TikTok, GA4) remain strictly blocked
  * until the visitor clicks "Accept all" on the cookie banner.
  */
-export function initAnalytics() {
+export function initAnalytics({ immediate = false } = {}) {
   if (typeof window === 'undefined') return;
 
   if (!consentListenerAttached) {
     consentListenerAttached = true;
     window.addEventListener('zvar:consent-granted', () => {
-      initAnalytics();
-      trackPageView(`${window.location.pathname}${window.location.hash}`);
+      initAnalytics({ immediate: true });
     });
   }
 
@@ -218,7 +229,9 @@ export function initAnalytics() {
     checkPurchaseConfirmation();
   };
 
-  if ('requestIdleCallback' in window) {
+  if (immediate) {
+    runInit();
+  } else if ('requestIdleCallback' in window) {
     window.requestIdleCallback(runInit, { timeout: 2000 });
   } else {
     setTimeout(runInit, 1200);
