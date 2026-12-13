@@ -199,12 +199,13 @@ export function useCustomerPrivacy({
  * 2. Synchronizes backend tokens.
  */
 export function useZvarShopifyCookies(hasUserConsent = true) {
+  useCustomerPrivacy();
   useShopifyCookies({
     hasUserConsent,
     domain: SHOPIFY_COOKIE_DOMAIN,
     checkoutDomain: `https://${SHOPIFY_CHECKOUT_DOMAIN}`,
     storefrontAccessToken: SHOPIFY_STOREFRONT_TOKEN,
-    fetchTrackingValues: false,
+    fetchTrackingValues: true,
   });
 }
 
@@ -348,8 +349,14 @@ export function trackShopifyProductView(product, hasUserConsent = true) {
  * @param {boolean} hasUserConsent
  */
 export function trackShopifyAddToCart(cartId, products = [], hasUserConsent = true) {
+  if (!cartId || typeof cartId !== 'string') {
+    return;
+  }
   try {
-    const totalValue = (Array.isArray(products) ? products : [products]).reduce(
+    const list = Array.isArray(products) ? products : [products];
+    if (list.length === 0) return;
+
+    const totalValue = list.reduce(
       (sum, p) => sum + parseFloat(p.price || '0') * (p.quantity || 1),
       0
     );
@@ -358,9 +365,9 @@ export function trackShopifyAddToCart(cartId, products = [], hasUserConsent = tr
       eventName: AnalyticsEventName.ADD_TO_CART,
       payload: {
         ...base(hasUserConsent),
-        cartId: cartId || '',
+        cartId,
         totalValue,
-        products: (Array.isArray(products) ? products : [products]).map((p) => {
+        products: list.map((p) => {
           const handle = p.handle || 'vela-sculpt-sans-manches';
           const productGid = p.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
           const rawVariant = p.variantGid || p.variantId || '61545454993742';

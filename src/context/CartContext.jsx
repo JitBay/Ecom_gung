@@ -145,6 +145,7 @@ export function CartProvider({ children }) {
   const [shopifyCart, setShopifyCart] = useState(null);
   const [returnVersion, setReturnVersion] = useState(0);
   const checkoutTimerRef = useRef(null);
+  const pendingShopifyAtcRef = useRef([]);
 
   // Deterministic fingerprint of current cart contents so stale Shopify sync responses
   // from a previous cart state are NEVER used for Subtotal or Checkout URL.
@@ -318,6 +319,11 @@ export function CartProvider({ children }) {
         try {
           if (result.cartId) {
             localStorage.setItem(SHOPIFY_CART_ID_KEY, result.cartId);
+            // Flush any queued Shopify Add-to-Cart analytics now that we have the real cart GID
+            if (pendingShopifyAtcRef.current.length > 0) {
+              const queued = pendingShopifyAtcRef.current.splice(0);
+              trackShopifyAddToCart(result.cartId, queued);
+            }
           }
         } catch {
           // Ignore storage error
@@ -360,17 +366,23 @@ export function CartProvider({ children }) {
 
       try {
         const vId = resolveShopifyVariantId(line);
-        trackShopifyAddToCart(activeShopifyCart?.cartId || '', [
-          {
-            handle: line.handle,
-            productGid: SHOPIFY_PRODUCT_GIDS[line.handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
-            variantGid: `gid://shopify/ProductVariant/${vId}`,
-            name: line.title || 'Vela Sculpt™',
-            variantName: line.detail || 'Standard',
-            price: String(line.price || '24.99'),
-            quantity: lineQty,
-          },
-        ]);
+        const isTwoPlusOne = Boolean(line.isTwoPlusOne || line.bundleId === 3 || String(line.bundleId) === '3');
+        const unitCount = isTwoPlusOne ? 3 * lineQty : lineQty;
+        const unitPrice = isTwoPlusOne
+          ? String(Math.round((Number(line.price || 49.98) / 3) * 100) / 100)
+          : String(line.price || '24.99');
+
+        // Queue until syncShopifyCart resolves with the real gid://shopify/Cart/... ID
+        // (Shopify Monorail drops ADD_TO_CART events sent with an empty cartId).
+        pendingShopifyAtcRef.current.push({
+          handle: line.handle,
+          productGid: SHOPIFY_PRODUCT_GIDS[line.handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
+          variantGid: `gid://shopify/ProductVariant/${vId}`,
+          name: line.title || 'Vela Sculpt™',
+          variantName: line.detail || 'Standard',
+          price: unitPrice,
+          quantity: unitCount,
+        });
       } catch (err) {
         console.warn('[Shopify Analytics] Add to cart track error:', err);
       }

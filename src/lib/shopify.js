@@ -6,6 +6,7 @@
  */
 
 import { trackInitiateCheckout } from './analytics.js';
+import { ensureShopifyTrackingTokens } from './shopifyAnalytics.js';
 import {
   getStoredCustomerProfile,
   saveCustomerProfile,
@@ -484,6 +485,11 @@ export function buildShopifyCartPermalink(lines, options = {}) {
     searchParams.set('note', orderNote);
   }
 
+  // Pass storefront Shopify session tokens so Checkout & conversions link to storefront sessions/UTMs
+  const { uniqueToken, visitToken } = ensureShopifyTrackingTokens();
+  if (uniqueToken) searchParams.set('_y', uniqueToken);
+  if (visitToken) searchParams.set('_s', visitToken);
+
   const query = searchParams.toString();
   return `https://${cleanDomain}${cartPath}${query ? `?${query}` : ''}`;
 }
@@ -591,8 +597,11 @@ export async function syncShopifyCart(lines, options = {}) {
           }
           parsedUrl.searchParams.delete('note');
           parsedUrl.searchParams.delete('cart_link_id');
-          parsedUrl.searchParams.delete('_s');
-          parsedUrl.searchParams.delete('_y');
+          // Keep/sync storefront _y and _s tokens so Shopify Analytics links www.zvar-shop.com sessions
+          // and Meta/Google UTMs directly to checkout.zvar-shop.com conversions (critical on iOS/FB WebView)
+          const { uniqueToken, visitToken } = ensureShopifyTrackingTokens();
+          if (uniqueToken) parsedUrl.searchParams.set('_y', uniqueToken);
+          if (visitToken) parsedUrl.searchParams.set('_s', visitToken);
           checkoutUrl = parsedUrl.toString();
         } catch {
           // Keep rawUrl if parsing fails
