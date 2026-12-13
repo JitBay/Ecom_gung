@@ -52,15 +52,19 @@ export default async function handler(req, res) {
     'x-shopify-visittoken',
     'x-shopify-uniquetoken',
     'shopify-storefront-buyer-ip',
+    'x-forwarded-for',
+    'x-real-ip',
     'cookie',
     'user-agent',
     'accept-language',
+    'referer',
+    'origin',
   ];
 
   for (const name of forwardHeaderNames) {
     const val = req.headers[name];
     if (val) {
-      headers[name] = Array.isArray(val) ? val.join('; ') : String(val);
+      headers[name] = Array.isArray(val) ? val.join(', ') : String(val);
     }
   }
 
@@ -68,8 +72,13 @@ export default async function handler(req, res) {
   const clientIp = forwarded
     ? String(forwarded).split(',')[0].trim()
     : req.headers['x-real-ip'] || req.socket?.remoteAddress || '';
-  if (clientIp && !headers['shopify-storefront-buyer-ip']) {
-    headers['shopify-storefront-buyer-ip'] = clientIp;
+  if (clientIp) {
+    if (!headers['shopify-storefront-buyer-ip']) {
+      headers['shopify-storefront-buyer-ip'] = clientIp;
+    }
+    if (!headers['x-forwarded-for']) {
+      headers['x-forwarded-for'] = clientIp;
+    }
   }
 
   let bodyStr = '';

@@ -6,6 +6,7 @@ import { CartProvider, useCart } from './context/CartContext.jsx';
 import Header from './components/layout/Header.jsx';
 import ErrorBoundary from './components/ui/ErrorBoundary.jsx';
 import LazyMount from './components/ui/LazyMount.jsx';
+import CookieConsentBanner from './components/ui/CookieConsentBanner.jsx';
 import ProductPage from './pages/ProductPage.jsx';
 import { HERO_PRODUCT } from './data/catalog.js';
 import { initAnalytics, trackPageView } from './lib/analytics.js';
@@ -70,7 +71,14 @@ function ScrollToTop() {
     const raf = requestAnimationFrame(() => {
       trackShopifyPageView(pageType);
     });
-    return () => cancelAnimationFrame(raf);
+    const onConsentGranted = () => {
+      trackShopifyPageView(pageType);
+    };
+    window.addEventListener('zvar:consent-granted', onConsentGranted);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('zvar:consent-granted', onConsentGranted);
+    };
   }, [pathname, hash, search]);
 
   useEffect(() => {
@@ -214,6 +222,7 @@ export default function App() {
                 </Suspense>
               </main>
               <DeferredChrome />
+              <CookieConsentBanner />
             </CartProvider>
           </PricingProvider>
         </LanguageProvider>

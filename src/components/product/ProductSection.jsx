@@ -79,7 +79,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       price: livePricing.price,
     });
     // FIX #4 — Wait one frame so <title> is updated before reading document.title
-    const raf = requestAnimationFrame(() => {
+    const sendPv = () => {
       trackShopifyProductView({
         handle: activeHandle,
         productGid: SHOPIFY_PRODUCT_GIDS[activeHandle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'],
@@ -89,8 +89,13 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         price: String(livePricing.price),
         quantity: 1,
       });
-    });
-    return () => cancelAnimationFrame(raf);
+    };
+    const raf = requestAnimationFrame(sendPv);
+    window.addEventListener('zvar:consent-granted', sendPv);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('zvar:consent-granted', sendPv);
+    };
   }, [activeHandle, activeVariantId, livePricing.price, localizedModel.title, currentModel.title, selectedColor]);
 
   const availableColors = useMemo(() => {
