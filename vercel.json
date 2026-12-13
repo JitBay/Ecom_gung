@@ -38,6 +38,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/:version/graphql.json",
+      "destination": "/api/shopify-storefront?version=:version"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

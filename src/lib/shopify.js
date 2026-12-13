@@ -344,6 +344,17 @@ function getCleanShopifyDomain() {
   return cleanDomain;
 }
 
+function getStorefrontGraphqlUrl(cleanDomain) {
+  if (
+    typeof window !== 'undefined' &&
+    window.location?.hostname &&
+    window.location.hostname.includes('zvar-shop.com')
+  ) {
+    return '/api/2026-10/graphql.json';
+  }
+  return `https://${cleanDomain}/api/2026-10/graphql.json`;
+}
+
 /**
  * Resolves active storefront locale ('en' | 'fr') for Shopify Checkout.
  * Defaults to 'en' (US market). Uses 'fr' only if explicitly selected.
@@ -565,7 +576,7 @@ export async function syncShopifyCart(lines, options = {}) {
   const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
 
   try {
-    const res = await fetch(`https://${cleanDomain}/api/2026-10/graphql.json`, {
+    const res = await fetch(getStorefrontGraphqlUrl(cleanDomain), {
       method: 'POST',
       signal: controller ? controller.signal : undefined,
       headers: {
@@ -645,7 +656,7 @@ export async function checkShopifyCartCompleted(cartId) {
   const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
 
   try {
-    const res = await fetch(`https://${cleanDomain}/api/2026-10/graphql.json`, {
+    const res = await fetch(getStorefrontGraphqlUrl(cleanDomain), {
       method: 'POST',
       signal: controller ? controller.signal : undefined,
       headers: {

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   sendShopifyAnalytics,
   getClientBrowserParameters,
+  getTrackingValues,
   AnalyticsEventName,
   AnalyticsPageType,
   ShopifySalesChannel,
@@ -29,72 +30,19 @@ export const SHOPIFY_PRODUCT_GIDS = {
   'pack-decouverte': 'gid://shopify/Product/16228308484430',
 };
 
-// ──────────────────────────────────────────────────────────────
-// Cookie & Token Management for First-Time Visitors (Meta Ads)
-// When a new visitor lands from a Meta ad, document.cookie has no
-// _shopify_y (user token) or _shopify_s (session token) yet.
-// If sent with empty tokens, Shopify Monorail cannot create a session
-// and cannot attribute UTMs. We ensure valid tokens exist synchronously.
-// ──────────────────────────────────────────────────────────────
-function getCookie(name) {
-  if (typeof document === 'undefined') return '';
-  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
-  return match ? decodeURIComponent(match[1]) : '';
-}
-
-function setCookie(name, value, maxAgeSeconds) {
-  if (typeof document === 'undefined') return;
-  const domainPart =
-    window.location.hostname.includes('zvar-shop.com') ? '; domain=.zvar-shop.com' : '';
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAgeSeconds}${domainPart}; SameSite=Lax`;
-}
-
-function generateShopifyUUID() {
-  const tokenHash = 'xxxx-4xxx-xxxx-xxxxxxxxxxxx';
-  let hash = '';
-  try {
-    const crypto = window.crypto;
-    const randomValuesArray = new Uint16Array(31);
-    crypto.getRandomValues(randomValuesArray);
-    let i = 0;
-    hash = tokenHash.replace(/[x]/g, (c) => {
-      const r = randomValuesArray[i] % 16;
-      const v = c === 'x' ? r : (r & 3) | 8;
-      i++;
-      return v.toString(16);
-    }).toUpperCase();
-  } catch {
-    hash = tokenHash.replace(/[x]/g, (c) => {
-      const r = (Math.random() * 16) | 0;
-      return (c === 'x' ? r : (r & 3) | 8).toString(16);
-    }).toUpperCase();
-  }
-  const timeHex = Math.abs(Date.now()).toString(16).toLowerCase().padStart(8, '0');
-  return `${timeHex}-${hash}`;
-}
-
+/**
+ * Reads Shopify's authoritative tracking tokens (`uniqueToken`, `visitToken`)
+ * via `@shopify/hydrogen-react`'s `getTrackingValues()`.
+ * Never fabricates custom UUIDs — relies on Shopify Customer Privacy API & Storefront API cookies.
+ */
 export function ensureShopifyTrackingTokens() {
   if (typeof window === 'undefined') return { uniqueToken: '', visitToken: '' };
-
-  let y = getCookie('_shopify_y');
-  if (!y) {
-    try {
-      y = localStorage.getItem('_shopify_y') || '';
-    } catch {}
+  try {
+    const { uniqueToken = '', visitToken = '' } = getTrackingValues();
+    return { uniqueToken, visitToken };
+  } catch {
+    return { uniqueToken: '', visitToken: '' };
   }
-  if (!y) {
-    y = generateShopifyUUID();
-    setCookie('_shopify_y', y, 31536000); // 1 year
-    try { localStorage.setItem('_shopify_y', y); } catch {}
-  }
-
-  let s = getCookie('_shopify_s');
-  if (!s) {
-    s = generateShopifyUUID();
-    setCookie('_shopify_s', s, 1800); // 30 minutes
-  }
-
-  return { uniqueToken: y, visitToken: s };
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -103,6 +51,45 @@ export function ensureShopifyTrackingTokens() {
 // ──────────────────────────────────────────────────────────────
 const _initialReferrer =
   typeof document !== 'undefined' ? document.referrer : '';
+
+// ──────────────────────────────────────────────────────────────
+// Cookie readiness gate & pending analytics queue
+// Ensures initial direct-load page views wait for useShopifyCookies({ fetchTrackingValues: true })
+// so real Shopify _shopify_y / _shopify_s tokens are present before produce_batch fires.
+// ──────────────────────────────────────────────────────────────
+let _cookiesReady = typeof window === 'undefined';
+let _pendingCallbacks = [];
+let _fallbackFlushTimer = null;
+
+function markCookiesReady() {
+  if (_cookiesReady) return;
+  _cookiesReady = true;
+  if (_fallbackFlushTimer) {
+    clearTimeout(_fallbackFlushTimer);
+    _fallbackFlushTimer = null;
+  }
+  const queued = _pendingCallbacks.splice(0);
+  for (const fn of queued) {
+    try {
+      fn();
+    } catch (err) {
+      console.warn('[Shopify Analytics] Queued event error:', err);
+    }
+  }
+}
+
+function whenCookiesReady(fn) {
+  if (_cookiesReady || typeof window === 'undefined') {
+    fn();
+    return;
+  }
+  _pendingCallbacks.push(fn);
+  if (!_fallbackFlushTimer) {
+    _fallbackFlushTimer = setTimeout(() => {
+      markCookiesReady();
+    }, 1500);
+  }
+}
 
 // ──────────────────────────────────────────────────────────────
 // Dedup guard: prevent sending the same page view twice
@@ -134,9 +121,6 @@ export function useCustomerPrivacy({
 } = {}) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    // Ensure tokens are created immediately in cookies
-    ensureShopifyTrackingTokens();
 
     const grantConsent = () => {
       try {
@@ -197,17 +181,26 @@ export function useCustomerPrivacy({
 /**
  * Root cookies hook:
  * 1. Loads Customer Privacy API and grants consent.
- * 2. Synchronizes backend tokens.
+ * 2. Fetches real Shopify tracking cookies via same-origin `/api/unstable/graphql.json` proxy.
+ * 3. Unblocks queued page-view events once Shopify cookies are ready.
  */
 export function useZvarShopifyCookies(hasUserConsent = true) {
   useCustomerPrivacy();
-  useShopifyCookies({
+  const cookiesReady = useShopifyCookies({
     hasUserConsent,
     domain: SHOPIFY_COOKIE_DOMAIN,
     checkoutDomain: `https://${SHOPIFY_CHECKOUT_DOMAIN}`,
     storefrontAccessToken: SHOPIFY_STOREFRONT_TOKEN,
-    fetchTrackingValues: false,
+    fetchTrackingValues: true,
   });
+
+  useEffect(() => {
+    if (cookiesReady) {
+      markCookiesReady();
+    }
+  }, [cookiesReady]);
+
+  return cookiesReady;
 }
 
 function getConsentValues() {
@@ -231,36 +224,34 @@ function getConsentValues() {
 }
 
 /**
- * Build the base payload with guaranteed tokens, UTM search query, referrer, and consent flags.
+ * Build the base payload with authoritative Shopify tokens (`getTrackingValues()`),
+ * UTM search query, referrer, storefront language, and consent flags.
  */
 function base(hasUserConsent = true) {
   const consent = getConsentValues();
   const browser = getClientBrowserParameters();
-  const tokens = ensureShopifyTrackingTokens();
+  const { uniqueToken, visitToken } = getTrackingValues();
 
-  // Force correct browser values from window.location and ensure tokens are never empty
   if (typeof window !== 'undefined') {
     browser.url = window.location.href;
     browser.path = window.location.pathname;
     browser.search = window.location.search;
     browser.title = document.title;
-    if (!browser.uniqueToken) {
-      browser.uniqueToken = tokens.uniqueToken;
-    }
-    if (!browser.visitToken) {
-      browser.visitToken = tokens.visitToken;
-    }
     if (!browser.referrer && _initialReferrer) {
       browser.referrer = _initialReferrer;
     }
   }
 
-  // Determine active locale
-  const activeLang =
-    (typeof document !== 'undefined' && document.documentElement?.lang?.startsWith('fr')) ||
-    (typeof navigator !== 'undefined' && navigator.language?.startsWith('fr'))
-      ? 'FR'
-      : 'EN';
+  // Match the storefront's active display language (never navigator.language)
+  let storedLang = '';
+  try {
+    storedLang = localStorage.getItem('zvar_lang') || localStorage.getItem('velalabs_lang') || '';
+  } catch {
+    // Ignore storage error
+  }
+  const docLang = typeof document !== 'undefined' ? document.documentElement?.lang || '' : '';
+  const resolvedLang = (docLang || storedLang || 'en').toLowerCase();
+  const activeLang = resolvedLang.startsWith('fr') ? 'FR' : 'EN';
 
   return {
     shopId: SHOPIFY_SHOP_ID,
@@ -274,8 +265,8 @@ function base(hasUserConsent = true) {
     hydrogenSubchannelId: SHOPIFY_STOREFRONT_ID || '0',
     acceptedLanguage: activeLang,
     ...browser,
-    uniqueToken: browser.uniqueToken || tokens.uniqueToken,
-    visitToken: browser.visitToken || tokens.visitToken,
+    uniqueToken: uniqueToken || browser.uniqueToken || '',
+    visitToken: visitToken || browser.visitToken || '',
   };
 }
 
@@ -289,17 +280,19 @@ export function trackShopifyPageView(pageType = AnalyticsPageType.page, hasUserC
   if (isDuplicatePageView(key)) {
     return;
   }
-  try {
-    sendShopifyAnalytics(
-      {
-        eventName: AnalyticsEventName.PAGE_VIEW,
-        payload: { ...base(hasUserConsent), pageType },
-      },
-      SHOPIFY_CHECKOUT_DOMAIN
-    );
-  } catch (err) {
-    console.warn('[Shopify Analytics] page_view error:', err);
-  }
+  whenCookiesReady(() => {
+    try {
+      sendShopifyAnalytics(
+        {
+          eventName: AnalyticsEventName.PAGE_VIEW,
+          payload: { ...base(hasUserConsent), pageType },
+        },
+        SHOPIFY_CHECKOUT_DOMAIN
+      );
+    } catch (err) {
+      console.warn('[Shopify Analytics] page_view error:', err);
+    }
+  });
 }
 
 /**
@@ -314,40 +307,42 @@ export function trackShopifyProductView(product, hasUserConsent = true) {
   if (isDuplicatePageView(key)) {
     return;
   }
-  try {
-    const handle = product.handle || 'vela-sculpt-sans-manches';
-    const productGid = product.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
-    const rawVariant = product.variantGid || product.variantId || '61545454993742';
-    const variantGid = String(rawVariant).startsWith('gid://')
-      ? String(rawVariant)
-      : `gid://shopify/ProductVariant/${rawVariant}`;
+  whenCookiesReady(() => {
+    try {
+      const handle = product.handle || 'vela-sculpt-sans-manches';
+      const productGid = product.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
+      const rawVariant = product.variantGid || product.variantId || '61545454993742';
+      const variantGid = String(rawVariant).startsWith('gid://')
+        ? String(rawVariant)
+        : `gid://shopify/ProductVariant/${rawVariant}`;
 
-    const productData = {
-      productGid,
-      variantGid,
-      name: product.name || product.title || 'Vela Sculpt™',
-      variantName: product.variantName || product.variantTitle || 'Standard',
-      brand: product.brand ?? 'ZVAR',
-      price: String(product.price || '24.99'),
-      quantity: product.quantity ?? 1,
-    };
+      const productData = {
+        productGid,
+        variantGid,
+        name: product.name || product.title || 'Vela Sculpt™',
+        variantName: product.variantName || product.variantTitle || 'Standard',
+        brand: product.brand ?? 'ZVAR',
+        price: String(product.price || '24.99'),
+        quantity: product.quantity ?? 1,
+      };
 
-    sendShopifyAnalytics(
-      {
-        eventName: AnalyticsEventName.PAGE_VIEW,
-        payload: {
-          ...base(hasUserConsent),
-          pageType: AnalyticsPageType.product,
-          resourceId: productGid,
-          totalValue: parseFloat(productData.price),
-          products: [productData],
+      sendShopifyAnalytics(
+        {
+          eventName: AnalyticsEventName.PAGE_VIEW,
+          payload: {
+            ...base(hasUserConsent),
+            pageType: AnalyticsPageType.product,
+            resourceId: productGid,
+            totalValue: parseFloat(productData.price),
+            products: [productData],
+          },
         },
-      },
-      SHOPIFY_CHECKOUT_DOMAIN
-    );
-  } catch (err) {
-    console.warn('[Shopify Analytics] product_view error:', err);
-  }
+        SHOPIFY_CHECKOUT_DOMAIN
+      );
+    } catch (err) {
+      console.warn('[Shopify Analytics] product_view error:', err);
+    }
+  });
 }
 
 /**
@@ -360,47 +355,49 @@ export function trackShopifyAddToCart(cartId, products = [], hasUserConsent = tr
   if (!cartId || typeof cartId !== 'string') {
     return;
   }
-  try {
-    const list = Array.isArray(products) ? products : [products];
-    if (list.length === 0) return;
+  whenCookiesReady(() => {
+    try {
+      const list = Array.isArray(products) ? products : [products];
+      if (list.length === 0) return;
 
-    const totalValue = list.reduce(
-      (sum, p) => sum + parseFloat(p.price || '0') * (p.quantity || 1),
-      0
-    );
+      const totalValue = list.reduce(
+        (sum, p) => sum + parseFloat(p.price || '0') * (p.quantity || 1),
+        0
+      );
 
-    sendShopifyAnalytics(
-      {
-        eventName: AnalyticsEventName.ADD_TO_CART,
-        payload: {
-          ...base(hasUserConsent),
-          cartId,
-          totalValue,
-          products: list.map((p) => {
-            const handle = p.handle || 'vela-sculpt-sans-manches';
-            const productGid = p.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
-            const rawVariant = p.variantGid || p.variantId || '61545454993742';
-            const variantGid = String(rawVariant).startsWith('gid://')
-              ? String(rawVariant)
-              : `gid://shopify/ProductVariant/${rawVariant}`;
+      sendShopifyAnalytics(
+        {
+          eventName: AnalyticsEventName.ADD_TO_CART,
+          payload: {
+            ...base(hasUserConsent),
+            cartId,
+            totalValue,
+            products: list.map((p) => {
+              const handle = p.handle || 'vela-sculpt-sans-manches';
+              const productGid = p.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
+              const rawVariant = p.variantGid || p.variantId || '61545454993742';
+              const variantGid = String(rawVariant).startsWith('gid://')
+                ? String(rawVariant)
+                : `gid://shopify/ProductVariant/${rawVariant}`;
 
-            return {
-              productGid,
-              variantGid,
-              name: p.name || p.title || 'Vela Sculpt™',
-              variantName: p.variantName || p.variantTitle || 'Standard',
-              brand: p.brand ?? 'ZVAR',
-              price: String(p.price || '24.99'),
-              quantity: p.quantity ?? 1,
-            };
-          }),
+              return {
+                productGid,
+                variantGid,
+                name: p.name || p.title || 'Vela Sculpt™',
+                variantName: p.variantName || p.variantTitle || 'Standard',
+                brand: p.brand ?? 'ZVAR',
+                price: String(p.price || '24.99'),
+                quantity: p.quantity ?? 1,
+              };
+            }),
+          },
         },
-      },
-      SHOPIFY_CHECKOUT_DOMAIN
-    );
-  } catch (err) {
-    console.warn('[Shopify Analytics] add_to_cart error:', err);
-  }
+        SHOPIFY_CHECKOUT_DOMAIN
+      );
+    } catch (err) {
+      console.warn('[Shopify Analytics] add_to_cart error:', err);
+    }
+  });
 }
 
-export { AnalyticsPageType, AnalyticsEventName };
+export { AnalyticsPageType, AnalyticsEventName, getTrackingValues };

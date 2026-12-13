@@ -141,7 +141,14 @@ export async function fetchShopifyPricing() {
 
   inFlightPromise = (async () => {
     try {
-      const res = await fetch(`https://${domain}/api/2026-10/graphql.json`, {
+      const graphqlUrl =
+        typeof window !== 'undefined' &&
+        window.location?.hostname &&
+        window.location.hostname.includes('zvar-shop.com')
+          ? '/api/2026-10/graphql.json'
+          : `https://${domain}/api/2026-10/graphql.json`;
+
+      const res = await fetch(graphqlUrl, {
         method: 'POST',
         signal: controller ? controller.signal : undefined,
         headers: {
