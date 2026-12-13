@@ -57,7 +57,6 @@ function injectMetaPixel(id) {
       n.queue = [];
       t = b.createElement(e);
       t.async = !0;
-      t.crossOrigin = 'anonymous';
       t.src = v;
       s = b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t, s);
