@@ -4,6 +4,7 @@ import {
   getClientBrowserParameters,
   AnalyticsEventName,
   AnalyticsPageType,
+  ShopifySalesChannel,
   useShopifyCookies,
 } from '@shopify/hydrogen-react';
 
@@ -205,7 +206,7 @@ export function useZvarShopifyCookies(hasUserConsent = true) {
     domain: SHOPIFY_COOKIE_DOMAIN,
     checkoutDomain: `https://${SHOPIFY_CHECKOUT_DOMAIN}`,
     storefrontAccessToken: SHOPIFY_STOREFRONT_TOKEN,
-    fetchTrackingValues: true,
+    fetchTrackingValues: false,
   });
 }
 
@@ -264,6 +265,7 @@ function base(hasUserConsent = true) {
   return {
     shopId: SHOPIFY_SHOP_ID,
     currency: SHOPIFY_CURRENCY,
+    shopifySalesChannel: ShopifySalesChannel.headless,
     hasUserConsent: true,
     analyticsAllowed: consent.analyticsAllowed && hasUserConsent,
     marketingAllowed: consent.marketingAllowed && hasUserConsent,
@@ -288,10 +290,13 @@ export function trackShopifyPageView(pageType = AnalyticsPageType.page, hasUserC
     return;
   }
   try {
-    sendShopifyAnalytics({
-      eventName: AnalyticsEventName.PAGE_VIEW,
-      payload: { ...base(hasUserConsent), pageType },
-    });
+    sendShopifyAnalytics(
+      {
+        eventName: AnalyticsEventName.PAGE_VIEW,
+        payload: { ...base(hasUserConsent), pageType },
+      },
+      SHOPIFY_CHECKOUT_DOMAIN
+    );
   } catch (err) {
     console.warn('[Shopify Analytics] page_view error:', err);
   }
@@ -327,16 +332,19 @@ export function trackShopifyProductView(product, hasUserConsent = true) {
       quantity: product.quantity ?? 1,
     };
 
-    sendShopifyAnalytics({
-      eventName: AnalyticsEventName.PAGE_VIEW,
-      payload: {
-        ...base(hasUserConsent),
-        pageType: AnalyticsPageType.product,
-        resourceId: productGid,
-        totalValue: parseFloat(productData.price),
-        products: [productData],
+    sendShopifyAnalytics(
+      {
+        eventName: AnalyticsEventName.PAGE_VIEW,
+        payload: {
+          ...base(hasUserConsent),
+          pageType: AnalyticsPageType.product,
+          resourceId: productGid,
+          totalValue: parseFloat(productData.price),
+          products: [productData],
+        },
       },
-    });
+      SHOPIFY_CHECKOUT_DOMAIN
+    );
   } catch (err) {
     console.warn('[Shopify Analytics] product_view error:', err);
   }
@@ -361,32 +369,35 @@ export function trackShopifyAddToCart(cartId, products = [], hasUserConsent = tr
       0
     );
 
-    sendShopifyAnalytics({
-      eventName: AnalyticsEventName.ADD_TO_CART,
-      payload: {
-        ...base(hasUserConsent),
-        cartId,
-        totalValue,
-        products: list.map((p) => {
-          const handle = p.handle || 'vela-sculpt-sans-manches';
-          const productGid = p.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
-          const rawVariant = p.variantGid || p.variantId || '61545454993742';
-          const variantGid = String(rawVariant).startsWith('gid://')
-            ? String(rawVariant)
-            : `gid://shopify/ProductVariant/${rawVariant}`;
+    sendShopifyAnalytics(
+      {
+        eventName: AnalyticsEventName.ADD_TO_CART,
+        payload: {
+          ...base(hasUserConsent),
+          cartId,
+          totalValue,
+          products: list.map((p) => {
+            const handle = p.handle || 'vela-sculpt-sans-manches';
+            const productGid = p.productGid || SHOPIFY_PRODUCT_GIDS[handle] || SHOPIFY_PRODUCT_GIDS['vela-sculpt-sans-manches'];
+            const rawVariant = p.variantGid || p.variantId || '61545454993742';
+            const variantGid = String(rawVariant).startsWith('gid://')
+              ? String(rawVariant)
+              : `gid://shopify/ProductVariant/${rawVariant}`;
 
-          return {
-            productGid,
-            variantGid,
-            name: p.name || p.title || 'Vela Sculpt™',
-            variantName: p.variantName || p.variantTitle || 'Standard',
-            brand: p.brand ?? 'ZVAR',
-            price: String(p.price || '24.99'),
-            quantity: p.quantity ?? 1,
-          };
-        }),
+            return {
+              productGid,
+              variantGid,
+              name: p.name || p.title || 'Vela Sculpt™',
+              variantName: p.variantName || p.variantTitle || 'Standard',
+              brand: p.brand ?? 'ZVAR',
+              price: String(p.price || '24.99'),
+              quantity: p.quantity ?? 1,
+            };
+          }),
+        },
       },
-    });
+      SHOPIFY_CHECKOUT_DOMAIN
+    );
   } catch (err) {
     console.warn('[Shopify Analytics] add_to_cart error:', err);
   }
