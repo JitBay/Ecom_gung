@@ -70,6 +70,25 @@ export function getStoredCookieConsent() {
   return null;
 }
 
+/**
+ * Single source of truth for third-party tracking consent (Meta Pixel, CAPI, Clarity, TikTok, GA4).
+ * - Returns false immediately if the visitor clicked Decline anywhere.
+ * - Returns false in Europe/UK until the visitor explicitly clicks Accept.
+ * - Returns true outside Europe/UK unless declined.
+ */
+export function isThirdPartyTrackingAllowed() {
+  if (typeof window === 'undefined') return false;
+  const stored = getStoredCookieConsent();
+  if (stored === 'declined') return false;
+  if (stored === 'accepted') return true;
+  if (_shouldShowBannerState || isEuropeOrUkTimezone()) return false;
+  const privacy = window.Shopify?.customerPrivacy;
+  if (typeof privacy?.shouldShowBanner === 'function' && privacy.shouldShowBanner()) {
+    return false;
+  }
+  return true;
+}
+
 // ──────────────────────────────────────────────────────────────
 // Capture the initial referrer at module load time.
 // ──────────────────────────────────────────────────────────────

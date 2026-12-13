@@ -16,6 +16,7 @@ import {
   sendMetaServerEvent,
   updatePixelAdvancedMatching,
 } from './metaTracking.js';
+import { isThirdPartyTrackingAllowed } from './shopifyAnalytics.js';
 
 const META_PIXEL_ID =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_META_PIXEL_ID) || DEFAULT_META_PIXEL_ID;
@@ -41,7 +42,7 @@ export function hasActivePixels() {
 }
 
 function injectMetaPixel(id) {
-  if (!id) return;
+  if (!id || !isThirdPartyTrackingAllowed()) return;
   if (typeof window.fbq !== 'function') {
     /* eslint-disable */
     !(function (f, b, e, v, n, t, s) {
@@ -62,6 +63,9 @@ function injectMetaPixel(id) {
       s.parentNode.insertBefore(t, s);
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     /* eslint-enable */
+
+    window.fbq('set', 'autoConfig', false, id);
+    window.fbq('init', id);
   }
 
   // Refresh Advanced Matching if customer profile is present
@@ -157,12 +161,29 @@ function injectClarity(id) {
   /* eslint-enable */
 }
 
+let consentListenerAttached = false;
+
 /**
- * Injects configured third-party tracking scripts once on startup.
- * Deferred via requestIdleCallback / setTimeout to avoid blocking initial LCP and TBT.
+ * Injects configured third-party tracking scripts once consent is granted.
+ * In Europe/UK, scripts (Meta Pixel, Clarity, TikTok, GA4) remain strictly blocked
+ * until the visitor clicks "Accept all" on the cookie banner.
  */
 export function initAnalytics() {
-  if (typeof window === 'undefined' || analyticsInitialized) return;
+  if (typeof window === 'undefined') return;
+
+  if (!consentListenerAttached) {
+    consentListenerAttached = true;
+    window.addEventListener('zvar:consent-granted', () => {
+      initAnalytics();
+      trackPageView(`${window.location.pathname}${window.location.hash}`);
+    });
+  }
+
+  if (!isThirdPartyTrackingAllowed()) {
+    return;
+  }
+
+  if (analyticsInitialized) return;
   analyticsInitialized = true;
 
   // Capture fbclid and initialize cookies
@@ -170,6 +191,7 @@ export function initAnalytics() {
   getStoredCustomerProfile();
 
   const runInit = () => {
+    if (!isThirdPartyTrackingAllowed()) return;
     if (META_PIXEL_ID) injectMetaPixel(META_PIXEL_ID);
     if (TIKTOK_PIXEL_ID) injectTikTokPixel(TIKTOK_PIXEL_ID);
     if (GA4_ID) injectGA4(GA4_ID);
@@ -210,7 +232,7 @@ let isInitialPageView = true;
  * Tracks a virtual SPA page view on route changes.
  */
 export function trackPageView(path) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isThirdPartyTrackingAllowed()) return;
 
   const eventId = generateEventId('pv');
 
@@ -249,7 +271,7 @@ export function trackPageView(path) {
  * Tracks a product detail impression.
  */
 export function trackViewContent({ id, title, price, currency = 'USD' }) {
-  if (typeof window === 'undefined' || !id) return;
+  if (typeof window === 'undefined' || !id || !isThirdPartyTrackingAllowed()) return;
   const value = Number(price) || 0;
   const eventId = generateEventId('vc');
   const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
@@ -304,7 +326,7 @@ export function trackViewContent({ id, title, price, currency = 'USD' }) {
  * Dual-tags browser Pixel and server CAPI with synchronized eventID for deduplication.
  */
 export function trackAddToCart({ id, title, price, qty = 1, currency = 'USD', eventId }) {
-  if (typeof window === 'undefined' || !id) return;
+  if (typeof window === 'undefined' || !id || !isThirdPartyTrackingAllowed()) return;
   const value = (Number(price) || 0) * (Number(qty) || 1);
   const event_id = eventId || generateEventId('atc');
   const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
@@ -361,7 +383,7 @@ export function trackAddToCart({ id, title, price, qty = 1, currency = 'USD', ev
  * Dual-tags browser Pixel and server CAPI with customer user data and synchronized eventID.
  */
 export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD', customerData, eventId }) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isThirdPartyTrackingAllowed()) return;
   const value = Number(total) || 0;
   const event_id = eventId || generateEventId('ic');
   const cleanCurrency = String(currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
@@ -450,7 +472,7 @@ export function trackInitiateCheckout({ items = [], total = 0, currency = 'USD',
  * Attaches customer data (em, ph, etc.) and synchronizes event_id for 10/10 EMQ & deduplication.
  */
 export function trackPurchase({ orderId, items = [], total = 0, currency = 'USD', customerData, eventId }) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isThirdPartyTrackingAllowed()) return;
   const value = Number(total) || 0;
   const ids = items.map((l) => l.handle || l.id).filter(Boolean);
   const numItems = items.reduce((sum, l) => sum + (Number(l.qty) || 1), 0);
@@ -579,7 +601,7 @@ export function trackSizeDemand({
   action = 'select',
   email = '',
 } = {}) {
-  if (typeof window === 'undefined' || !size) return;
+  if (typeof window === 'undefined' || !size || !isThirdPartyTrackingAllowed()) return;
 
   const cleanSize = String(size).trim().toUpperCase();
   const isWaitlist = action === 'notify' && Boolean(email);

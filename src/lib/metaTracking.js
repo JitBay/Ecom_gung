@@ -8,6 +8,8 @@
  * 5. Full server CAPI coverage for AddToCart, InitiateCheckout, and Purchase.
  */
 
+import { isThirdPartyTrackingAllowed } from './shopifyAnalytics.js';
+
 export const META_PIXEL_ID =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_META_PIXEL_ID) || '1141534605538068';
 
@@ -399,7 +401,7 @@ export async function sendMetaServerEvent({
   customData = {},
   userData = {},
 }) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isThirdPartyTrackingAllowed()) return;
 
   try {
     // Clean up any test code stored by the previous build.
