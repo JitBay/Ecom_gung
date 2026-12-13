@@ -1,37 +1,12 @@
 import { useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { getEstimatedDeliveryRange } from '../../lib/shipping.js';
 import Icon from '../ui/Icon.jsx';
 import './ProductTrustBlock.css';
 
-/**
- * Calcule dynamiquement une plage de livraison estimée J+3 à J+5 jours ouvrés
- */
-function getEstimatedDelivery(lang = 'fr') {
-  const now = new Date();
-  const addBusinessDays = (startDate, count) => {
-    const d = new Date(startDate);
-    let added = 0;
-    while (added < count) {
-      d.setDate(d.getDate() + 1);
-      const day = d.getDay();
-      if (day !== 0 && day !== 6) added++; // exclusion week-ends
-    }
-    return d;
-  };
-
-  const start = addBusinessDays(now, 3);
-  const end = addBusinessDays(now, 5);
-
-  const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
-  const startFmt = start.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
-  const endFmt = end.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
-
-  return `${startFmt} – ${endFmt}`;
-}
-
 export default function ProductTrustBlock({ className = '' }) {
   const { lang } = useLanguage();
-  const deliveryRange = useMemo(() => getEstimatedDelivery(lang), [lang]);
+  const deliveryRange = useMemo(() => getEstimatedDeliveryRange(lang), [lang]);
 
   return (
     <div className={`product-trust-block ${className}`}>
@@ -42,11 +17,20 @@ export default function ProductTrustBlock({ className = '' }) {
         </div>
         <div className="product-trust-content">
           <strong>
-            {lang === 'fr' ? 'Livraison 100% Gratuite & Suivie (USA)' : 'Free US Tracked Shipping'}
+            {lang === 'fr' ? 'Livraison US suivie gratuite' : 'Free tracked US shipping'}
           </strong>
           <span>
-            {lang === 'fr' ? 'Arrivée estimée chez vous : ' : 'Estimated Delivery: '}
-            <span className="product-trust-date">{deliveryRange}</span>
+            {lang === 'fr' ? (
+              <>
+                Livré en 4–6 jours ouvrés, préparation comprise (
+                <span className="product-trust-date">{deliveryRange}</span>). Vous recevez un numéro de suivi par email dès l'expédition.
+              </>
+            ) : (
+              <>
+                Delivered in 4–6 business days, including processing (
+                <span className="product-trust-date">{deliveryRange}</span>). You'll get a tracking number by email as soon as your order ships.
+              </>
+            )}
           </span>
         </div>
       </div>

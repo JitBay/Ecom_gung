@@ -56,8 +56,8 @@ export default function TrackOrderPage() {
         <h1>{lang === 'fr' ? 'Suivre Votre Colis ZVAR' : 'Track Your ZVAR Package'}</h1>
         <p className="legal-meta">
           {lang === 'fr'
-            ? 'Expédition sous 24/48h · Livraison suivie en 6 à 12 jours ouvrés.'
-            : 'Dispatched within 24/48h · Tracked delivery in 6 to 12 working days.'}
+            ? 'Expédié sous 24–48h · Livré en 4–6 jours ouvrés, préparation comprise.'
+            : 'Ships within 24–48h · Delivered in 4–6 business days, including processing.'}
         </p>
 
         <p>

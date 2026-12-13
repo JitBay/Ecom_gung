@@ -333,8 +333,8 @@ export default function CartDrawer() {
             )}
             <small>
               {lang === 'fr'
-                ? 'Livraison US gratuite · Garantie 90 jours · Paiement Shopify sécurisé'
-                : 'Free US shipping · 90-Day Guarantee · Secure Shopify Checkout'}
+                ? 'Livraison US gratuite (4–6 j ouvrés) · Garantie 90 jours · Paiement Shopify'
+                : 'Free tracked US shipping (4–6 business days) · 90-Day Guarantee'}
             </small>
           </footer>
         )}

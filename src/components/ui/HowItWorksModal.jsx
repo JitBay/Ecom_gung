@@ -61,13 +61,13 @@ export default function HowItWorksModal({ open, onClose }) {
             <div className="hiw-step__content">
               <strong>
                 {lang === 'fr'
-                  ? 'Expédition sous 24/48h & livraison suivie'
-                  : 'Dispatched in 24/48h & tracked delivery'}
+                  ? 'Expédié sous 24–48h & livraison suivie'
+                  : 'Ships within 24–48h & tracked delivery'}
               </strong>
               <p>
                 {lang === 'fr'
-                  ? 'Livraison suivie 100% offerte en 6 à 12 jours ouvrés avec numéro de suivi complet en direct. Essayez votre T-shirt sous vos chemises, T-shirts légers ou tenues de sport habituelles.'
-                  : '100% free tracked shipping within 6 to 12 working days with full live tracking. Try your compression shirt under regular shirts, lightweight tees, or workout apparel.'}
+                  ? 'Livraison US suivie gratuite : livré en 4–6 jours ouvrés, préparation comprise. Vous recevez votre numéro de suivi par email dès l’expédition.'
+                  : "Free tracked US shipping. Delivered in 4–6 business days, including processing. You'll get a tracking number by email as soon as your order ships."}
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function HowItWorksModal({ open, onClose }) {
         <div className="hiw-perks">
           <span>
             <Icon name="check" size={13} strokeWidth={2.8} />
-            {lang === 'fr' ? 'Expédition suivie 24/48h' : '24/48h tracked shipping'}
+            {lang === 'fr' ? 'Expédié sous 24–48h' : 'Ships within 24–48h'}
           </span>
           <span>
             <Icon name="check" size={13} strokeWidth={2.8} />

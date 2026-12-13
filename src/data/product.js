@@ -232,13 +232,13 @@ export const benefitsEn = [
 export const stats = [
   { value: '90', unit: 'Jours', label: 'Garantie satisfait ou remboursé' },
   { value: '100', unit: '%', label: 'Discret sous vos vêtements' },
-  { value: '24/48h', unit: '', label: 'Expédié avec suivi direct' },
+  { value: '4–6', unit: 'j', label: 'Livraison US suivie gratuite' },
 ];
 
 export const statsEn = [
   { value: '90', unit: 'Days', label: 'Money-back guarantee' },
   { value: '100', unit: '%', label: 'Discreet under your clothes' },
-  { value: '24/48h', unit: '', label: 'Dispatched with live tracking' },
+  { value: '4–6', unit: 'days', label: 'Free tracked US shipping' },
 ];
 
 export const bundles = [
@@ -270,13 +270,13 @@ export const bundles = [
 export const badges = [
   { icon: 'shield', label: 'Garantie 90 jours' },
   { icon: 'lock', label: 'Paiement sécurisé SSL' },
-  { icon: 'truck', label: 'Expédition suivie 24/48h' },
+  { icon: 'truck', label: 'Expédié sous 24–48h' },
 ];
 
 export const badgesEn = [
   { icon: 'shield', label: '90-Day Guarantee' },
   { icon: 'lock', label: 'SSL Secure Checkout' },
-  { icon: 'truck', label: '24/48h Tracked Shipping' },
+  { icon: 'truck', label: 'Ships within 24–48h' },
 ];
 
 // Men's size chart: weight (kg / lbs) & height (cm / ft-in), including extended sizes up to 7XL (Coming Soon)
@@ -421,10 +421,9 @@ export const fabricEn = [
 
 export const shipping = {
   lines: [
-    'Préparation & expédition : 24 à 48 heures ouvrées',
-    'Livraison aux États-Unis (USA) : 6 à 12 jours ouvrés (100% gratuite & suivie)',
-    'Numéro de suivi complet en direct fourni par email dès expédition',
-    'Livraison 100% gratuite et suivie sur toutes les commandes',
+    'Expédition : sous 24–48h ouvrées',
+    'Livraison US suivie gratuite : 4–6 jours ouvrés, préparation comprise',
+    'Vous recevez votre numéro de suivi par email dès l’expédition de votre commande',
   ],
   returns:
     'Garantie satisfait ou remboursé de 90 jours. Vous bénéficiez de 90 jours à compter de la réception pour essayer votre T-shirt Vela Sculpt™. Si vous n’êtes pas entièrement convaincu du confort ou du maintien, notre service client organise votre retour et remboursement en toute simplicité.',
@@ -432,10 +431,9 @@ export const shipping = {
 
 export const shippingEn = {
   lines: [
-    'Order processing & dispatch: 24 to 48 business hours',
-    'Delivery to the United States (US): 6 to 12 working days (100% Free & Tracked)',
-    'Full live tracking number provided via email upon dispatch',
-    '100% Free tracked shipping on all orders',
+    'Ships within 24–48h (business days)',
+    'Free tracked US shipping: Delivered in 4–6 business days, including processing',
+    "You'll get a tracking number by email as soon as your order ships",
   ],
   returns:
     '90-Day Money-Back Guarantee. Take 90 days from delivery to test your Vela Sculpt™ shirt. If you are not 100% satisfied with the comfort or support, our team handles your return and full refund.',

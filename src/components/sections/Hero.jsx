@@ -141,7 +141,7 @@ export default function Hero({ initialHandle, onSelectModel, showModelSelector =
             <Icon name="shield" size={17} /> {lang === 'fr' ? 'Garantie satisfait ou remboursé de 90 jours' : '90-Day Money-Back Guarantee'}
           </span>
           <span>
-            <i className="live-dot" /> {lang === 'fr' ? 'Expédié sous 24/48h avec suivi' : 'Ships in 24/48h with tracking'}
+            <i className="live-dot" /> {lang === 'fr' ? 'Expédié sous 24–48h · Livré en 4–6 j ouvrés' : 'Ships within 24–48h · 4–6 business days'}
           </span>
         </div>
 

@@ -38,7 +38,7 @@ export default function TermsPage() {
 
             <h2>Article 4 — Livraison</h2>
             <p>
-              Les commandes sont préparées et expédiées sous 24 à 48 heures ouvrées. Les délais moyens de livraison constatés sont de 6 à 12 jours ouvrés avec un suivi complet en direct. La livraison est 100% gratuite pour toutes les commandes.
+              Expédition sous 24–48h ouvrées. Livraison US suivie gratuite : livré en 4–6 jours ouvrés, préparation comprise. Vous recevez un numéro de suivi par email dès l'expédition.
             </p>
 
             <h2>Article 5 — Garantie commerciale de 90 jours</h2>
@@ -68,7 +68,7 @@ export default function TermsPage() {
 
             <h2>4. Shipping & Delivery</h2>
             <p>
-              Orders are processed and dispatched within 24 to 48 business hours. Estimated delivery time is 6 to 12 working days with full live carrier tracking. Tracked shipping is 100% free on all orders.
+              Free tracked US shipping. Delivered in 4–6 business days, including processing (ships within 24–48h). You'll get a tracking number by email as soon as your order ships.
             </p>
 
             <h2>5. 90-Day Money-Back Guarantee</h2>

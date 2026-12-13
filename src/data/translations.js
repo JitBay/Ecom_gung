@@ -128,7 +128,7 @@ export const translations = {
     cart: {
       title: 'Votre panier',
       close: 'Fermer le panier',
-      free_shipping_unlocked: '🎉 Vous bénéficiez de la livraison suivie offerte en 6 à 12 jours ouvrés',
+      free_shipping_unlocked: '🎉 Livraison US suivie gratuite (4–6 jours ouvrés)',
       free_shipping_left: 'Plus que {amount} pour la livraison offerte',
       empty_title: 'Votre panier est vide',
       empty_btn: 'Découvrir nos modèles',
@@ -226,8 +226,8 @@ export const translations = {
           desc: 'Une vraie équipe dédiée répond à vos questions en français 7j/7.',
         },
         {
-          title: 'Expédition suivie 24/48h',
-          desc: 'Colis expédié avec numéro de suivi transmis immédiatement par e-mail.',
+          title: 'Expédié sous 24–48h',
+          desc: 'Livré en 4–6 jours ouvrés, préparation comprise, avec suivi par e-mail.',
         },
       ],
     },
@@ -242,7 +242,7 @@ export const translations = {
       size_guide: 'Guide des tailles',
       add_to_cart: 'Ajouter au panier',
       secure_payment: 'Paiement 100% sécurisé',
-      fast_shipping: 'Expédition sous 24/48h',
+      fast_shipping: 'Expédié sous 24–48h (4–6 j ouvrés)',
       guarantee_title: 'Garantie 90 jours',
       guarantee_box_title: 'Garantie satisfait ou remboursé de 90 jours.',
       guarantee_box_desc:
@@ -566,8 +566,8 @@ export const translations = {
           desc: 'A dedicated team answers your questions 7 days a week.',
         },
         {
-          title: 'Tracked Shipping 24/48h',
-          desc: 'Fast dispatched orders with live tracking sent straight to your email.',
+          title: 'Ships within 24–48h',
+          desc: "Delivered in 4–6 business days, including processing. Tracking sent by email.",
         },
       ],
     },
@@ -582,7 +582,7 @@ export const translations = {
       size_guide: 'Size guide',
       add_to_cart: 'Add to cart',
       secure_payment: '100% Secure Payment',
-      fast_shipping: 'Dispatched in 24/48h',
+      fast_shipping: 'Ships within 24–48h (4–6 business days)',
       guarantee_title: '90-Day Guarantee',
       guarantee_box_title: '90-Day Money-Back Guarantee.',
       guarantee_box_desc:

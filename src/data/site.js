@@ -38,7 +38,7 @@ export const nav = [
 
 export const announcements = [
   'Garantie satisfait ou remboursé de 90 jours',
-  'Livraison suivie 100% offerte en 6 à 12 jours ouvrés · Suivi complet en direct · club zvar',
+  'Livraison US suivie gratuite · 4–6 jours ouvrés · club zvar',
   'Garantie satisfait ou remboursé de 90 jours sans risque',
 ];
 
@@ -91,8 +91,8 @@ export const trustItems = [
   },
   {
     icon: 'truck',
-    title: 'Expédition Suivie 24/48h',
-    text: 'Colis expédié avec soin depuis nos entrepôts. Numéro de suivi en temps réel transmis par email.',
+    title: 'Expédié sous 24–48h',
+    text: 'Livré en 4–6 jours ouvrés, préparation comprise. Numéro de suivi envoyé par email dès l’expédition.',
   },
   {
     icon: 'lock',

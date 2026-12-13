@@ -112,7 +112,7 @@ export default function ContactPage() {
               {lang === 'fr' ? 'Délais de livraison' : 'Delivery Times'}
             </strong>
             <p style={{ margin: 0, fontSize: 14 }}>
-              {lang === 'fr' ? '6 à 12 jours ouvrés · suivi complet' : '6 to 12 working days · full tracking'}
+              {lang === 'fr' ? '4–6 jours ouvrés · préparation comprise' : '4–6 business days · including processing'}
             </p>
           </div>
         </div>
