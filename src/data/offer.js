@@ -2,15 +2,34 @@
  * Single source of truth for active storefront promotions.
  *
  * - Permanent offer: Buy 2, Get 1 FREE (Shopify automatic discount "2+1").
+ * - Timed promo: CYBER WEEK — 20% OFF with code CYBER20.
+ *   Ends Tuesday Dec 22, 2026, 8:59 AM Paris time (2026-12-22T08:59:00+01:00).
+ *   After that timestamp, all CYBER20 mentions hide automatically.
  */
 
+export const CYBER_WEEK_END_ISO =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CYBER_WEEK_END_DATE) ||
+  '2026-12-22T08:59:00+01:00';
+
 export const CYBER_WEEK = {
-  name: '',
-  code: '',
-  endIso: '',
-  discountPercent: 0,
-  en: { bar: '', badge: '', endsIn: '', copyBtn: '', copiedBtn: '' },
-  fr: { bar: '', badge: '', endsIn: '', copyBtn: '', copiedBtn: '' },
+  name: 'CYBER WEEK',
+  code: 'CYBER20',
+  endIso: CYBER_WEEK_END_ISO,
+  discountPercent: 20,
+  en: {
+    bar: 'Extra 20% OFF with code CYBER20 · works on packs too',
+    badge: 'Extra 20% OFF with code CYBER20 · works on packs too',
+    endsIn: 'Ends in',
+    copyBtn: 'Copy CYBER20',
+    copiedBtn: 'Copied!',
+  },
+  fr: {
+    bar: '-20% supplémentaires avec le code CYBER20 · valable aussi sur les packs',
+    badge: '-20% supplémentaires avec le code CYBER20 · valable aussi sur les packs',
+    endsIn: 'Fin dans',
+    copyBtn: 'Copier CYBER20',
+    copiedBtn: 'Copié !',
+  },
 };
 
 export const OFFER = {
@@ -40,19 +59,50 @@ function round2(n) {
 }
 
 export function getCyberWeekEndMs() {
-  return 0;
+  const parsed = Date.parse(CYBER_WEEK.endIso);
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-export function isCyberWeekActive() {
-  return false;
+/**
+ * Returns true strictly while Cyber Week is active (before Dec 22, 8:59 AM Paris time).
+ */
+export function isCyberWeekActive(nowMs = Date.now()) {
+  const endMs = getCyberWeekEndMs();
+  return endMs > 0 && nowMs < endMs;
 }
 
-export function getCyberWeekCountdown() {
-  return { active: false, days: 0, hours: 0, minutes: 0, seconds: 0, labelEn: '', labelFr: '' };
+/**
+ * Computes live countdown breakdown to Cyber Week end (Dec 22, 8:59 AM Paris time).
+ */
+export function getCyberWeekCountdown(nowMs = Date.now()) {
+  const endMs = getCyberWeekEndMs();
+  const diff = endMs - nowMs;
+  if (!endMs || diff <= 0) {
+    return { active: false, days: 0, hours: 0, minutes: 0, seconds: 0, labelEn: '', labelFr: '' };
+  }
+  const totalSec = Math.floor(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  const pad = (v) => String(v).padStart(2, '0');
+  const labelEn =
+    days > 0
+      ? `${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`
+      : `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  const labelFr =
+    days > 0
+      ? `${days}j ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`
+      : `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  return { active: true, days, hours, minutes, seconds, labelEn, labelFr };
 }
 
-export function getCyberCodePrice() {
-  return null;
+/**
+ * Computes the preview price with 20% off code CYBER20:
+ * $24.99 -> $19.99, $27.99 -> $22.39, $29.99 -> $23.99, $54.99 -> $43.99.
+ */
+export function getCyberCodePrice(regularPrice) {
+  return round2((Number(regularPrice) || 0) * (1 - CYBER_WEEK.discountPercent / 100));
 }
 
 /**
