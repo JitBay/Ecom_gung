@@ -9,6 +9,8 @@ import { usePricing } from '../../context/PricingContext.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import { price } from '../../lib/format.js';
 import { getInstantCheckoutUrl } from '../../lib/shopify.js';
+import { getEstimatedDeliveryRange } from '../../lib/shipping.js';
+import CartSmartSuggestions from './CartSmartSuggestions.jsx';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
@@ -176,6 +178,12 @@ export default function CartDrawer() {
           <i>
             <i style={{ width: `${progress}%` }} />
           </i>
+          {lines.length > 0 && (
+            <p className="cart__deadline">
+              {lang === 'fr' ? 'Livraison estimée : ' : 'Estimated delivery: '}
+              {getEstimatedDeliveryRange(lang)}
+            </p>
+          )}
         </div>
 
         {lines.length === 0 ? (
@@ -267,6 +275,9 @@ export default function CartDrawer() {
                 </div>
               </li>
             ))}
+            <li className="cart__smart-slot">
+              <CartSmartSuggestions />
+            </li>
           </ul>
         )}
 

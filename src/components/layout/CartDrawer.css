@@ -386,3 +386,13 @@
 .cart__direct-link:hover {
   opacity: 0.85;
 }
+
+.cart__lines > li.cart__smart-slot {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 0;
+}
+
+.cart__smart-slot:empty {
+  display: none;
+}
