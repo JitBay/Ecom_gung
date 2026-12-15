@@ -9,11 +9,26 @@ import { usePricing } from '../../context/PricingContext.jsx';
 import { useLockScroll } from '../../lib/hooks.js';
 import { price } from '../../lib/format.js';
 import { getInstantCheckoutUrl } from '../../lib/shopify.js';
+import { getEstimatedDeliveryRange } from '../../lib/shipping.js';
+import CartSmartSuggestions from './CartSmartSuggestions.jsx';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
-  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, returnVersion, shopifyCart } = useCart();
+  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, returnVersion, shopifyCart, lastReplace, keepBoth } = useCart();
   const { t, lang } = useLanguage();
+
+  // Short "Black / M" style summary of a line's chosen options
+  const summarize = (line) => {
+    if (!line) return '';
+    if (Array.isArray(line.chosenVariants) && line.chosenVariants.length > 0) {
+      const parts = line.chosenVariants.map(
+        (cv) => `${t('color_names.' + cv.color, cv.color)} / ${cv.size}`
+      );
+      return [...new Set(parts)].join(', ');
+    }
+    return line.detail || '';
+  };
+  const replacedNow = lastReplace ? lines.find((l) => l.id === lastReplace.currentId) : null;
   const { getPricing, cyberWeekActive } = usePricing();
   const discoveryPrice = getPricing('pack-decouverte').price;
   useLockScroll(open);
@@ -176,7 +191,28 @@ export default function CartDrawer() {
           <i>
             <i style={{ width: `${progress}%` }} />
           </i>
+          {lines.length > 0 && (
+            <p className="cart__deadline">
+              {lang === 'fr' ? 'Livraison estimée : ' : 'Estimated delivery: '}
+              {getEstimatedDeliveryRange(lang)}
+            </p>
+          )}
         </div>
+
+        {lastReplace && replacedNow && (
+          <div className="cart__updated" role="status">
+            <p>
+              <Icon name="check" size={14} />{' '}
+              {lang === 'fr' ? 'Article mis à jour : ' : 'Item updated: '}
+              <strong>{summarize(replacedNow)}</strong>
+            </p>
+            <button type="button" onClick={keepBoth}>
+              {lang === 'fr'
+                ? `Garder aussi ${summarize(lastReplace.previous)}`
+                : `Keep ${summarize(lastReplace.previous)} too`}
+            </button>
+          </div>
+        )}
 
         {lines.length === 0 ? (
           <div className="cart__empty">
@@ -267,6 +303,9 @@ export default function CartDrawer() {
                 </div>
               </li>
             ))}
+            <li className="cart__smart-slot">
+              <CartSmartSuggestions />
+            </li>
           </ul>
         )}
 
