@@ -3,7 +3,7 @@ import { useCart } from '../../context/CartContext.jsx';
 import { price } from '../../lib/format.js';
 import './StickyCart.css';
 
-export default function StickyCart({ visible, bundle, onAdd, productImage, title }) {
+export default function StickyCart({ visible, bundle, onAdd, productImage, title, label }) {
   const { lang } = useLanguage();
   const { isCheckingOut } = useCart();
 
@@ -38,6 +38,8 @@ export default function StickyCart({ visible, bundle, onAdd, productImage, title
           ? lang === 'fr'
             ? 'Chargement...'
             : 'Loading...'
+          : label
+          ? label
           : lang === 'fr'
           ? `Ajouter au panier — ${price(bundle.price)}`
           : `Add to cart — ${price(bundle.price)}`}

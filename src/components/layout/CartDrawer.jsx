@@ -14,8 +14,21 @@ import CartSmartSuggestions from './CartSmartSuggestions.jsx';
 import './CartDrawer.css';
 
 export default function CartDrawer() {
-  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, returnVersion, shopifyCart } = useCart();
+  const { lines, open, setOpen, setQty, removeLine, total, displayTotal, count, checkout, isCheckingOut, returnVersion, shopifyCart, lastReplace, keepBoth } = useCart();
   const { t, lang } = useLanguage();
+
+  // Short "Black / M" style summary of a line's chosen options
+  const summarize = (line) => {
+    if (!line) return '';
+    if (Array.isArray(line.chosenVariants) && line.chosenVariants.length > 0) {
+      const parts = line.chosenVariants.map(
+        (cv) => `${t('color_names.' + cv.color, cv.color)} / ${cv.size}`
+      );
+      return [...new Set(parts)].join(', ');
+    }
+    return line.detail || '';
+  };
+  const replacedNow = lastReplace ? lines.find((l) => l.id === lastReplace.currentId) : null;
   const { getPricing, cyberWeekActive } = usePricing();
   const discoveryPrice = getPricing('pack-decouverte').price;
   useLockScroll(open);
@@ -185,6 +198,21 @@ export default function CartDrawer() {
             </p>
           )}
         </div>
+
+        {lastReplace && replacedNow && (
+          <div className="cart__updated" role="status">
+            <p>
+              <Icon name="check" size={14} />{' '}
+              {lang === 'fr' ? 'Article mis à jour : ' : 'Item updated: '}
+              <strong>{summarize(replacedNow)}</strong>
+            </p>
+            <button type="button" onClick={keepBoth}>
+              {lang === 'fr'
+                ? `Garder aussi ${summarize(lastReplace.previous)}`
+                : `Keep ${summarize(lastReplace.previous)} too`}
+            </button>
+          </div>
+        )}
 
         {lines.length === 0 ? (
           <div className="cart__empty">

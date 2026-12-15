@@ -250,7 +250,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
   const [sizeOpen, setSizeOpen] = useState(false);
   const [atcRef, pastAtc] = useScrolledPast();
   const [hasScrolled, setHasScrolled] = useState(false);
-  const { add, isCheckingOut } = useCart();
+  const { add, lines: cartLines, isCheckingOut } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -531,7 +531,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         color: v.color,
         size: v.size,
       })),
-    });
+    }, lineToUpdate ? { replaceId: lineToUpdate.id } : undefined);
   };
 
   const currentLineItem = useMemo(() => {
@@ -584,6 +584,28 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
       })),
     };
   }, [chosen, currentModel.handle, bundle, livePricing.price, livePricing.compareAt, localizedModel.title, currentImages, availableColors, t, lang]);
+
+  // Same product + same offer already in the cart with another size/color?
+  // Then the button updates that item instead of adding a second one.
+  const lineToUpdate = useMemo(() => {
+    const targetHandle = bundle.isDiscoveryPack ? 'pack-decouverte' : currentModel.handle;
+    const targetId = bundle.isDiscoveryPack
+      ? `pack-decouverte-${currentLineItem.detail}`
+      : `${currentModel.handle}-${bundle.id}-${currentLineItem.detail}`;
+    if (!Array.isArray(cartLines) || cartLines.some((l) => l.id === targetId)) return null;
+    const sameOffer = cartLines.filter(
+      (l) => l.handle === targetHandle && l.bundleId != null && String(l.bundleId) === String(bundle.id)
+    );
+    return sameOffer[sameOffer.length - 1] || null;
+  }, [cartLines, bundle, currentModel.handle, currentLineItem.detail]);
+
+  const atcLabel = lineToUpdate
+    ? lang === 'fr'
+      ? `Mettre à jour le panier — ${price(bundle.price)}`
+      : `Update cart — ${price(bundle.price)}`
+    : lang === 'fr'
+      ? `Ajouter au panier — ${price(bundle.price)}`
+      : `Add to cart — ${price(bundle.price)}`;
 
   const shipDate = new Date(Date.now() + 2 * 864e5).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', {
     month: 'long',
@@ -764,10 +786,8 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
           >
             {isCheckingOut ? (
               lang === 'fr' ? 'Chargement en cours...' : 'Processing...'
-            ) : lang === 'fr' ? (
-              `Ajouter au panier — ${price(bundle.price)}`
             ) : (
-              `Add to cart — ${price(bundle.price)}`
+              atcLabel
             )}
           </button>
 
@@ -912,6 +932,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         visible={hasScrolled || pastAtc}
         bundle={bundle}
         onAdd={addToCart}
+        label={atcLabel}
         productImage={bundle.isDiscoveryPack ? '/images/products/image-decouverte.webp' : currentImages[0]}
         title={
           bundle.isDiscoveryPack

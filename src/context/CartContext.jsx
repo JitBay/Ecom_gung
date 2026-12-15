@@ -144,6 +144,8 @@ export function CartProvider({ children }) {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [shopifyCart, setShopifyCart] = useState(null);
   const [returnVersion, setReturnVersion] = useState(0);
+  // Last in-place variant change ({ previous, currentId }) so the drawer can offer "Keep both"
+  const [lastReplace, setLastReplace] = useState(null);
   const checkoutTimerRef = useRef(null);
   const pendingShopifyAtcRef = useRef([]);
 
@@ -335,6 +337,11 @@ export function CartProvider({ children }) {
     };
   }, [lines, activeLang, cartSignature, returnVersion]);
 
+  // "Keep both" is only offered while the drawer stays open after the change
+  useEffect(() => {
+    if (!open) setLastReplace(null);
+  }, [open]);
+
   const value = useMemo(() => {
     const add = (line, options = {}) => {
       const lineQty = line.qty || 1;
@@ -345,6 +352,30 @@ export function CartProvider({ children }) {
       } catch {
         // Ignore
       }
+
+      // Customer went back and changed size/color of an item already in the cart:
+      // swap that line in place (same position, same quantity) instead of adding a second one.
+      const replaced = options.replaceId ? lines.find((l) => l.id === options.replaceId) : null;
+      if (replaced && replaced.id !== line.id) {
+        const targetCategory = line.handle || getProductCategory(line);
+        const keptQty = replaced.qty || lineQty;
+        setLines((prev) => {
+          const duplicate = prev.find((l) => l.id === line.id);
+          if (duplicate) {
+            // New choice already in the cart: merge quantities into it
+            return prev
+              .filter((l) => l.id !== replaced.id)
+              .map((l) => (l.id === line.id ? { ...l, qty: l.qty + keptQty } : l));
+          }
+          return prev.map((l) =>
+            l.id === replaced.id ? { ...line, handle: targetCategory, qty: keptQty } : l
+          );
+        });
+        setLastReplace({ previous: replaced, currentId: line.id });
+        setOpen(true);
+        return;
+      }
+      setLastReplace(null);
 
       setLines((prev) => {
         const targetCategory = line.handle || getProductCategory(line);
@@ -388,6 +419,26 @@ export function CartProvider({ children }) {
       }
 
       setOpen(true);
+    };
+
+    // Undo an in-place change by putting the previous item back next to the new one
+    const keepBoth = () => {
+      if (!lastReplace) return;
+      const prevLine = lastReplace.previous;
+      setLines((prev) => {
+        if (prev.some((l) => l.id === prevLine.id)) return prev;
+        const idx = prev.findIndex((l) => l.id === lastReplace.currentId);
+        const next = [...prev];
+        next.splice(idx >= 0 ? idx : next.length, 0, prevLine);
+        return next;
+      });
+      trackAddToCart({
+        id: prevLine.handle || prevLine.id,
+        title: prevLine.title,
+        price: prevLine.price,
+        qty: prevLine.qty || 1,
+      });
+      setLastReplace(null);
     };
 
     const setQty = (id, qty) =>
@@ -489,6 +540,8 @@ export function CartProvider({ children }) {
       open,
       setOpen,
       add,
+      keepBoth,
+      lastReplace,
       setQty,
       removeLine,
       clearCart,
@@ -501,7 +554,7 @@ export function CartProvider({ children }) {
       shopifyCart: activeShopifyCart,
       shopifySubtotal: activeShopifyCart?.subtotal ?? null,
     };
-  }, [lines, open, isCheckingOut, returnVersion, activeLang, activeShopifyCart, getPricing]);
+  }, [lines, open, isCheckingOut, returnVersion, activeLang, activeShopifyCart, getPricing, lastReplace]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
