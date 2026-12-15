@@ -13,12 +13,12 @@ export const colors = [
   { id: 'black-or', label: 'Black Or', hex: '#221e17' },
 ];
 
-export const sizes = ['S', 'M', 'L', 'XL', '2XL'];
+export const sizes = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'];
 export const extendedSizes = ['3XL', '4XL', '5XL', '6XL', '7XL'];
-export const allSizes = [...sizes, ...extendedSizes];
+export const allSizes = [...sizes];
 
-export function isExtendedSize(size) {
-  return extendedSizes.includes(String(size || '').trim().toUpperCase());
+export function isExtendedSize() {
+  return false;
 }
 
 export const discoveryCategories = [
@@ -351,7 +351,7 @@ export const sizeChart = [
     heightIn: '6\'0"–6\'6"',
     chestIn: '50.5"–53.5"',
     waistIn: '45.5"–49.5"',
-    comingSoon: true,
+    comingSoon: false,
   },
   {
     size: '4XL',
@@ -363,7 +363,7 @@ export const sizeChart = [
     heightIn: '6\'0"–6\'7"',
     chestIn: '53.5"–56.5"',
     waistIn: '49.5"–53.5"',
-    comingSoon: true,
+    comingSoon: false,
   },
   {
     size: '5XL',
@@ -375,7 +375,7 @@ export const sizeChart = [
     heightIn: '6\'0"–6\'8"',
     chestIn: '56.5"–60"',
     waistIn: '53.5"–57.5"',
-    comingSoon: true,
+    comingSoon: false,
   },
   {
     size: '6XL',
@@ -387,7 +387,7 @@ export const sizeChart = [
     heightIn: '6\'1"–6\'8"',
     chestIn: '60"–63"',
     waistIn: '57.5"–61.5"',
-    comingSoon: true,
+    comingSoon: false,
   },
   {
     size: '7XL',
@@ -399,7 +399,7 @@ export const sizeChart = [
     heightIn: '6\'1"–6\'9"',
     chestIn: '63"–66"',
     waistIn: '61.5"–66"',
-    comingSoon: true,
+    comingSoon: false,
   },
 ];
 

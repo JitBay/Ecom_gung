@@ -104,7 +104,7 @@ export const products = [
       '/images/image page produit/sans-manche/17.webp',
       '/images/image page produit/sans-manche/18.webp',
     ],
-    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'],
     usage: 'Discrétion absolue sous les chemises légères, T-shirts d’été et séances de sport.',
     targetAvatar: 'Hommes de 25 à 40 ans cherchant à affiner et structurer leur silhouette en toute liberté de mouvement.',
     technicalDetails: [
@@ -171,7 +171,7 @@ export const products = [
       '/images/image page produit/demi-manche/17.webp',
       '/images/image page produit/demi-manche/18.webp',
     ],
-    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'],
     usage: 'Le basique indispensable sous les tenues de bureau, polos et chemises de tous les jours. Maintien pectoral et abdominal équilibré.',
     targetAvatar: 'Hommes de 40 à 60 ans privilégiant le soutien postural et le confort abdominal au quotidien, ainsi que les hommes souhaitant une silhouette lisse et structurée sous leurs vêtements.',
     technicalDetails: [
@@ -238,7 +238,7 @@ export const products = [
       '/images/image page produit/longues-manches/17.webp',
       '/images/image page produit/longues-manches/18.webp',
     ],
-    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'],
     usage: 'Soutien complet du haut du corps, maintien thermique sous les pulls ou vestes et maintien postural renforcé des bras et du dos.',
     targetAvatar: 'Hommes recherchant un soutien postural complet et une silhouette harmonieuse sous pulls, vestes ou tenues formelles.',
     technicalDetails: [
@@ -290,7 +290,7 @@ export const products = [
       '/images/image page produit/demi-manche/1.webp',
       '/images/image page produit/longues-manches/1.webp',
     ],
-    sizes: ['S', 'M', 'L', 'XL', '2XL'],
+    sizes: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'],
     usage: '1 Débardeur sans manches + 1 T-shirt demi-manches + 1 T-shirt manches longues.',
     targetAvatar: 'Hommes souhaitant découvrir nos 3 coupes pour adapter leur maintien à chaque saison et tenue.',
     technicalDetails: [

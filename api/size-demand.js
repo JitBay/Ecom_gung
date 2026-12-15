@@ -25,9 +25,9 @@
 
 import crypto from 'node:crypto';
 
-const IN_STOCK_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+const IN_STOCK_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', '7XL'];
 const EXTENDED_SIZES = ['3XL', '4XL', '5XL', '6XL', '7XL'];
-const ALLOWED_SIZES = [...IN_STOCK_SIZES, ...EXTENDED_SIZES];
+const ALLOWED_SIZES = [...IN_STOCK_SIZES];
 const ALLOWED_PRODUCTS = [
   'vela-sculpt-sans-manches',
   'vela-sculpt-demi-manches',
@@ -432,8 +432,8 @@ async function sendTelegramMessage(text) {
 }
 
 async function dispatchAdminAlerts(entry) {
-  const isOos = EXTENDED_SIZES.includes(entry.size);
-  const stockTag = isOos ? 'Rupture' : 'En stock';
+  const isOos = false;
+  const stockTag = 'En stock';
   let label = '📏 Taille choisie';
   if (entry.action === 'notify') label = '📧 Email réassort';
   else if (entry.action === 'atc_blocked') label = '🚫 Add-to-Cart (Rupture)';
