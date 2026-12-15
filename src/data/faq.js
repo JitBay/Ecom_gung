@@ -8,7 +8,7 @@ export const faq = [
   {
     tag: 'Taille & Ajustement',
     q: 'Quelle taille dois-je commander ?',
-    a: 'Fiez-vous à notre Guide des tailles basé sur votre poids et votre taille. Dans 95% des cas, votre taille de T-shirt habituelle convient parfaitement. Si vous êtes entre deux tailles et désirez un gainage ferme, optez pour la taille en-dessous ; pour un confort plus décontracté, prenez la taille au-dessus.',
+    a: 'Fiez-vous à notre Guide des tailles basé sur votre poids et votre taille. Dans 95% des cas, votre taille de T-shirt habituelle convient parfaitement. Entre deux tailles ? Prenez la taille au-dessus.',
   },
   {
     tag: 'Confort quotidien',
@@ -46,7 +46,7 @@ export const faqEn = [
   {
     tag: 'Size & Fit',
     q: 'What size should I order?',
-    a: 'Refer to our Size Guide based on your height and weight. In 95% of cases, your regular shirt size fits perfectly. If you are between sizes and prefer firm compression, size down; for relaxed all-day comfort, size up.',
+    a: 'Refer to our Size Guide based on your height and weight. In 95% of cases, your regular shirt size fits perfectly. Between sizes? Size up.',
   },
   {
     tag: 'All-Day Comfort',

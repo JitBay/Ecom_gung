@@ -109,8 +109,8 @@ export default function InlineSizeGuide({ onOpenCalculator, className = '' }) {
           <p className="inline-size-guide__tip">
             <strong>{lang === 'fr' ? 'Entre deux tailles ?' : 'Between sizes?'}</strong>{' '}
             {lang === 'fr'
-              ? 'Pour une compression ferme et sportive, choisissez la taille inférieure. Pour un confort plus décontracté sous chemise, prenez la taille supérieure.'
-              : 'For firm athletic compression, size down. For relaxed daily comfort under dress shirts, size up.'}
+              ? 'Prenez la taille au-dessus.'
+              : 'Size up.'}
           </p>
         </div>
       )}

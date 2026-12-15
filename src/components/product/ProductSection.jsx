@@ -249,16 +249,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
 
   const [sizeOpen, setSizeOpen] = useState(false);
   const [atcRef, pastAtc] = useScrolledPast();
-  const [hasScrolled, setHasScrolled] = useState(false);
   const { add, isCheckingOut } = useCart();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setHasScrolled(window.scrollY > 300);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const [searchParams] = useSearchParams();
   const queryColor = searchParams.get('color');
@@ -909,7 +900,7 @@ export default function ProductSection({ initialModelHandle, onModelChange, show
         </Suspense>
       )}
       <StickyCart
-        visible={hasScrolled || pastAtc}
+        visible={pastAtc}
         bundle={bundle}
         onAdd={addToCart}
         productImage={bundle.isDiscoveryPack ? '/images/products/image-decouverte.webp' : currentImages[0]}

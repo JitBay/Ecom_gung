@@ -75,21 +75,11 @@ export default function SizeGuidePage() {
           </li>
         </ul>
 
-        <h2>{lang === 'fr' ? 'Entre deux tailles ?' : 'Between two sizes?'}</h2>
+        <h2>{lang === 'fr' ? 'Entre deux tailles ?' : 'Between sizes?'}</h2>
         <p>
-          {lang === 'fr' ? (
-            <>
-              Si vos mensurations se situent entre deux tailles :
-              <br />• <strong>Pour une compression ferme et sportive :</strong> choisissez la taille inférieure.
-              <br />• <strong>Pour un confort plus souple sous vos chemises de bureau :</strong> choisissez la taille supérieure.
-            </>
-          ) : (
-            <>
-              If your measurements fall between two sizes:
-              <br />• <strong>For firm, athletic compression:</strong> choose the smaller size.
-              <br />• <strong>For relaxed everyday comfort under dress shirts:</strong> choose the larger size.
-            </>
-          )}
+          {lang === 'fr'
+            ? 'Entre deux tailles ? Prenez la taille au-dessus.'
+            : 'Between sizes? Size up.'}
         </p>
 
         <div style={{ marginTop: 24, padding: 18, background: 'var(--brand-tint)', borderRadius: 12, border: '1px solid var(--brand-border)' }}>

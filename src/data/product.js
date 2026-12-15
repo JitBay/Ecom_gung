@@ -446,7 +446,7 @@ export const quickFaq = [
   },
   {
     q: 'Quelle taille dois-je choisir ?',
-    a: 'Nous vous conseillons de prendre votre taille habituelle de T-shirt. Si vous êtes entre deux tailles et souhaitez une compression plus ferme, prenez la taille inférieure ; pour un confort plus décontracté, optez pour la taille supérieure.',
+    a: 'Nous vous conseillons de prendre votre taille habituelle de T-shirt. Entre deux tailles ? Prenez la taille au-dessus.',
   },
   {
     q: 'Puis-je le porter toute la journée au travail ?',
@@ -465,7 +465,7 @@ export const quickFaqEn = [
   },
   {
     q: 'What size should I choose?',
-    a: 'We recommend your usual shirt size. If between sizes and seeking firmer compression, size down; for relaxed everyday comfort, size up.',
+    a: 'We recommend your usual shirt size. Between sizes? Size up.',
   },
   {
     q: 'Can I wear it all day at the office?',
